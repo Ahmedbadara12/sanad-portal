@@ -228,7 +228,8 @@ export class RequestDetailPage {
     this.decisionComment.set('');
     this.decisionPrompt.set(decision);
     // Move focus into the dialog so Escape and typing land where the user expects.
-    queueMicrotask(() => this.decisionBox()?.nativeElement.focus());
+    // Wait a tick: the dialog is rendered by the change-detection pass that follows this click.
+    setTimeout(() => this.decisionBox()?.nativeElement.focus(), 0);
   }
 
   cancelDecision(): void {
