@@ -302,3 +302,56 @@
     flex: 1 1 auto;
   }
 }
+
+/* Line items read as small cards on a phone: description first, numbers below. */
+@media (max-width: 700px) {
+  .table-wrap {
+    overflow: visible;
+  }
+
+  table.data,
+  table.data tbody {
+    display: block;
+  }
+
+  table.data thead {
+    display: none;
+  }
+
+  table.data tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  table.data tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  table.data td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+
+  table.data td.item-desc {
+    grid-column: 1 / -1;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  table.data td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-400);
+  }
+}

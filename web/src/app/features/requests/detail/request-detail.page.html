@@ -89,10 +89,16 @@
                 <tbody>
                   @for (item of request.items; track item.id) {
                     <tr>
-                      <td>{{ i18n.pick(item.descriptionAr, item.descriptionEn) }}</td>
-                      <td class="align-end num">{{ format.number(item.quantity) }}</td>
-                      <td class="align-end num">{{ format.currency(item.unitPrice) }}</td>
-                      <td class="align-end num">
+                      <td class="item-desc">
+                        {{ i18n.pick(item.descriptionAr, item.descriptionEn) }}
+                      </td>
+                      <td class="align-end num" [attr.data-label]="'detail.qty' | translate">
+                        {{ format.number(item.quantity) }}
+                      </td>
+                      <td class="align-end num" [attr.data-label]="'detail.unitPrice' | translate">
+                        {{ format.currency(item.unitPrice) }}
+                      </td>
+                      <td class="align-end num" [attr.data-label]="'detail.lineTotal' | translate">
                         {{ format.currency(item.quantity * item.unitPrice) }}
                       </td>
                     </tr>

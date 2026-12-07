@@ -123,9 +123,13 @@
             @for (row of recent(); track row.id) {
               <tr tabindex="0" [routerLink]="['/requests', row.id]" (keydown.enter)="(null)">
                 <td class="num ref">{{ row.reference }}</td>
-                <td>{{ title(row) }}</td>
-                <td><app-status-badge [status]="row.status" /></td>
-                <td class="num">{{ format.date(row.submittedAt, 'short') }}</td>
+                <td class="cell-title">{{ title(row) }}</td>
+                <td [attr.data-label]="'requests.col.status' | translate">
+                  <app-status-badge [status]="row.status" />
+                </td>
+                <td class="num" [attr.data-label]="'requests.col.submitted' | translate">
+                  {{ format.date(row.submittedAt, 'short') }}
+                </td>
               </tr>
             }
             @if (!recent().length && !loading()) {

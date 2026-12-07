@@ -129,8 +129,8 @@ tbody tr {
 }
 
 /* --------------------------------------------------------------- mobile cards
-   Below 700px the table stops being a table: each row becomes a card with its own
-   labels, so nothing has to be squeezed or scrolled sideways on a phone. */
+   Below 700px the table stops being a table: each request becomes a card with the subject
+   as its title, the status as a pill, and the rest as a compact label/value grid. */
 @media (max-width: 700px) {
   .filters {
     padding: var(--space-4);
@@ -158,7 +158,8 @@ tbody tr {
     min-height: 36px;
   }
 
-  table.data {
+  table.data,
+  table.data tbody {
     display: block;
   }
 
@@ -173,7 +174,9 @@ tbody tr {
   }
 
   table.data tr {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -182,44 +185,77 @@ tbody tr {
   }
 
   table.data td {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 5px 0;
+    display: block;
+    padding: 0;
     border: 0;
     text-align: start;
   }
 
-  table.data td::before {
-    content: attr(data-label);
-    flex: 0 0 auto;
+  /* reference stays small and quiet, the status pill sits opposite it */
+  table.data td.ref {
+    grid-column: 1;
     font-size: 12px;
     font-weight: 600;
     color: var(--ink-400);
+    letter-spacing: 0.02em;
   }
 
-  table.data td.ref {
-    padding-block-end: 8px;
-    font-size: 15px;
-    font-weight: 700;
+  table.data td.ref::before,
+  table.data td:nth-child(3)::before {
+    display: none;
   }
 
-  table.data td.ref::before {
-    order: 2;
+  table.data td:nth-child(3) {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  /* the subject is the card title */
+  table.data td:nth-child(2) {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block-end: 4px;
+  }
+
+  table.data td:nth-child(2)::before {
+    display: none;
   }
 
   table.data td .cell-title {
-    text-align: end;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: start;
   }
 
-  table.data td:has(.cell-sub) {
-    align-items: flex-start;
+  table.data td .cell-sub {
+    font-size: 12.5px;
+    color: var(--ink-400);
   }
 
-  table.data td.align-end {
-    text-align: end;
+  /* everything else is a compact label above its value */
+  table.data td:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+
+  table.data td:nth-child(n + 4)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-400);
+    margin-block-end: 1px;
+  }
+
+  table.data td:nth-child(n + 4) {
+    font-size: 13.5px;
+  }
+
+  table.data td .overdue-flag {
+    display: block;
+    font-size: 11px;
   }
 
   .pager {

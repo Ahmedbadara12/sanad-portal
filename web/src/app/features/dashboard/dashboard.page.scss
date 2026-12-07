@@ -193,3 +193,70 @@ tbody tr {
 .card {
   min-width: 0;
 }
+
+/* The recent-requests table becomes cards on a phone, like every other table here. */
+@media (max-width: 700px) {
+  .table-wrap {
+    overflow: visible;
+  }
+
+  table.data,
+  table.data tbody {
+    display: block;
+  }
+
+  table.data thead {
+    display: none;
+  }
+
+  table.data tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  table.data tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  table.data td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+
+  table.data td.ref {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-400);
+  }
+
+  table.data td:nth-child(3) {
+    justify-self: end;
+  }
+
+  table.data td:nth-child(3)::before {
+    display: none;
+  }
+
+  table.data td.cell-title {
+    grid-column: 1 / -1;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  table.data td:nth-child(4)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-400);
+  }
+}
