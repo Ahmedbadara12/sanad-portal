@@ -65,3 +65,11 @@ public record AuditRowDto(
 public record AuditPageDto(
     IReadOnlyList<AuditRowDto> Items, int Page, int PageSize, int Total, int TotalPages,
     List<StatusCountDto> ByType);
+
+public record RequesterCountDto(string NameAr, string NameEn, int Count);
+
+public record ReportDto(
+    string From, string To, int Total, int Decided, int Approved, int Rejected, double ApprovalRate,
+    double AvgDecisionHours, double MedianDecisionHours, decimal Amount,
+    List<StatusCountDto> ByStatus, List<StatusCountDto> ByPriority, List<StatusCountDto> ByType,
+    List<RequesterCountDto> TopRequesters);

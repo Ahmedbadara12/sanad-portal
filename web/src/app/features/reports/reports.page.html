@@ -1,0 +1,176 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'nav.reports' | translate }}</p>
+      <h1>{{ 'reports.title' | translate }}</h1>
+      <p class="lede">{{ 'reports.subtitle' | translate }}</p>
+    </div>
+    <div class="head-actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="exporting() || loading()"
+        (click)="export()"
+      >
+        {{ (exporting() ? 'audit.exporting' : 'reports.export') | translate }}
+      </button>
+    </div>
+  </header>
+
+  <section class="card range" [attr.aria-label]="'reports.range' | translate">
+    <div class="presets" role="group" [attr.aria-label]="'reports.range' | translate">
+      @for (option of presets; track option) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="preset() === option"
+          [attr.aria-pressed]="preset() === option"
+          (click)="setPreset(option)"
+        >
+          {{ 'reports.last.' + option | translate }}
+        </button>
+      }
+    </div>
+    <div class="dates">
+      <div class="field">
+        <label class="field-label" for="report-from">{{ 'audit.from' | translate }}</label>
+        <input
+          id="report-from"
+          type="date"
+          [value]="from()"
+          (change)="setDate('from', $any($event.target).value)"
+        />
+      </div>
+      <div class="field">
+        <label class="field-label" for="report-to">{{ 'audit.to' | translate }}</label>
+        <input
+          id="report-to"
+          type="date"
+          [value]="to()"
+          (change)="setDate('to', $any($event.target).value)"
+        />
+      </div>
+    </div>
+  </section>
+
+  @if (loadError()) {
+    <div class="card state" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <p class="state-title">{{ 'common.error' | translate }}</p>
+      <p>{{ message(loadError()) }}</p>
+      <button type="button" class="btn btn-primary" (click)="retry()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
+  } @else if (loading()) {
+    <div class="kpis">
+      @for (tile of [1, 2, 3, 4]; track tile) {
+        <div class="card kpi">
+          <span class="skeleton line-sm"></span>
+          <span class="skeleton line-lg"></span>
+        </div>
+      }
+    </div>
+  } @else if (empty()) {
+    <div class="card state">
+      <span class="state-icon" aria-hidden="true">⌕</span>
+      <p class="state-title">{{ 'reports.empty' | translate }}</p>
+      <p>{{ 'reports.emptyHint' | translate }}</p>
+      <button type="button" class="btn btn-ghost" (click)="setPreset('365')">
+        {{ 'reports.last.365' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div class="kpis">
+      <div class="card kpi">
+        <span class="kpi-label">{{ 'reports.kpi.total' | translate }}</span>
+        <span class="kpi-value">{{ format.number(report()!.total) }}</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">{{ 'reports.kpi.approval' | translate }}</span>
+        <span class="kpi-value">{{ format.percent(report()!.approvalRate) }}</span>
+        <span class="kpi-foot">{{ report()!.approved }} / {{ report()!.decided }}</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">{{ 'reports.kpi.avg' | translate }}</span>
+        <span class="kpi-value">{{ format.number(report()!.avgDecisionHours) }}</span>
+        <span class="kpi-foot"
+          >{{ 'reports.kpi.median' | translate }}
+          {{ format.number(report()!.medianDecisionHours) }}</span
+        >
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">{{ 'reports.kpi.amount' | translate }}</span>
+        <span class="kpi-value">{{ format.currency(report()!.amount) }}</span>
+      </div>
+    </div>
+
+    <div class="panels">
+      <section class="card">
+        <header class="card-head">
+          <h2>{{ 'reports.byStatus' | translate }}</h2>
+        </header>
+        <ul class="bars">
+          @for (row of report()!.byStatus; track row.status) {
+            <li class="bar-row">
+              <span class="bar-label">{{ statusLabel(row.status) }}</span>
+              <span class="bar-track"
+                ><span class="bar-fill" [style.width]="barWidth(row)"></span
+              ></span>
+              <span class="bar-count">{{ format.number(row.count) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <header class="card-head">
+          <h2>{{ 'reports.byType' | translate }}</h2>
+        </header>
+        <ul class="bars">
+          @for (row of report()!.byType; track row.status) {
+            <li class="bar-row">
+              <span class="bar-label">{{ typeLabel(row.status) }}</span>
+              <span class="bar-track"
+                ><span class="bar-fill" [style.width]="barWidth(row)"></span
+              ></span>
+              <span class="bar-count">{{ format.number(row.count) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <header class="card-head">
+          <h2>{{ 'reports.byPriority' | translate }}</h2>
+        </header>
+        <ul class="bars">
+          @for (row of report()!.byPriority; track row.status) {
+            <li class="bar-row">
+              <span class="bar-label">{{ priorityLabel(row.status) }}</span>
+              <span class="bar-track"
+                ><span class="bar-fill" [style.width]="barWidth(row)"></span
+              ></span>
+              <span class="bar-count">{{ format.number(row.count) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <header class="card-head">
+          <h2>{{ 'reports.topRequesters' | translate }}</h2>
+        </header>
+        <ol class="ranked">
+          @for (row of report()!.topRequesters; track row.nameEn; let i = $index) {
+            <li class="ranked-row">
+              <span class="ranked-index" aria-hidden="true">{{ i + 1 }}</span>
+              <span class="ranked-name">{{ requesterName(row) }}</span>
+              <span class="ranked-count">{{ format.number(row.count) }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
+</section>

@@ -78,6 +78,12 @@ export class AppShell {
         roles: ['Officer', 'Admin'],
       },
       {
+        path: '/reports',
+        labelKey: 'nav.reports',
+        icon: 'chart',
+        roles: ['Officer', 'Admin'],
+      },
+      {
         path: '/audit',
         labelKey: 'nav.audit',
         icon: 'shield',
