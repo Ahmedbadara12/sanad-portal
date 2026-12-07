@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiClient } from '../../../core/api/api-client';
 import { MatDialog } from '@angular/material/dialog';
@@ -15,8 +16,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FormatService } from '../../../core/format/format.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { ToastService } from '../../../core/toast/toast.service';
 import { RequestsActions } from '../../../store/requests/requests.actions';
 import { Attachment, RequestDetail, TimelineEvent } from '../../../store/requests/models';
+import { RequestComment } from './request-comment';
 import {
   selectDecidingId,
   selectDetail,
@@ -29,7 +32,7 @@ import { DecisionDialog, DecisionDialogResult } from './decision-dialog';
 
 @Component({
   selector: 'app-request-detail-page',
-  imports: [TranslatePipe, StatusBadge, PriorityBadge],
+  imports: [TranslatePipe, StatusBadge, PriorityBadge, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './request-detail.page.html',
   styleUrl: './request-detail.page.scss',
@@ -50,6 +53,97 @@ export class RequestDetailPage {
   readonly error = this.store.selectSignal(selectDetailError);
   readonly decidingId = this.store.selectSignal(selectDecidingId);
   readonly uploadProgress = this.store.selectSignal(selectUploadProgress);
+
+  private readonly toast = inject(ToastService);
+
+  // ---------- threaded comments ----------
+  readonly comments = signal<RequestComment[]>([]);
+  readonly commentsStatus = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly posting = signal(false);
+  readonly replyTo = signal<number | null>(null);
+  readonly newComment = new FormControl('', { nonNullable: true });
+  readonly replyBody = new FormControl('', { nonNullable: true });
+
+  readonly roots = computed(() => this.comments().filter((comment) => comment.parentId === null));
+
+  repliesOf(parentId: number): RequestComment[] {
+    return this.comments().filter((comment) => comment.parentId === parentId);
+  }
+
+  authorName(comment: RequestComment): string {
+    return this.i18n.pick(comment.authorNameAr, comment.authorNameEn);
+  }
+
+  loadComments(): void {
+    const id = Number(this.id());
+    if (!id) return;
+    this.commentsStatus.set(this.comments().length ? 'ready' : 'loading');
+    this.api.get<RequestComment[]>(`/api/requests/${id}/comments`).subscribe({
+      next: (rows) => {
+        this.comments.set(rows);
+        this.commentsStatus.set('ready');
+      },
+      error: () => this.commentsStatus.set('error'),
+    });
+  }
+
+  postComment(): void {
+    this.sendComment(this.newComment, null);
+  }
+
+  postReply(parentId: number): void {
+    this.sendComment(this.replyBody, parentId, () => {
+      this.replyTo.set(null);
+      this.replyBody.setValue('');
+    });
+  }
+
+  startReply(commentId: number): void {
+    this.replyTo.set(this.replyTo() === commentId ? null : commentId);
+    this.replyBody.setValue('');
+  }
+
+  cancelReply(): void {
+    this.replyTo.set(null);
+    this.replyBody.setValue('');
+  }
+
+  deleteComment(commentId: number): void {
+    this.api.delete<void>(`/api/comments/${commentId}`).subscribe({
+      next: () => {
+        this.comments.update((rows) =>
+          rows
+            .filter((row) => row.id !== commentId)
+            .map((row) => (row.parentId === commentId ? { ...row, parentId: null } : row)),
+        );
+      },
+      error: () => this.toast.error('تعذر حذف التعليق', 'Could not delete the comment'),
+    });
+  }
+
+  private sendComment(
+    control: FormControl<string>,
+    parentId: number | null,
+    done?: () => void,
+  ): void {
+    const body = control.value.trim();
+    if (!body || this.posting()) return;
+    const id = Number(this.id());
+    this.posting.set(true);
+    this.api.post<RequestComment>(`/api/requests/${id}/comments`, { body, parentId }).subscribe({
+      next: (comment) => {
+        this.posting.set(false);
+        this.comments.update((rows) => [...rows, comment]);
+        this.commentsStatus.set('ready');
+        control.setValue('');
+        done?.();
+      },
+      error: () => {
+        this.posting.set(false);
+        this.toast.error('تعذر إرسال التعليق', 'Could not post the comment');
+      },
+    });
+  }
 
   readonly uploadError = signal<string | null>(null);
 
@@ -79,7 +173,10 @@ export class RequestDetailPage {
   constructor() {
     effect(() => {
       const id = Number(this.id());
-      if (Number.isFinite(id) && id > 0) this.store.dispatch(RequestsActions.loadDetail({ id }));
+      if (Number.isFinite(id) && id > 0) {
+        this.store.dispatch(RequestsActions.loadDetail({ id }));
+        this.loadComments();
+      }
     });
   }
 

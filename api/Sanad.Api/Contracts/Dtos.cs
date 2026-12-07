@@ -77,3 +77,15 @@ public record ReportDto(
 public record BulkSkipDto(int Id, string Reason);
 public record BulkResultDto(List<int> Applied, List<BulkSkipDto> Skipped);
 public record SavedViewDto(int Id, string Name, string Query, DateTime CreatedAt);
+
+public record CommentDto(
+    int Id,
+    int RequestId,
+    int? ParentId,
+    int AuthorId,
+    string AuthorNameAr,
+    string AuthorNameEn,
+    string AuthorRole,
+    string Body,
+    DateTime CreatedAt,
+    bool CanDelete);

@@ -114,6 +114,7 @@ app.MapUsersEndpoints();
 app.MapAuditEndpoints();
 app.MapReportsEndpoints();
 app.MapBulkEndpoints();
+app.MapCommentEndpoints();
 
 // ---------- migrate + seed ----------
 using (var scope = app.Services.CreateScope())
@@ -129,6 +130,10 @@ using (var scope = app.Services.CreateScope())
         "CREATE TABLE IF NOT EXISTS \"SavedViews\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_SavedViews\" PRIMARY KEY AUTOINCREMENT, \"UserId\" INTEGER NOT NULL, \"TenantId\" INTEGER NOT NULL, \"Name\" TEXT NOT NULL, \"Query\" TEXT NOT NULL, \"CreatedAt\" TEXT NOT NULL);");
     db.Database.ExecuteSqlRaw(
         "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_SavedViews_UserId_Name\" ON \"SavedViews\" (\"UserId\", \"Name\");");
+    db.Database.ExecuteSqlRaw(
+        "CREATE TABLE IF NOT EXISTS \"RequestComments\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_RequestComments\" PRIMARY KEY AUTOINCREMENT, \"RequestId\" INTEGER NOT NULL, \"TenantId\" INTEGER NOT NULL, \"ParentId\" INTEGER NULL, \"AuthorId\" INTEGER NOT NULL, \"AuthorNameAr\" TEXT NOT NULL, \"AuthorNameEn\" TEXT NOT NULL, \"AuthorRole\" TEXT NOT NULL, \"Body\" TEXT NOT NULL, \"CreatedAt\" TEXT NOT NULL);");
+    db.Database.ExecuteSqlRaw(
+        "CREATE INDEX IF NOT EXISTS \"IX_RequestComments_RequestId_ParentId\" ON \"RequestComments\" (\"RequestId\", \"ParentId\");");
     Seed.Run(db);
 }
 

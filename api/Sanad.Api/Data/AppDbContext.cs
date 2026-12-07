@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<NotificationRead> NotificationReads => Set<NotificationRead>();
     public DbSet<SavedView> SavedViews => Set<SavedView>();
+    public DbSet<RequestComment> RequestComments => Set<RequestComment>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -24,6 +25,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<RefreshToken>().HasIndex(t => t.TokenHash);
         b.Entity<NotificationRead>().HasIndex(n => new { n.UserId, n.NotificationKey }).IsUnique();
         b.Entity<SavedView>().HasIndex(v => new { v.UserId, v.Name }).IsUnique();
+        b.Entity<RequestComment>().HasIndex(c => new { c.RequestId, c.ParentId });
 
         b.Entity<ServiceRequest>()
             .HasMany(r => r.Items).WithOne().HasForeignKey(i => i.RequestId).OnDelete(DeleteBehavior.Cascade);

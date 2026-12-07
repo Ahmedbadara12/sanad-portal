@@ -52,6 +52,21 @@ public class ServiceRequest
     public List<RequestItem> Items { get; set; } = new();
     public List<RequestAttachment> Attachments { get; set; } = new();
     public List<RequestEvent> Events { get; set; } = new();
+    public List<RequestComment> Comments { get; set; } = new();
+}
+
+public class RequestComment
+{
+    public int Id { get; set; }
+    public int RequestId { get; set; }
+    public int TenantId { get; set; }
+    public int? ParentId { get; set; }
+    public int AuthorId { get; set; }
+    public string AuthorNameAr { get; set; } = "";
+    public string AuthorNameEn { get; set; } = "";
+    public string AuthorRole { get; set; } = "Requester";
+    public string Body { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
 }
 
 public class RequestItem

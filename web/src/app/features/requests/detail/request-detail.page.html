@@ -134,6 +134,148 @@
             </ol>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-head">
+            <p class="card-title">{{ 'detail.comments' | translate }}</p>
+            @if (comments().length) {
+              <span class="comment-count num">{{ format.number(comments().length) }}</span>
+            }
+          </div>
+          <div class="card-pad">
+            @if (commentsStatus() === 'loading' && comments().length === 0) {
+              <div class="comment-skeleton" aria-hidden="true">
+                <span class="skeleton-line"></span>
+                <span class="skeleton-line short"></span>
+              </div>
+            } @else if (commentsStatus() === 'error') {
+              <div class="comment-error" role="alert">
+                <p>{{ 'detail.commentsError' | translate }}</p>
+                <button type="button" class="btn btn-sm" (click)="loadComments()">
+                  {{ 'common.retry' | translate }}
+                </button>
+              </div>
+            } @else if (comments().length === 0) {
+              <p class="muted">{{ 'detail.noComments' | translate }}</p>
+            } @else {
+              <ol class="thread">
+                @for (comment of roots(); track comment.id) {
+                  <li class="thread-item">
+                    <div class="comment">
+                      <p class="comment-head">
+                        <strong>{{ authorName(comment) }}</strong>
+                        <span class="comment-role">{{
+                          'role.' + comment.authorRole | translate
+                        }}</span>
+                        <span class="comment-time num">{{
+                          format.date(comment.createdAt, 'long')
+                        }}</span>
+                      </p>
+                      <p class="comment-body">{{ comment.body }}</p>
+                      <div class="comment-actions">
+                        <button
+                          type="button"
+                          class="link-btn"
+                          (click)="startReply(comment.id)"
+                          [attr.aria-expanded]="replyTo() === comment.id"
+                        >
+                          {{ 'detail.reply' | translate }}
+                        </button>
+                        @if (comment.canDelete) {
+                          <button
+                            type="button"
+                            class="link-btn danger"
+                            (click)="deleteComment(comment.id)"
+                          >
+                            {{ 'common.delete' | translate }}
+                          </button>
+                        }
+                      </div>
+                    </div>
+
+                    @if (repliesOf(comment.id).length) {
+                      <ol class="replies">
+                        @for (reply of repliesOf(comment.id); track reply.id) {
+                          <li class="comment reply">
+                            <p class="comment-head">
+                              <strong>{{ authorName(reply) }}</strong>
+                              <span class="comment-role">{{
+                                'role.' + reply.authorRole | translate
+                              }}</span>
+                              <span class="comment-time num">{{
+                                format.date(reply.createdAt, 'long')
+                              }}</span>
+                            </p>
+                            <p class="comment-body">{{ reply.body }}</p>
+                            @if (reply.canDelete) {
+                              <div class="comment-actions">
+                                <button
+                                  type="button"
+                                  class="link-btn danger"
+                                  (click)="deleteComment(reply.id)"
+                                >
+                                  {{ 'common.delete' | translate }}
+                                </button>
+                              </div>
+                            }
+                          </li>
+                        }
+                      </ol>
+                    }
+
+                    @if (replyTo() === comment.id) {
+                      <div class="reply-form">
+                        <textarea
+                          rows="2"
+                          [formControl]="replyBody"
+                          [placeholder]="'detail.replyPlaceholder' | translate"
+                          [attr.aria-label]="'detail.replyPlaceholder' | translate"
+                        ></textarea>
+                        <div class="reply-actions">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-ghost"
+                            (click)="cancelReply()"
+                          >
+                            {{ 'common.cancel' | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-primary"
+                            [disabled]="posting() || !replyBody.value.trim()"
+                            (click)="postReply(comment.id)"
+                          >
+                            {{ (posting() ? 'common.saving' : 'detail.sendReply') | translate }}
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+
+            <div class="comment-form">
+              <textarea
+                rows="3"
+                [formControl]="newComment"
+                [placeholder]="'detail.commentPlaceholder' | translate"
+                [attr.aria-label]="'detail.commentPlaceholder' | translate"
+              ></textarea>
+              <div class="reply-actions">
+                <span class="field-hint">{{ 'detail.commentHint' | translate }}</span>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="posting() || !newComment.value.trim()"
+                  (click)="postComment()"
+                >
+                  {{ (posting() ? 'common.saving' : 'detail.addComment') | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <aside class="side-col">
