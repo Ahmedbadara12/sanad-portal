@@ -57,3 +57,11 @@ public record UserCountsDto(int Total, int Active, int Requesters, int Officers,
 public record UsersPageDto(
     IReadOnlyList<UserRowDto> Items, int Page, int PageSize, int Total, int TotalPages,
     UserCountsDto Counts, string ViewerRole);
+
+public record AuditRowDto(
+    int Id, DateTime At, string Type, string Reference, int RequestId,
+    string TitleAr, string TitleEn, string ActorAr, string ActorEn, string? NoteAr, string? NoteEn);
+
+public record AuditPageDto(
+    IReadOnlyList<AuditRowDto> Items, int Page, int PageSize, int Total, int TotalPages,
+    List<StatusCountDto> ByType);

@@ -111,6 +111,7 @@ app.MapRequestsEndpoints();
 app.MapDashboardEndpoints();
 app.MapNotificationsEndpoints();
 app.MapUsersEndpoints();
+app.MapAuditEndpoints();
 
 // ---------- migrate + seed ----------
 using (var scope = app.Services.CreateScope())

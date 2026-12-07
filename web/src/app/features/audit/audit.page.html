@@ -1,0 +1,183 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'nav.audit' | translate }}</p>
+      <h1>{{ 'audit.title' | translate }}</h1>
+      <p class="lede">{{ 'audit.subtitle' | translate }}</p>
+    </div>
+    <div class="head-actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="exporting() || loading()"
+        (click)="export()"
+      >
+        {{ (exporting() ? 'audit.exporting' : 'audit.export') | translate }}
+      </button>
+    </div>
+  </header>
+
+  <section class="card filters" [attr.aria-label]="'audit.filters' | translate">
+    <div class="field">
+      <label class="field-label" for="audit-actor">{{ 'audit.actor' | translate }}</label>
+      <input
+        id="audit-actor"
+        type="search"
+        [formControl]="actor"
+        [placeholder]="'audit.actorPlaceholder' | translate"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="audit-from">{{ 'audit.from' | translate }}</label>
+      <input
+        id="audit-from"
+        type="date"
+        [value]="fromFilter()"
+        (change)="setDate('from', $any($event.target).value)"
+      />
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="audit-to">{{ 'audit.to' | translate }}</label>
+      <input
+        id="audit-to"
+        type="date"
+        [value]="toFilter()"
+        (change)="setDate('to', $any($event.target).value)"
+      />
+    </div>
+  </section>
+
+  <div class="chips" role="group" [attr.aria-label]="'audit.type' | translate">
+    <button
+      type="button"
+      class="chip"
+      [class.is-active]="typeFilter() === ''"
+      [attr.aria-pressed]="typeFilter() === ''"
+      (click)="setType('')"
+    >
+      {{ 'common.all' | translate }}
+    </button>
+    @for (type of types; track type) {
+      <button
+        type="button"
+        class="chip"
+        [class.is-active]="typeFilter() === type"
+        [attr.aria-pressed]="typeFilter() === type"
+        (click)="setType(type)"
+      >
+        {{ 'audit.event.' + type | translate }}
+      </button>
+    }
+  </div>
+
+  @if (loadError()) {
+    <div class="card state" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <p class="state-title">{{ 'common.error' | translate }}</p>
+      <p>{{ message(loadError()) }}</p>
+      <button type="button" class="btn btn-primary" (click)="goToPage(page())">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div class="card table-card" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <ul class="skeleton-rows">
+          @for (row of [1, 2, 3, 4, 5]; track row) {
+            <li class="skeleton-row">
+              <span class="skeleton line-sm"></span>
+              <span class="skeleton line-lg"></span>
+              <span class="skeleton line-sm"></span>
+            </li>
+          }
+        </ul>
+      } @else if (rows().length === 0) {
+        <div class="state">
+          <span class="state-icon" aria-hidden="true">⌕</span>
+          <p class="state-title">{{ 'audit.empty' | translate }}</p>
+          <p>{{ 'audit.emptyHint' | translate }}</p>
+          @if (filtered()) {
+            <button type="button" class="btn btn-ghost" (click)="clearFilters()">
+              {{ 'users.clearFilters' | translate }}
+            </button>
+          }
+        </div>
+      } @else {
+        <table class="data-table">
+          <caption class="visually-hidden">
+            {{
+              'audit.tableCaption' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'audit.when' | translate }}</th>
+              <th scope="col">{{ 'audit.event' | translate }}</th>
+              <th scope="col">{{ 'audit.request' | translate }}</th>
+              <th scope="col">{{ 'audit.actor' | translate }}</th>
+              <th scope="col">{{ 'audit.note' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td [attr.data-label]="'audit.when' | translate" class="when">
+                  <time [attr.datetime]="row.at">{{ format.date(row.at) }}</time>
+                </td>
+                <td [attr.data-label]="'audit.event' | translate">
+                  <span class="event-chip" [attr.data-type]="row.type">{{
+                    'audit.event.' + row.type | translate
+                  }}</span>
+                </td>
+                <td [attr.data-label]="'audit.request' | translate" class="request-cell">
+                  <a [routerLink]="['/requests', row.requestId]" class="ref">{{ row.reference }}</a>
+                  <span class="request-title">{{ title(row) }}</span>
+                </td>
+                <td [attr.data-label]="'audit.actor' | translate">{{ actorName(row) }}</td>
+                <td [attr.data-label]="'audit.note' | translate" class="note">
+                  {{ note(row) || '—' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <footer class="pager">
+          <p class="pager-count">
+            {{
+              'audit.showing'
+                | translate
+                  : {
+                      from: (page() - 1) * 25 + 1,
+                      to: (page() - 1) * 25 + rows().length,
+                      total: total(),
+                    }
+            }}
+          </p>
+          <div class="pager-controls">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              [disabled]="page() <= 1"
+              (click)="goToPage(page() - 1)"
+            >
+              {{ 'common.previous' | translate }}
+            </button>
+            <span class="pager-page">{{ page() }} / {{ totalPages() }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost"
+              [disabled]="page() >= totalPages()"
+              (click)="goToPage(page() + 1)"
+            >
+              {{ 'common.next' | translate }}
+            </button>
+          </div>
+        </footer>
+      }
+    </div>
+  }
+</section>

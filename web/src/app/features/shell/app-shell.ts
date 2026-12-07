@@ -77,6 +77,12 @@ export class AppShell {
         icon: 'people',
         roles: ['Officer', 'Admin'],
       },
+      {
+        path: '/audit',
+        labelKey: 'nav.audit',
+        icon: 'shield',
+        roles: ['Officer', 'Admin'],
+      },
       { path: '/notifications', labelKey: 'nav.notifications', icon: 'bell', roles: null },
       { path: '/profile', labelKey: 'nav.profile', icon: 'user', roles: null },
     ];
