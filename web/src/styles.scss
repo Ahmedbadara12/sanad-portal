@@ -949,3 +949,10 @@
 .ui-table td.text-end {
   text-align: end;
 }
+
+/* The router moves focus to <main> after each navigation. That focus is
+   programmatic, so it should not paint a ring around the whole page. */
+main#main:focus,
+main#main:focus-visible {
+  outline: none;
+}

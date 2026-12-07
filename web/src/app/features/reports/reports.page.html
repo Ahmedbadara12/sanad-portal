@@ -144,7 +144,9 @@
         <ul class="m-0 list-none space-y-2 p-3 sm:p-4">
           @for (row of report()!.byStatus; track row.status) {
             <li class="flex items-center gap-2 text-[12.5px]">
-              <span class="w-24 shrink-0 truncate text-ink-600">{{ statusLabel(row.status) }}</span>
+              <span class="w-28 shrink-0 truncate text-ink-600 sm:w-36">{{
+                statusLabel(row.status)
+              }}</span>
               <span class="h-2 flex-1 overflow-hidden rounded-full bg-canvas">
                 <span
                   class="block h-full rounded-full bg-brand"
@@ -166,7 +168,9 @@
         <ul class="m-0 list-none space-y-2 p-3 sm:p-4">
           @for (row of report()!.byType; track row.status) {
             <li class="flex items-center gap-2 text-[12.5px]">
-              <span class="w-24 shrink-0 truncate text-ink-600">{{ typeLabel(row.status) }}</span>
+              <span class="w-28 shrink-0 truncate text-ink-600 sm:w-36">{{
+                typeLabel(row.status)
+              }}</span>
               <span class="h-2 flex-1 overflow-hidden rounded-full bg-canvas">
                 <span
                   class="block h-full rounded-full bg-brand"
@@ -190,7 +194,7 @@
         <ul class="m-0 list-none space-y-2 p-3 sm:p-4">
           @for (row of report()!.byPriority; track row.status) {
             <li class="flex items-center gap-2 text-[12.5px]">
-              <span class="w-24 shrink-0 truncate text-ink-600">{{
+              <span class="w-28 shrink-0 truncate text-ink-600 sm:w-36">{{
                 priorityLabel(row.status)
               }}</span>
               <span class="h-2 flex-1 overflow-hidden rounded-full bg-canvas">

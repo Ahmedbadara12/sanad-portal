@@ -210,6 +210,16 @@ export class RequestDetailPage {
   readonly decisionPrompt = signal<'approve' | 'reject' | null>(null);
   readonly decisionComment = signal('');
 
+  /** Escape closes whichever overlay is open, even when focus is outside it. */
+  @HostListener('document:keydown.escape')
+  closeOverlays(): void {
+    if (this.preview()) {
+      this.closePreview();
+      return;
+    }
+    if (this.decisionPrompt()) this.cancelDecision();
+  }
+
   openDecision(decision: 'approve' | 'reject'): void {
     this.decisionComment.set('');
     this.decisionPrompt.set(decision);
