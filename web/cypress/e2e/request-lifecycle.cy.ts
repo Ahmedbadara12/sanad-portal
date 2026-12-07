@@ -43,7 +43,7 @@ describe('request lifecycle', () => {
     cy.visit('/requests?status=InReview');
     // The rows render before the URL filter is applied, so wait for the filter chip to be
     // pressed and open a row that really is awaiting a decision.
-    cy.get('.statuses .chip[aria-pressed="true"]').should('exist');
+    cy.get('[data-status-chips] .ui-chip[aria-pressed="true"]').should('exist');
     cy.contains('table tbody tr', /قيد المراجعة|In review/)
       .first()
       .click();
