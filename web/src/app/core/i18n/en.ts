@@ -200,6 +200,7 @@ export const en: Record<string, string> = {
   'detail.event.rejected': 'Rejected',
   'detail.event.cancelled': 'Cancelled',
   'detail.event.attachment_added': 'Document attached',
+  'detail.event.commented': 'Comment added',
   'wizard.title': 'New request',
   'wizard.subtitle': 'Four steps: type, details, line items, then review and submit.',
   'wizard.step.type': 'Type',

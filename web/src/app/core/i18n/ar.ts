@@ -197,6 +197,7 @@ export const ar: Record<string, string> = {
   'detail.event.rejected': 'رُفض الطلب',
   'detail.event.cancelled': 'أُلغي الطلب',
   'detail.event.attachment_added': 'أُرفق مستند',
+  'detail.event.commented': 'تعليق جديد',
   'wizard.title': 'طلب جديد',
   'wizard.subtitle': 'أربع خطوات: النوع، التفاصيل، البنود، ثم المراجعة والإرسال.',
   'wizard.step.type': 'النوع',

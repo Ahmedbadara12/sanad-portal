@@ -6,6 +6,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -175,7 +176,9 @@ export class RequestDetailPage {
       const id = Number(this.id());
       if (Number.isFinite(id) && id > 0) {
         this.store.dispatch(RequestsActions.loadDetail({ id }));
-        this.loadComments();
+        // Untracked: loadComments writes the comments signal, and tracking that read here
+        // would make the effect fetch again on every result.
+        untracked(() => this.loadComments());
       }
     });
   }
