@@ -1,7 +1,13 @@
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { createReducer, on } from '@ngrx/store';
 import { ApiError } from '../../core/api/api-error';
-import { DEFAULT_QUERY, RequestDetail, RequestQuery, RequestStatus, RequestSummary } from './models';
+import {
+  DEFAULT_QUERY,
+  RequestDetail,
+  RequestQuery,
+  RequestStatus,
+  RequestSummary,
+} from './models';
 import { RequestsActions } from './requests.actions';
 
 export interface RequestsState extends EntityState<RequestSummary> {
@@ -125,7 +131,10 @@ export const requestsReducer = createReducer(
 
   // Rollback: the optimistic status is replaced with what the server still has.
   on(RequestsActions.decideFailure, (state, { id, previousStatus, error }) => ({
-    ...requestsAdapter.updateOne({ id, changes: { status: previousStatus, decidedAt: null } }, state),
+    ...requestsAdapter.updateOne(
+      { id, changes: { status: previousStatus, decidedAt: null } },
+      state,
+    ),
     decidingId: null,
     decisionError: error,
   })),
@@ -146,9 +155,16 @@ export const requestsReducer = createReducer(
     createError: error,
   })),
 
-  on(RequestsActions.uploadAttachment, (state) => ({ ...state, uploadProgress: 0, uploadError: null })),
+  on(RequestsActions.uploadAttachment, (state) => ({
+    ...state,
+    uploadProgress: 0,
+    uploadError: null,
+  })),
 
-  on(RequestsActions.uploadProgress, (state, { progress }) => ({ ...state, uploadProgress: progress })),
+  on(RequestsActions.uploadProgress, (state, { progress }) => ({
+    ...state,
+    uploadProgress: progress,
+  })),
 
   on(RequestsActions.uploadSuccess, (state, { attachment }) => ({
     ...state,

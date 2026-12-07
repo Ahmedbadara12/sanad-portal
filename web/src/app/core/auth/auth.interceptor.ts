@@ -21,7 +21,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const token = auth.accessToken();
 
   const authorised =
-    token && !isAuthCall ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;
+    token && !isAuthCall
+      ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : request;
 
   return next(authorised).pipe(
     catchError((error: unknown) => {

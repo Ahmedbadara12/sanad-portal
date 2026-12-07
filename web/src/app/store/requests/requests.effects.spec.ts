@@ -46,7 +46,13 @@ const conflict: ApiError = {
 };
 
 function setup(api: Partial<RequestsApi>, actions: Observable<unknown>) {
-  const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn(), show: vi.fn(), dismiss: vi.fn() };
+  const toast = {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    show: vi.fn(),
+    dismiss: vi.fn(),
+  };
 
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -56,7 +62,10 @@ function setup(api: Partial<RequestsApi>, actions: Observable<unknown>) {
       provideMockStore({}),
       { provide: RequestsApi, useValue: api },
       { provide: ToastService, useValue: toast },
-      { provide: I18nService, useValue: { t: (key: string) => key, lang: () => 'en', locale: () => 'en-GB' } },
+      {
+        provide: I18nService,
+        useValue: { t: (key: string) => key, lang: () => 'en', locale: () => 'en-GB' },
+      },
     ],
   });
 
@@ -68,7 +77,14 @@ describe('RequestsEffects', () => {
     const decide = vi.fn(() => of(detail));
     const { effects, toast } = setup(
       { decide } as Partial<RequestsApi>,
-      of(RequestsActions.decide({ id: 7, decision: 'approve', comment: 'ok', previousStatus: 'Submitted' })),
+      of(
+        RequestsActions.decide({
+          id: 7,
+          decision: 'approve',
+          comment: 'ok',
+          previousStatus: 'Submitted',
+        }),
+      ),
     );
 
     const action = await firstValueFrom(effects.decide$);
@@ -82,12 +98,21 @@ describe('RequestsEffects', () => {
     const decide = vi.fn(() => throwError(() => conflict));
     const { effects, toast } = setup(
       { decide } as Partial<RequestsApi>,
-      of(RequestsActions.decide({ id: 7, decision: 'reject', comment: '', previousStatus: 'InReview' })),
+      of(
+        RequestsActions.decide({
+          id: 7,
+          decision: 'reject',
+          comment: '',
+          previousStatus: 'InReview',
+        }),
+      ),
     );
 
     const action = await firstValueFrom(effects.decide$);
 
-    expect(action).toEqual(RequestsActions.decideFailure({ id: 7, previousStatus: 'InReview', error: conflict }));
+    expect(action).toEqual(
+      RequestsActions.decideFailure({ id: 7, previousStatus: 'InReview', error: conflict }),
+    );
     expect(toast.error).toHaveBeenCalled();
   });
 

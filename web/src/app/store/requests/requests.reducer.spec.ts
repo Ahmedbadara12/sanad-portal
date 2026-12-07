@@ -1,6 +1,11 @@
 import { FormBuilder } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { requestsAdapter, initialRequestsState, requestsReducer, RequestsState } from './requests.reducer';
+import {
+  requestsAdapter,
+  initialRequestsState,
+  requestsReducer,
+  RequestsState,
+} from './requests.reducer';
 import { RequestsActions } from './requests.actions';
 import { RequestSummary } from './models';
 
@@ -24,11 +29,14 @@ const summary = (overrides: Partial<RequestSummary> = {}): RequestSummary => ({
   ...overrides,
 });
 
-const loadedState: RequestsState = requestsAdapter.setAll([summary(), summary({ id: 2, reference: 'SND-2026-0002' })], {
-  ...initialRequestsState,
-  listStatus: 'loaded',
-  total: 2,
-});
+const loadedState: RequestsState = requestsAdapter.setAll(
+  [summary(), summary({ id: 2, reference: 'SND-2026-0002' })],
+  {
+    ...initialRequestsState,
+    listStatus: 'loaded',
+    total: 2,
+  },
+);
 
 describe('requestsReducer', () => {
   it('stores a page of requests with its paging metadata', () => {
@@ -48,7 +56,12 @@ describe('requestsReducer', () => {
   it('applies an approve optimistically before the server answers', () => {
     const state = requestsReducer(
       loadedState,
-      RequestsActions.decide({ id: 1, decision: 'approve', comment: '', previousStatus: 'Submitted' }),
+      RequestsActions.decide({
+        id: 1,
+        decision: 'approve',
+        comment: '',
+        previousStatus: 'Submitted',
+      }),
     );
 
     expect(state.entities[1]?.status).toBe('Approved');
@@ -58,7 +71,12 @@ describe('requestsReducer', () => {
   it('rolls the row back to its previous status when the decision fails', () => {
     const optimistic = requestsReducer(
       loadedState,
-      RequestsActions.decide({ id: 1, decision: 'approve', comment: '', previousStatus: 'Submitted' }),
+      RequestsActions.decide({
+        id: 1,
+        decision: 'approve',
+        comment: '',
+        previousStatus: 'Submitted',
+      }),
     );
 
     const rolledBack = requestsReducer(
@@ -66,7 +84,14 @@ describe('requestsReducer', () => {
       RequestsActions.decideFailure({
         id: 1,
         previousStatus: 'Submitted',
-        error: { status: 409, code: 'already_decided', messageAr: 'مرفوض', messageEn: 'Conflict', details: null, network: false },
+        error: {
+          status: 409,
+          code: 'already_decided',
+          messageAr: 'مرفوض',
+          messageEn: 'Conflict',
+          details: null,
+          network: false,
+        },
       }),
     );
 
@@ -80,7 +105,10 @@ describe('requestsReducer', () => {
 
   it('resets to page one whenever a filter changes', () => {
     const paged = requestsReducer(loadedState, RequestsActions.setQuery({ patch: { page: 3 } }));
-    const filtered = requestsReducer(paged, RequestsActions.setQuery({ patch: { status: ['Approved'] } }));
+    const filtered = requestsReducer(
+      paged,
+      RequestsActions.setQuery({ patch: { status: ['Approved'] } }),
+    );
 
     expect(paged.query.page).toBe(3);
     expect(filtered.query.page).toBe(1);

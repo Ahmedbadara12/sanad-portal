@@ -50,7 +50,8 @@ export class I18nService {
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     root.dataset['lang'] = lang;
-    document.title = lang === 'ar' ? 'سند — منصة الطلبات والاعتمادات' : 'Sanad — Requests and approvals';
+    document.title =
+      lang === 'ar' ? 'سند — منصة الطلبات والاعتمادات' : 'Sanad — Requests and approvals';
   }
 }
 

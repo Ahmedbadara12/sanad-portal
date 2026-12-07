@@ -15,7 +15,12 @@
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none" />
-          <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <path
+            d="m10.5 10.5 3 3"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
         </svg>
         <input
           type="search"
@@ -28,7 +33,9 @@
       <label class="select-field">
         <span class="visually-hidden">{{ 'requests.filterType' | translate }}</span>
         <select [formControl]="filters.controls.type">
-          <option value="">{{ 'requests.filterType' | translate }}: {{ 'common.all' | translate }}</option>
+          <option value="">
+            {{ 'requests.filterType' | translate }}: {{ 'common.all' | translate }}
+          </option>
           @for (type of types; track type) {
             <option [value]="type">{{ 'type.' + type | translate }}</option>
           }
@@ -38,7 +45,9 @@
       <label class="select-field">
         <span class="visually-hidden">{{ 'requests.filterPriority' | translate }}</span>
         <select [formControl]="filters.controls.priority">
-          <option value="">{{ 'requests.filterPriority' | translate }}: {{ 'common.all' | translate }}</option>
+          <option value="">
+            {{ 'requests.filterPriority' | translate }}: {{ 'common.all' | translate }}
+          </option>
           @for (priority of priorities; track priority) {
             <option [value]="priority">{{ 'priority.' + priority | translate }}</option>
           }
@@ -72,7 +81,11 @@
       }
     </div>
 
-    <div class="filters-row statuses" role="group" [attr.aria-label]="'requests.filterStatus' | translate">
+    <div
+      class="filters-row statuses"
+      role="group"
+      [attr.aria-label]="'requests.filterStatus' | translate"
+    >
       @for (status of statuses; track status) {
         <button
           type="button"
@@ -106,7 +119,9 @@
       <span class="state-icon" aria-hidden="true">!</span>
       <p class="state-title">{{ 'requests.errorTitle' | translate }}</p>
       <p>{{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}</p>
-      <button type="button" class="btn btn-primary" (click)="retry()">{{ 'common.retry' | translate }}</button>
+      <button type="button" class="btn btn-primary" (click)="retry()">
+        {{ 'common.retry' | translate }}
+      </button>
     </div>
   } @else if (loading() && rows().length === 0) {
     <div class="card table-wrap" [attr.aria-busy]="true">
@@ -138,27 +153,46 @@
     <div class="card state">
       <span class="state-icon" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <path d="M4 6h12M4 10h12M4 14h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          <path
+            d="M4 6h12M4 10h12M4 14h7"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
         </svg>
       </span>
       <p class="state-title">{{ 'requests.emptyTitle' | translate }}</p>
       <p>{{ 'requests.emptyBody' | translate }}</p>
       @if (hasFilters()) {
-        <button type="button" class="btn" (click)="clearFilters()">{{ 'requests.clearFilters' | translate }}</button>
+        <button type="button" class="btn" (click)="clearFilters()">
+          {{ 'requests.clearFilters' | translate }}
+        </button>
       }
     </div>
   } @else {
     <div class="card table-wrap" [attr.aria-busy]="loading()">
       <table class="data" [attr.aria-label]="'requests.tableLabel' | translate">
         <caption class="visually-hidden">
-          {{ 'requests.tableLabel' | translate }} — {{ 'requests.keyboardHint' | translate }}
+          {{
+            'requests.tableLabel' | translate
+          }}
+          —
+          {{
+            'requests.keyboardHint' | translate
+          }}
         </caption>
         <thead>
           <tr>
             <th [attr.aria-sort]="sortState('reference')">
               <button type="button" class="sort-btn" (click)="sortBy('reference')">
                 {{ 'requests.col.reference' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{ sortState('reference') === 'ascending' ? '▲' : sortState('reference') === 'descending' ? '▼' : '' }}</span>
+                <span class="sort-indicator" aria-hidden="true">{{
+                  sortState('reference') === 'ascending'
+                    ? '▲'
+                    : sortState('reference') === 'descending'
+                      ? '▼'
+                      : ''
+                }}</span>
               </button>
             </th>
             <th>{{ 'requests.col.title' | translate }}</th>
@@ -167,19 +201,37 @@
             <th [attr.aria-sort]="sortState('submittedAt')">
               <button type="button" class="sort-btn" (click)="sortBy('submittedAt')">
                 {{ 'requests.col.submitted' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{ sortState('submittedAt') === 'ascending' ? '▲' : sortState('submittedAt') === 'descending' ? '▼' : '' }}</span>
+                <span class="sort-indicator" aria-hidden="true">{{
+                  sortState('submittedAt') === 'ascending'
+                    ? '▲'
+                    : sortState('submittedAt') === 'descending'
+                      ? '▼'
+                      : ''
+                }}</span>
               </button>
             </th>
             <th [attr.aria-sort]="sortState('dueAt')">
               <button type="button" class="sort-btn" (click)="sortBy('dueAt')">
                 {{ 'requests.col.due' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{ sortState('dueAt') === 'ascending' ? '▲' : sortState('dueAt') === 'descending' ? '▼' : '' }}</span>
+                <span class="sort-indicator" aria-hidden="true">{{
+                  sortState('dueAt') === 'ascending'
+                    ? '▲'
+                    : sortState('dueAt') === 'descending'
+                      ? '▼'
+                      : ''
+                }}</span>
               </button>
             </th>
             <th [attr.aria-sort]="sortState('amount')" class="align-end">
               <button type="button" class="sort-btn" (click)="sortBy('amount')">
                 {{ 'requests.col.amount' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{ sortState('amount') === 'ascending' ? '▲' : sortState('amount') === 'descending' ? '▼' : '' }}</span>
+                <span class="sort-indicator" aria-hidden="true">{{
+                  sortState('amount') === 'ascending'
+                    ? '▲'
+                    : sortState('amount') === 'descending'
+                      ? '▼'
+                      : ''
+                }}</span>
               </button>
             </th>
           </tr>
@@ -196,14 +248,18 @@
               <td class="num ref">{{ row.reference }}</td>
               <td>
                 <span class="cell-title">{{ title(row) }}</span>
-                <span class="cell-sub">{{ 'type.' + row.typeCode | translate }} · {{ requester(row) }}</span>
+                <span class="cell-sub"
+                  >{{ 'type.' + row.typeCode | translate }} · {{ requester(row) }}</span
+                >
               </td>
               <td><app-status-badge [status]="row.status" /></td>
               <td><app-priority-badge [priority]="row.priority" /></td>
               <td class="num">{{ format.date(row.submittedAt, 'short') }}</td>
               <td class="num">
                 @if (row.dueAt) {
-                  <span [class.overdue]="isOverdue(row)">{{ format.date(row.dueAt, 'short') }}</span>
+                  <span [class.overdue]="isOverdue(row)">{{
+                    format.date(row.dueAt, 'short')
+                  }}</span>
                   @if (isOverdue(row)) {
                     <span class="overdue-flag">{{ 'requests.overdue' | translate }}</span>
                   }
@@ -211,7 +267,9 @@
                   —
                 }
               </td>
-              <td class="num align-end">{{ row.amount === null ? '—' : format.currency(row.amount) }}</td>
+              <td class="num align-end">
+                {{ row.amount === null ? '—' : format.currency(row.amount) }}
+              </td>
             </tr>
           }
         </tbody>
@@ -228,7 +286,12 @@
         {{ 'common.back' | translate }}
       </button>
       <span class="pager-label num" aria-live="polite">
-        {{ i18n.t('requests.pageLabel', { page: format.number(query().page), pages: format.number(totalPages()) }) }}
+        {{
+          i18n.t('requests.pageLabel', {
+            page: format.number(query().page),
+            pages: format.number(totalPages()),
+          })
+        }}
       </span>
       <button
         type="button"

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -49,7 +56,12 @@ export class AppShell {
     const items = [
       { path: '/dashboard', labelKey: 'nav.dashboard', icon: 'grid', roles: null },
       { path: '/requests', labelKey: 'nav.requests', icon: 'list', roles: null },
-      { path: '/requests/new', labelKey: 'nav.newRequest', icon: 'plus', roles: ['Requester', 'Admin'] },
+      {
+        path: '/requests/new',
+        labelKey: 'nav.newRequest',
+        icon: 'plus',
+        roles: ['Requester', 'Admin'],
+      },
     ];
     const role = this.auth.role();
     return items.filter((item) => !item.roles || (role && item.roles.includes(role)));

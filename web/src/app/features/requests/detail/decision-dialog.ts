@@ -27,7 +27,9 @@ export interface DecisionDialogResult {
         {{ (data.decision === 'approve' ? 'detail.approveBody' : 'detail.rejectBody') | translate }}
       </p>
 
-      <label class="field-label" for="decision-comment">{{ 'detail.decisionComment' | translate }}</label>
+      <label class="field-label" for="decision-comment">{{
+        'detail.decisionComment' | translate
+      }}</label>
       <textarea
         id="decision-comment"
         [(ngModel)]="comment"
@@ -41,7 +43,9 @@ export interface DecisionDialogResult {
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button type="button" class="btn btn-ghost" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
+      <button type="button" class="btn btn-ghost" (click)="cancel()">
+        {{ 'common.cancel' | translate }}
+      </button>
       <button
         type="button"
         class="btn"

@@ -15,20 +15,36 @@
       <ul class="brand-points">
         <li>
           <span class="dot" aria-hidden="true"></span>
-          {{ i18n.lang() === 'ar' ? 'مسار اعتماد موثّق لكل طلب' : 'A documented approval path for every request' }}
+          {{
+            i18n.lang() === 'ar'
+              ? 'مسار اعتماد موثّق لكل طلب'
+              : 'A documented approval path for every request'
+          }}
         </li>
         <li>
           <span class="dot" aria-hidden="true"></span>
-          {{ i18n.lang() === 'ar' ? 'صلاحيات حسب الدور والجهة' : 'Role and organisation based permissions' }}
+          {{
+            i18n.lang() === 'ar'
+              ? 'صلاحيات حسب الدور والجهة'
+              : 'Role and organisation based permissions'
+          }}
         </li>
         <li>
           <span class="dot" aria-hidden="true"></span>
-          {{ i18n.lang() === 'ar' ? 'عربية أولًا، مع اتجاه كامل من اليمين إلى اليسار' : 'Arabic first, with true right-to-left layout' }}
+          {{
+            i18n.lang() === 'ar'
+              ? 'عربية أولًا، مع اتجاه كامل من اليمين إلى اليسار'
+              : 'Arabic first, with true right-to-left layout'
+          }}
         </li>
       </ul>
     </div>
     <p class="brand-foot">
-      {{ i18n.lang() === 'ar' ? 'نسخة تجريبية — البيانات وهمية والخدمة مجانية الاستضافة.' : 'Demo build — the data is seeded and the API runs on free hosting.' }}
+      {{
+        i18n.lang() === 'ar'
+          ? 'نسخة تجريبية — البيانات وهمية والخدمة مجانية الاستضافة.'
+          : 'Demo build — the data is seeded and the API runs on free hosting.'
+      }}
     </p>
   </section>
 
@@ -49,7 +65,9 @@
             autocomplete="username"
             [placeholder]="'auth.emailPlaceholder' | translate"
             [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
-            [attr.aria-describedby]="form.controls.email.invalid && form.controls.email.touched ? 'email-error' : null"
+            [attr.aria-describedby]="
+              form.controls.email.invalid && form.controls.email.touched ? 'email-error' : null
+            "
           />
           @if (form.controls.email.invalid && form.controls.email.touched) {
             <p class="field-error" id="email-error">{{ 'auth.invalidEmail' | translate }}</p>

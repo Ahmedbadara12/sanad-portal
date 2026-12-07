@@ -3,8 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from '../../core/api/api-client';
 import {
-  Attachment, DashboardSummary, PagedRequests, RequestDetail, RequestQuery,
-  RequestTypeMeta, StatusCount, ThroughputPoint,
+  Attachment,
+  DashboardSummary,
+  PagedRequests,
+  RequestDetail,
+  RequestQuery,
+  RequestTypeMeta,
+  StatusCount,
+  ThroughputPoint,
 } from './models';
 
 /** Thin, typed wrapper over the REST contract. No state, no side effects. */

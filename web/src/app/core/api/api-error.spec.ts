@@ -16,7 +16,11 @@ describe('normalizeError', () => {
     const error = normalizeError(
       new HttpErrorResponse({
         status: 409,
-        error: { code: 'already_decided', messageAr: 'تم اتخاذ قرار', messageEn: 'Already decided' },
+        error: {
+          code: 'already_decided',
+          messageAr: 'تم اتخاذ قرار',
+          messageEn: 'Already decided',
+        },
       }),
     );
 

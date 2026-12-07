@@ -13,9 +13,19 @@ import { FormatService } from '../../core/format/format.service';
         <span class="legend-item"><i class="swatch swatch-decided"></i>{{ decidedLabel() }}</span>
       </figcaption>
 
-      <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="ariaLabel()">
+      <svg
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        role="img"
+        [attr.aria-label]="ariaLabel()"
+      >
         @for (tick of ticks(); track tick) {
-          <line [attr.x1]="pad" [attr.x2]="width - pad" [attr.y1]="tick" [attr.y2]="tick" class="grid" />
+          <line
+            [attr.x1]="pad"
+            [attr.x2]="width - pad"
+            [attr.y1]="tick"
+            [attr.y2]="tick"
+            class="grid"
+          />
         }
         @for (bar of bars(); track bar.date) {
           <g>
@@ -126,7 +136,9 @@ export class ThroughputChart {
 
   readonly format = inject(FormatService);
 
-  private readonly max = computed(() => Math.max(1, ...this.points().map((p) => Math.max(p.created, p.decided))));
+  private readonly max = computed(() =>
+    Math.max(1, ...this.points().map((p) => Math.max(p.created, p.decided))),
+  );
 
   readonly ticks = computed(() => [20, 60, 100, 140, 180]);
 

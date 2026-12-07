@@ -20,7 +20,12 @@ export function normalizeError(error: unknown): ApiError {
   if (isApiError(error)) return error;
 
   if (error instanceof HttpErrorResponse) {
-    const body = error.error as Partial<{ code: string; messageAr: string; messageEn: string; details: string[] }> | null;
+    const body = error.error as Partial<{
+      code: string;
+      messageAr: string;
+      messageEn: string;
+      details: string[];
+    }> | null;
 
     if (error.status === 0) {
       return {
@@ -43,24 +48,47 @@ export function normalizeError(error: unknown): ApiError {
     };
   }
 
-  return { status: 0, code: 'unknown', messageAr: FALLBACK.ar, messageEn: FALLBACK.en, details: null, network: false };
+  return {
+    status: 0,
+    code: 'unknown',
+    messageAr: FALLBACK.ar,
+    messageEn: FALLBACK.en,
+    details: null,
+    network: false,
+  };
 }
 
 function httpCode(status: number): string {
   switch (status) {
-    case 400: return 'bad_request';
-    case 401: return 'unauthenticated';
-    case 403: return 'forbidden';
-    case 404: return 'not_found';
-    case 409: return 'conflict';
-    case 413: return 'payload_too_large';
-    case 415: return 'unsupported_media_type';
-    case 422: return 'validation_failed';
-    case 429: return 'rate_limited';
-    default: return status >= 500 ? 'server_error' : 'request_failed';
+    case 400:
+      return 'bad_request';
+    case 401:
+      return 'unauthenticated';
+    case 403:
+      return 'forbidden';
+    case 404:
+      return 'not_found';
+    case 409:
+      return 'conflict';
+    case 413:
+      return 'payload_too_large';
+    case 415:
+      return 'unsupported_media_type';
+    case 422:
+      return 'validation_failed';
+    case 429:
+      return 'rate_limited';
+    default:
+      return status >= 500 ? 'server_error' : 'request_failed';
   }
 }
 
 export function isApiError(value: unknown): value is ApiError {
-  return !!value && typeof value === 'object' && 'code' in value && 'messageAr' in value && 'network' in value;
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'code' in value &&
+    'messageAr' in value &&
+    'network' in value
+  );
 }

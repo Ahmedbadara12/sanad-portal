@@ -15,7 +15,9 @@
       <span class="state-icon" aria-hidden="true">!</span>
       <p class="state-title">{{ 'common.error' | translate }}</p>
       <p>{{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}</p>
-      <button type="button" class="btn btn-primary" (click)="load()">{{ 'common.retry' | translate }}</button>
+      <button type="button" class="btn btn-primary" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
     </div>
   } @else {
     <div class="kpis">
@@ -66,7 +68,10 @@
               <p class="chart-empty">{{ 'dashboard.empty' | translate }}</p>
             }
           } @placeholder {
-            <div class="chart-placeholder skeleton" [attr.aria-label]="'dashboard.loadingChart' | translate"></div>
+            <div
+              class="chart-placeholder skeleton"
+              [attr.aria-label]="'dashboard.loadingChart' | translate"
+            ></div>
           } @loading (minimum 120ms) {
             <div class="chart-placeholder skeleton"></div>
           }
@@ -85,7 +90,11 @@
                 <span class="num status-count">{{ format.number(row.count) }}</span>
               </div>
               <div class="track">
-                <div class="fill" [style.width.%]="barWidth(row.count)" [attr.data-status]="row.status"></div>
+                <div
+                  class="fill"
+                  [style.width.%]="barWidth(row.count)"
+                  [attr.data-status]="row.status"
+                ></div>
               </div>
             </div>
           }
@@ -96,7 +105,9 @@
     <div class="card">
       <div class="card-head">
         <p class="card-title">{{ 'dashboard.recent' | translate }}</p>
-        <a class="btn btn-ghost btn-sm" routerLink="/requests">{{ 'dashboard.viewAll' | translate }}</a>
+        <a class="btn btn-ghost btn-sm" routerLink="/requests">{{
+          'dashboard.viewAll' | translate
+        }}</a>
       </div>
       <div class="table-wrap">
         <table class="data">
@@ -110,7 +121,7 @@
           </thead>
           <tbody>
             @for (row of recent(); track row.id) {
-              <tr tabindex="0" [routerLink]="['/requests', row.id]" (keydown.enter)="null">
+              <tr tabindex="0" [routerLink]="['/requests', row.id]" (keydown.enter)="(null)">
                 <td class="num ref">{{ row.reference }}</td>
                 <td>{{ title(row) }}</td>
                 <td><app-status-badge [status]="row.status" /></td>

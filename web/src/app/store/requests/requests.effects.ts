@@ -3,7 +3,17 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import {
+  catchError,
+  concatMap,
+  exhaustMap,
+  filter,
+  map,
+  mergeMap,
+  switchMap,
+  tap,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { ToastService } from '../../core/toast/toast.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { RequestsApi } from './requests.api';
@@ -64,11 +74,12 @@ export class RequestsEffects {
       concatMap(({ id, decision, comment, previousStatus }) =>
         this.api.decide(id, decision, comment).pipe(
           map((detail) => RequestsActions.decideSuccess({ detail })),
-          tap(() =>
-            this.toast.success(this.i18n.t('detail.decisionDone'), 'Decision recorded.'),
-          ),
+          tap(() => this.toast.success(this.i18n.t('detail.decisionDone'), 'Decision recorded.')),
           catchError((error) => {
-            this.toast.error(this.i18n.t('detail.decisionFailed'), 'The decision failed and was rolled back.');
+            this.toast.error(
+              this.i18n.t('detail.decisionFailed'),
+              'The decision failed and was rolled back.',
+            );
             return of(RequestsActions.decideFailure({ id, previousStatus, error }));
           }),
         ),
@@ -96,13 +107,19 @@ export class RequestsEffects {
           tap((event) => {
             if (event.type === HttpEventType.UploadProgress && event.total) {
               this.store.dispatch(
-                RequestsActions.uploadProgress({ progress: Math.round((event.loaded / event.total) * 100) }),
+                RequestsActions.uploadProgress({
+                  progress: Math.round((event.loaded / event.total) * 100),
+                }),
               );
             }
           }),
           // Only the final response carries the attachment.
           filter((event) => event.type === HttpEventType.Response && !!event.body),
-          map((event) => RequestsActions.uploadSuccess({ attachment: (event as unknown as { body: Attachment }).body })),
+          map((event) =>
+            RequestsActions.uploadSuccess({
+              attachment: (event as unknown as { body: Attachment }).body,
+            }),
+          ),
           catchError((error) => of(RequestsActions.uploadFailure({ error }))),
         ),
       ),

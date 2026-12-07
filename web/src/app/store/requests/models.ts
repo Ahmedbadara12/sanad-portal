@@ -1,4 +1,5 @@
-export type RequestStatus = 'Draft' | 'Submitted' | 'InReview' | 'Approved' | 'Rejected' | 'Cancelled';
+export type RequestStatus =
+  'Draft' | 'Submitted' | 'InReview' | 'Approved' | 'Rejected' | 'Cancelled';
 export type RequestPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
 export type SortField = 'submittedAt' | 'createdAt' | 'amount' | 'dueAt' | 'reference' | 'priority';
 

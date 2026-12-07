@@ -21,24 +21,28 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         title: 'لوحة المتابعة · سند',
-        loadComponent: () => import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage),
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage),
       },
       {
         path: 'requests',
         title: 'الطلبات · سند',
-        loadComponent: () => import('./features/requests/list/requests-list.page').then((m) => m.RequestsListPage),
+        loadComponent: () =>
+          import('./features/requests/list/requests-list.page').then((m) => m.RequestsListPage),
       },
       {
         path: 'requests/new',
         title: 'طلب جديد · سند',
         canActivate: [roleGuard('Requester', 'Admin')],
         canDeactivate: [unsavedChangesGuard],
-        loadComponent: () => import('./features/requests/wizard/request-wizard.page').then((m) => m.RequestWizardPage),
+        loadComponent: () =>
+          import('./features/requests/wizard/request-wizard.page').then((m) => m.RequestWizardPage),
       },
       {
         path: 'requests/:id',
         title: 'تفاصيل الطلب · سند',
-        loadComponent: () => import('./features/requests/detail/request-detail.page').then((m) => m.RequestDetailPage),
+        loadComponent: () =>
+          import('./features/requests/detail/request-detail.page').then((m) => m.RequestDetailPage),
       },
       { path: 'queue', pathMatch: 'full', redirectTo: 'requests' },
     ],

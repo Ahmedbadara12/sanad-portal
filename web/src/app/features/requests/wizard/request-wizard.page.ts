@@ -1,7 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators,
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -12,9 +26,17 @@ import { FormatService } from '../../../core/format/format.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { ToastService } from '../../../core/toast/toast.service';
 import { RequestsActions } from '../../../store/requests/requests.actions';
-import { CreateRequestPayload, RequestPriority, RequestTypeMeta } from '../../../store/requests/models';
+import {
+  CreateRequestPayload,
+  RequestPriority,
+  RequestTypeMeta,
+} from '../../../store/requests/models';
 import { RequestsApi } from '../../../store/requests/requests.api';
-import { selectCreateError, selectCreating, selectLastCreatedId } from '../../../store/requests/requests.selectors';
+import {
+  selectCreateError,
+  selectCreating,
+  selectLastCreatedId,
+} from '../../../store/requests/requests.selectors';
 
 const DRAFT_KEY = 'sanad.wizard.draft.v1';
 const STEPS = ['type', 'details', 'items', 'review'] as const;
@@ -76,9 +98,13 @@ export class RequestWizardPage implements CanLeaveUnsaved {
 
   readonly currentStep = computed(() => this.steps[this.stepIndex()]);
   readonly stepNumber = computed(() => this.stepIndex() + 1);
-  readonly selectedType = computed(() => this.types().find((type) => type.code === this.form.controls.typeCode.value));
+  readonly selectedType = computed(() =>
+    this.types().find((type) => type.code === this.form.controls.typeCode.value),
+  );
   readonly showItems = computed(() => this.selectedType()?.requiresItems ?? false);
-  readonly itemsTotal = computed(() => this.items.controls.reduce((sum, control) => sum + lineTotal(control), 0));
+  readonly itemsTotal = computed(() =>
+    this.items.controls.reduce((sum, control) => sum + lineTotal(control), 0),
+  );
 
   constructor() {
     this.api.types().subscribe({
@@ -254,7 +280,11 @@ export class RequestWizardPage implements CanLeaveUnsaved {
     try {
       localStorage.setItem(
         DRAFT_KEY,
-        JSON.stringify({ value: this.form.getRawValue(), step: this.stepIndex(), at: new Date().toISOString() }),
+        JSON.stringify({
+          value: this.form.getRawValue(),
+          step: this.stepIndex(),
+          at: new Date().toISOString(),
+        }),
       );
       this.draftSavedAt.set(new Date().toISOString());
     } catch {

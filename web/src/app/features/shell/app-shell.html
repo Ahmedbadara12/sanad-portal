@@ -26,20 +26,62 @@
             @switch (item.icon) {
               @case ('grid') {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <rect x="2" y="2" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.6" />
-                  <rect x="10" y="2" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.6" />
-                  <rect x="2" y="10" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.6" />
-                  <rect x="10" y="10" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.6" />
+                  <rect
+                    x="2"
+                    y="2"
+                    width="6"
+                    height="6"
+                    rx="1.6"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <rect
+                    x="10"
+                    y="2"
+                    width="6"
+                    height="6"
+                    rx="1.6"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <rect
+                    x="2"
+                    y="10"
+                    width="6"
+                    height="6"
+                    rx="1.6"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <rect
+                    x="10"
+                    y="10"
+                    width="6"
+                    height="6"
+                    rx="1.6"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
                 </svg>
               }
               @case ('list') {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <path d="M3 5h12M3 9h12M3 13h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  <path
+                    d="M3 5h12M3 9h12M3 13h8"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
                 </svg>
               }
               @case ('plus') {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <path d="M9 3.5v11M3.5 9h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path
+                    d="M9 3.5v11M3.5 9h11"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
                 </svg>
               }
             }
@@ -62,7 +104,12 @@
   </aside>
 
   @if (menuOpen()) {
-    <button class="scrim" type="button" (click)="toggleMenu()" [attr.aria-label]="'common.close' | translate"></button>
+    <button
+      class="scrim"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-label]="'common.close' | translate"
+    ></button>
   }
 
   <div class="content">
@@ -75,7 +122,12 @@
         [attr.aria-label]="'common.menu' | translate"
       >
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          <path
+            d="M3 6h14M3 10h14M3 14h14"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
         </svg>
       </button>
 
@@ -104,7 +156,13 @@
         <span class="avatar avatar-sm" aria-hidden="true">{{ initials() }}</span>
         <span class="user-btn-name">{{ displayName() }}</span>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" />
+          <path
+            d="M2.5 4.5 6 8l3.5-3.5"
+            stroke="currentColor"
+            stroke-width="1.5"
+            fill="none"
+            stroke-linecap="round"
+          />
         </svg>
       </button>
 
@@ -113,7 +171,9 @@
           <strong>{{ displayName() }}</strong>
           <small>{{ auth.user()?.email }}</small>
         </div>
-        <button mat-menu-item type="button" (click)="signOut()">{{ 'common.signOut' | translate }}</button>
+        <button mat-menu-item type="button" (click)="signOut()">
+          {{ 'common.signOut' | translate }}
+        </button>
       </mat-menu>
     </header>
 

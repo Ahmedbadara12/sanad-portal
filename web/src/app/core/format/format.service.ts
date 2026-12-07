@@ -14,7 +14,10 @@ export class FormatService {
     return `${this.i18n.locale()}-u-nu-latn`;
   }
 
-  date(value: string | Date | null | undefined, style: 'short' | 'medium' | 'long' = 'medium'): string {
+  date(
+    value: string | Date | null | undefined,
+    style: 'short' | 'medium' | 'long' = 'medium',
+  ): string {
     const date = toDate(value);
     if (!date) return '—';
     const options: Intl.DateTimeFormatOptions =
@@ -54,7 +57,10 @@ export class FormatService {
   }
 
   percent(value: number): string {
-    return new Intl.NumberFormat(this.locale, { style: 'percent', maximumFractionDigits: 1 }).format(value);
+    return new Intl.NumberFormat(this.locale, {
+      style: 'percent',
+      maximumFractionDigits: 1,
+    }).format(value);
   }
 
   fileSize(bytes: number): string {

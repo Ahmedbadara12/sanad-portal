@@ -62,7 +62,9 @@ describe('authInterceptor', () => {
   it('refreshes once and replays every queued 401 with the new token', () => {
     const results: number[] = [];
     for (const id of [1, 2, 3]) {
-      client.get(`${environment.apiBaseUrl}/api/requests/${id}`).subscribe({ next: () => results.push(id) });
+      client
+        .get(`${environment.apiBaseUrl}/api/requests/${id}`)
+        .subscribe({ next: () => results.push(id) });
     }
 
     // All three fail at once: the burst that a naive interceptor refreshes three times.

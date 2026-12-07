@@ -22,7 +22,7 @@ export interface ConfirmDialogData {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button type="button" class="btn btn-ghost" (click)="close(false)">
-        {{ (data.cancelKey ?? 'common.cancel') | translate }}
+        {{ data.cancelKey ?? 'common.cancel' | translate }}
       </button>
       <button
         type="button"

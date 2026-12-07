@@ -39,9 +39,24 @@ export class LoginPage {
   });
 
   readonly demoAccounts: DemoAccount[] = [
-    { email: 'ahmed@sanad.demo', password: 'Sanad!2026', labelKey: 'auth.demoRequester', role: 'Requester' },
-    { email: 'sara@sanad.demo', password: 'Sanad!2026', labelKey: 'auth.demoOfficer', role: 'Officer' },
-    { email: 'admin@sanad.demo', password: 'Sanad!2026', labelKey: 'auth.demoAdmin', role: 'Admin' },
+    {
+      email: 'ahmed@sanad.demo',
+      password: 'Sanad!2026',
+      labelKey: 'auth.demoRequester',
+      role: 'Requester',
+    },
+    {
+      email: 'sara@sanad.demo',
+      password: 'Sanad!2026',
+      labelKey: 'auth.demoOfficer',
+      role: 'Officer',
+    },
+    {
+      email: 'admin@sanad.demo',
+      password: 'Sanad!2026',
+      labelKey: 'auth.demoAdmin',
+      role: 'Admin',
+    },
   ];
 
   readonly errorMessage = computed(() => {

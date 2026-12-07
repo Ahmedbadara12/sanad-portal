@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,15 +17,34 @@ import { FormatService } from '../../../core/format/format.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { RequestsActions } from '../../../store/requests/requests.actions';
 import {
-  DEFAULT_QUERY, RequestPriority, RequestQuery, RequestStatus, RequestSummary, SortField,
+  DEFAULT_QUERY,
+  RequestPriority,
+  RequestQuery,
+  RequestStatus,
+  RequestSummary,
+  SortField,
 } from '../../../store/requests/models';
 import {
-  selectAllRequests, selectFacets, selectHasActiveFilters, selectIsListLoading, selectListError,
-  selectListStatus, selectQuery, selectTotal, selectTotalPages,
+  selectAllRequests,
+  selectFacets,
+  selectHasActiveFilters,
+  selectIsListLoading,
+  selectListError,
+  selectListStatus,
+  selectQuery,
+  selectTotal,
+  selectTotalPages,
 } from '../../../store/requests/requests.selectors';
 import { PriorityBadge, StatusBadge } from '../../../shared/ui/status-badge';
 
-const STATUSES: RequestStatus[] = ['Draft', 'Submitted', 'InReview', 'Approved', 'Rejected', 'Cancelled'];
+const STATUSES: RequestStatus[] = [
+  'Draft',
+  'Submitted',
+  'InReview',
+  'Approved',
+  'Rejected',
+  'Cancelled',
+];
 const PRIORITIES: RequestPriority[] = ['Low', 'Normal', 'High', 'Urgent'];
 const TYPES = ['LICENSE_RENEWAL', 'HR_LEAVE', 'CLAIM', 'ATTESTATION', 'MAINTENANCE'];
 
@@ -119,7 +145,9 @@ export class RequestsListPage {
 
   toggleStatus(status: RequestStatus): void {
     const current = this.query().status;
-    const next = current.includes(status) ? current.filter((s) => s !== status) : [...current, status];
+    const next = current.includes(status)
+      ? current.filter((s) => s !== status)
+      : [...current, status];
     this.patchQuery({ status: next });
   }
 
@@ -216,7 +244,10 @@ export class RequestsListPage {
 
 export function queryFromParams(params: { get(key: string): string | null }): RequestQuery {
   const list = (value: string | null): string[] =>
-    (value ?? '').split(',').map((part) => part.trim()).filter(Boolean);
+    (value ?? '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
 
   return {
     ...DEFAULT_QUERY,
@@ -233,7 +264,9 @@ export function queryFromParams(params: { get(key: string): string | null }): Re
   };
 }
 
-export function paramsFromQuery(query: RequestQuery): Record<string, string | number | boolean | null> {
+export function paramsFromQuery(
+  query: RequestQuery,
+): Record<string, string | number | boolean | null> {
   return {
     page: query.page === 1 ? null : query.page,
     pageSize: query.pageSize === DEFAULT_QUERY.pageSize ? null : query.pageSize,

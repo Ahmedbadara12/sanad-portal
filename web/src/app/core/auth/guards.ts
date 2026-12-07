@@ -18,12 +18,15 @@ export const guestGuard = () => {
   return auth.isAuthenticated() ? router.createUrlTree(['/dashboard']) : true;
 };
 
-export const roleGuard = (...roles: Role[]) => () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-  if (!auth.isAuthenticated()) return router.createUrlTree(['/login'], { queryParams: { returnUrl: router.url } });
-  return auth.hasRole(...roles) ? true : router.createUrlTree(['/requests']);
-};
+export const roleGuard =
+  (...roles: Role[]) =>
+  () => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    if (!auth.isAuthenticated())
+      return router.createUrlTree(['/login'], { queryParams: { returnUrl: router.url } });
+    return auth.hasRole(...roles) ? true : router.createUrlTree(['/requests']);
+  };
 
 export interface CanLeaveUnsaved {
   hasUnsavedChanges(): boolean;

@@ -42,11 +42,19 @@ export class ApiClient {
   }
 
   /** Multipart upload with progress events, kept here so components never touch HttpClient directly. */
-  upload<T>(path: string, file: File, field = 'file'): Observable<import('@angular/common/http').HttpEvent<T>> {
+  upload<T>(
+    path: string,
+    file: File,
+    field = 'file',
+  ): Observable<import('@angular/common/http').HttpEvent<T>> {
     const form = new FormData();
     form.append(field, file, file.name);
     return this.http
-      .request<T>('POST', `${this.base}${path}`, { body: form, reportProgress: true, observe: 'events' })
+      .request<T>('POST', `${this.base}${path}`, {
+        body: form,
+        reportProgress: true,
+        observe: 'events',
+      })
       .pipe(catchError((error: unknown) => throwError(() => normalizeError(error))));
   }
 
@@ -57,7 +65,12 @@ export class ApiClient {
       .pipe(catchError((error: unknown) => throwError(() => normalizeError(error))));
   }
 
-  private request<T>(method: string, path: string, body: unknown, options: RequestOptions): Observable<T> {
+  private request<T>(
+    method: string,
+    path: string,
+    body: unknown,
+    options: RequestOptions,
+  ): Observable<T> {
     const request$ = this.http
       .request<T>(method, `${this.base}${path}`, { body, params: toParams(options.params) })
       .pipe(

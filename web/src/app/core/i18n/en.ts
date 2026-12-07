@@ -3,7 +3,8 @@ export const en: Record<string, string> = {
   'app.tagline': 'Requests and approvals platform',
   'app.skipToContent': 'Skip to main content',
   'app.brandLine': 'One request, a clear path, a recorded decision.',
-  'app.brandBody': 'A multi-tenant platform for tracking requests and approvals: a citizen or employee submits, follows every step, and ends with a documented decision.',
+  'app.brandBody':
+    'A multi-tenant platform for tracking requests and approvals: a citizen or employee submits, follows every step, and ends with a documented decision.',
 
   'common.loading': 'Loading…',
   'common.retry': 'Try again',
@@ -40,7 +41,8 @@ export const en: Record<string, string> = {
   'common.tenant': 'Organisation',
   'common.profile': 'Account',
   'common.menu': 'Menu',
-  'common.coldStart': 'The service is waking from idle. The first load can take about thirty seconds.',
+  'common.coldStart':
+    'The service is waking from idle. The first load can take about thirty seconds.',
 
   'nav.dashboard': 'Overview',
   'nav.requests': 'Requests',
@@ -82,7 +84,8 @@ export const en: Record<string, string> = {
   'dashboard.kpi.avgHours': 'Average decision time',
   'dashboard.kpi.avgHoursUnit': 'hrs',
   'dashboard.throughput': 'Request flow',
-  'dashboard.throughputDesc': 'Incoming requests against decisions issued over the last {{days}} days.',
+  'dashboard.throughputDesc':
+    'Incoming requests against decisions issued over the last {{days}} days.',
   'dashboard.created': 'Incoming',
   'dashboard.decided': 'Decisions',
   'dashboard.byStatus': 'By status',
@@ -172,7 +175,8 @@ export const en: Record<string, string> = {
   'detail.reject': 'Reject',
   'detail.approveTitle': 'Approve this request',
   'detail.rejectTitle': 'Reject this request',
-  'detail.approveBody': 'The request will be approved and the requester notified. You can add a note for the record.',
+  'detail.approveBody':
+    'The request will be approved and the requester notified. You can add a note for the record.',
   'detail.rejectBody': 'Give the reason for rejection. It is required and shown to the requester.',
   'detail.decisionComment': 'Decision note',
   'detail.decisionCommentHint': 'Appears on the request timeline',
@@ -222,7 +226,8 @@ export const en: Record<string, string> = {
   'wizard.total': 'Claim total',
   'wizard.itemsHint': 'Add at least one line; the total is calculated as you type.',
   'wizard.review': 'Review before submitting',
-  'wizard.reviewHint': 'Check the details. After submitting, the request moves into the approval path.',
+  'wizard.reviewHint':
+    'Check the details. After submitting, the request moves into the approval path.',
   'wizard.saveDraft': 'Save as draft',
   'wizard.draftSaved': 'Draft saved on this device.',
   'wizard.draftRestored': 'An unfinished draft was restored.',

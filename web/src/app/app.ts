@@ -16,8 +16,15 @@ import { ToastService } from './core/toast/toast.service';
     <div class="toast-host" role="status" aria-live="polite" aria-atomic="false">
       @for (toast of toasts(); track toast.id) {
         <div class="toast" [class]="'toast toast-' + toast.tone">
-          <span class="toast-text">{{ i18n.lang() === 'ar' ? toast.messageAr : toast.messageEn }}</span>
-          <button type="button" class="toast-close" (click)="dismiss(toast.id)" [attr.aria-label]="'common.close' | translate">
+          <span class="toast-text">{{
+            i18n.lang() === 'ar' ? toast.messageAr : toast.messageEn
+          }}</span>
+          <button
+            type="button"
+            class="toast-close"
+            (click)="dismiss(toast.id)"
+            [attr.aria-label]="'common.close' | translate"
+          >
             ×
           </button>
         </div>

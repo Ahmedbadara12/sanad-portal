@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiClient } from '../../../core/api/api-client';
 import { MatDialog } from '@angular/material/dialog';
@@ -10,7 +18,11 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { RequestsActions } from '../../../store/requests/requests.actions';
 import { Attachment, RequestDetail, TimelineEvent } from '../../../store/requests/models';
 import {
-  selectDecidingId, selectDetail, selectDetailError, selectDetailStatus, selectUploadProgress,
+  selectDecidingId,
+  selectDetail,
+  selectDetailError,
+  selectDetailStatus,
+  selectUploadProgress,
 } from '../../../store/requests/requests.selectors';
 import { PriorityBadge, StatusBadge } from '../../../shared/ui/status-badge';
 import { DecisionDialog, DecisionDialogResult } from './decision-dialog';
@@ -55,7 +67,8 @@ export class RequestDetailPage {
     const detail = this.detail();
     if (!detail || !this.auth.user()) return false;
     const isOwner = detail.requesterNameAr === this.auth.user()!.fullNameAr;
-    const open = detail.status === 'Submitted' || detail.status === 'InReview' || detail.status === 'Draft';
+    const open =
+      detail.status === 'Submitted' || detail.status === 'InReview' || detail.status === 'Draft';
     return isOwner && open;
   });
 

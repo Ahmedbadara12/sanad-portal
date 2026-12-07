@@ -13,7 +13,9 @@
       <p>{{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}</p>
       <div class="row-actions">
         <a class="btn" routerLink="/requests">{{ 'detail.back' | translate }}</a>
-        <button type="button" class="btn btn-primary" (click)="retry()">{{ 'common.retry' | translate }}</button>
+        <button type="button" class="btn btn-primary" (click)="retry()">
+          {{ 'common.retry' | translate }}
+        </button>
       </div>
     </div>
   </section>
@@ -34,10 +36,20 @@
 
       <div class="head-actions">
         @if (canDecide()) {
-          <button type="button" class="btn btn-primary" (click)="decide('approve')" [disabled]="isBusy()">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="decide('approve')"
+            [disabled]="isBusy()"
+          >
             {{ 'detail.approve' | translate }}
           </button>
-          <button type="button" class="btn btn-danger" (click)="decide('reject')" [disabled]="isBusy()">
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="decide('reject')"
+            [disabled]="isBusy()"
+          >
             {{ 'detail.reject' | translate }}
           </button>
         }
@@ -50,7 +62,9 @@
     <div class="layout">
       <div class="main-col">
         <div class="card">
-          <div class="card-head"><p class="card-title">{{ 'detail.description' | translate }}</p></div>
+          <div class="card-head">
+            <p class="card-title">{{ 'detail.description' | translate }}</p>
+          </div>
           <div class="card-pad">
             <p class="description">{{ description(request) }}</p>
           </div>
@@ -78,7 +92,9 @@
                       <td>{{ i18n.pick(item.descriptionAr, item.descriptionEn) }}</td>
                       <td class="align-end num">{{ format.number(item.quantity) }}</td>
                       <td class="align-end num">{{ format.currency(item.unitPrice) }}</td>
-                      <td class="align-end num">{{ format.currency(item.quantity * item.unitPrice) }}</td>
+                      <td class="align-end num">
+                        {{ format.currency(item.quantity * item.unitPrice) }}
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -123,7 +139,11 @@
           <div class="meta-row">
             <span>{{ 'detail.assignee' | translate }}</span>
             <strong>
-              {{ request.assigneeNameAr ? i18n.pick(request.assigneeNameAr, request.assigneeNameEn ?? '') : '—' }}
+              {{
+                request.assigneeNameAr
+                  ? i18n.pick(request.assigneeNameAr, request.assigneeNameEn ?? '')
+                  : '—'
+              }}
             </strong>
           </div>
           <div class="meta-row">
@@ -165,7 +185,13 @@
           </div>
           <div class="card-pad">
             @if (uploadProgress() !== null) {
-              <div class="progress" role="progressbar" [attr.aria-valuenow]="uploadProgress()" aria-valuemin="0" aria-valuemax="100">
+              <div
+                class="progress"
+                role="progressbar"
+                [attr.aria-valuenow]="uploadProgress()"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
                 <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
               </div>
             }

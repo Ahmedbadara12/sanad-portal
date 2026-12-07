@@ -23,8 +23,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet restore
-      - run: dotnet build --no-restore
+      - run: dotnet restore Sanad.Api/Sanad.Api.csproj
+      - run: dotnet build Sanad.Api/Sanad.Api.csproj --no-restore -c Release
 
   web:
     name: Web lint, typecheck, unit, build

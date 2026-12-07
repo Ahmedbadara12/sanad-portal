@@ -29,7 +29,12 @@ export const RequestsActions = createActionGroup({
     'Clear Detail': emptyProps(),
 
     /** Optimistic: the reducer flips the row before the request leaves the browser. */
-    'Decide': props<{ id: number; decision: 'approve' | 'reject'; comment: string; previousStatus: RequestStatus }>(),
+    Decide: props<{
+      id: number;
+      decision: 'approve' | 'reject';
+      comment: string;
+      previousStatus: RequestStatus;
+    }>(),
     'Decide Success': props<{ detail: RequestDetail }>(),
     'Decide Failure': props<{ id: number; previousStatus: RequestStatus; error: ApiError }>(),
 

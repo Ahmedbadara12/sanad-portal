@@ -50,7 +50,9 @@ describe('LoginPage accessibility', () => {
 
   it('has no serious or critical axe violations in Arabic (RTL)', async () => {
     const found = await violations();
-    const serious = found.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
+    const serious = found.filter(
+      (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+    );
 
     expect(serious.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
   });

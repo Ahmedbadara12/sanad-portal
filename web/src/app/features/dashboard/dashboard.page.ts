@@ -5,7 +5,12 @@ import { ApiError } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { FormatService } from '../../core/format/format.service';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { DashboardSummary, RequestQuery, RequestSummary, ThroughputPoint } from '../../store/requests/models';
+import {
+  DashboardSummary,
+  RequestQuery,
+  RequestSummary,
+  ThroughputPoint,
+} from '../../store/requests/models';
 import { RequestsApi } from '../../store/requests/requests.api';
 import { StatusBadge } from '../../shared/ui/status-badge';
 import { ThroughputChart } from './throughput-chart';
@@ -41,14 +46,24 @@ export class DashboardPage {
     const summary = this.summary();
     if (!summary) return [];
     return [
-      { key: 'dashboard.kpi.open', value: this.format.number(summary.open), tone: 'brand', hint: null },
+      {
+        key: 'dashboard.kpi.open',
+        value: this.format.number(summary.open),
+        tone: 'brand',
+        hint: null,
+      },
       {
         key: 'dashboard.kpi.awaiting',
         value: this.format.number(summary.awaitingDecision),
         tone: 'info',
         hint: null,
       },
-      { key: 'dashboard.kpi.decidedToday', value: this.format.number(summary.decidedToday), tone: 'success', hint: null },
+      {
+        key: 'dashboard.kpi.decidedToday',
+        value: this.format.number(summary.decidedToday),
+        tone: 'success',
+        hint: null,
+      },
       {
         key: 'dashboard.kpi.sla',
         value: this.format.number(summary.breachingSla),
@@ -66,7 +81,9 @@ export class DashboardPage {
 
   readonly statusRows = computed(() => this.summary()?.byStatus ?? []);
 
-  readonly maxStatusCount = computed(() => Math.max(1, ...this.statusRows().map((row) => row.count)));
+  readonly maxStatusCount = computed(() =>
+    Math.max(1, ...this.statusRows().map((row) => row.count)),
+  );
 
   constructor() {
     this.load();

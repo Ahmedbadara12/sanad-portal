@@ -2,7 +2,11 @@ import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
 import { claimConsistency, lineTotal } from './request-wizard.page';
 
-function claimForm(typeCode: string, amount: number | null, lines: { quantity: number; unitPrice: number }[]): FormGroup {
+function claimForm(
+  typeCode: string,
+  amount: number | null,
+  lines: { quantity: number; unitPrice: number }[],
+): FormGroup {
   return new FormGroup({
     typeCode: new FormControl(typeCode),
     amount: new FormControl(amount),
@@ -47,10 +51,12 @@ describe('claimConsistency (cross-field validator)', () => {
 
   it('accepts a claim whose total matches within rounding', () => {
     expect(
-      claimConsistency(claimForm('CLAIM', 500.4, [
-        { quantity: 2, unitPrice: 150 },
-        { quantity: 1, unitPrice: 200 },
-      ])),
+      claimConsistency(
+        claimForm('CLAIM', 500.4, [
+          { quantity: 2, unitPrice: 150 },
+          { quantity: 1, unitPrice: 200 },
+        ]),
+      ),
     ).toBeNull();
   });
 
