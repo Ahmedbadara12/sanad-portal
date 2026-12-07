@@ -24,15 +24,15 @@
           (click)="setFilter('unread')"
         >
           {{ 'notifications.unread' | translate }}
-          @if (unreadCount() > 0) {
-            <span class="segment-count">{{ format.number(unreadCount()) }}</span>
+          @if (unreadTotal() > 0) {
+            <span class="segment-count">{{ format.number(unreadTotal()) }}</span>
           }
         </button>
       </div>
       <button
         type="button"
         class="btn btn-ghost"
-        [disabled]="unreadCount() === 0"
+        [disabled]="unreadTotal() === 0"
         (click)="markAllRead()"
       >
         {{ 'notifications.markAllRead' | translate }}

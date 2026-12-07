@@ -35,6 +35,8 @@ export class NotificationsPage {
   readonly total = signal(0);
   readonly busyKey = signal<string | null>(null);
 
+  /** Global unread total, the same number the shell badge shows. */
+  readonly unreadTotal = this.api.unread;
   readonly unreadCount = computed(() => this.items().filter((n) => n.unread).length);
   readonly filteredEmpty = computed(
     () => !this.loading() && this.items().length === 0 && this.filter() === 'unread',
@@ -90,7 +92,7 @@ export class NotificationsPage {
   }
 
   markAllRead(): void {
-    if (this.unreadCount() === 0) return;
+    if (this.unreadTotal() === 0) return;
     const previous = this.items();
     this.items.update((rows) => rows.map((row) => ({ ...row, unread: false })));
     this.api.markAllRead().subscribe({

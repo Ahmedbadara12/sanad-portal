@@ -16,6 +16,7 @@
 
 .segment {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   min-height: 38px;
@@ -128,6 +129,13 @@
   text-decoration: underline;
 }
 
+.row-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 .ref {
   padding: 1px 8px;
   border-radius: 6px;
@@ -216,18 +224,28 @@
 }
 
 @media (max-width: 720px) {
+  /* On a phone the controls get their own full-width rows rather than squeezing together. */
   .head-actions {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
   }
 
   .segmented {
-    flex: 1;
+    flex: 1 1 auto;
+  }
+
+  .head-actions .btn {
+    justify-content: center;
+    min-height: 44px;
   }
 
   .segment {
     flex: 1;
     justify-content: center;
     min-height: 44px;
+    padding: 0 10px;
   }
 
   /* On a phone the row stacks: icon + body on top, the action below it. */
