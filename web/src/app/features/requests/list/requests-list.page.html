@@ -35,7 +35,7 @@
           />
         </svg>
         <input
-          class="ui-input ps-9"
+          class="ui-input ui-input-icon"
           type="search"
           [formControl]="search"
           [placeholder]="'requests.searchPlaceholder' | translate"
@@ -149,7 +149,7 @@
     @if (savingView()) {
       <span class="inline-flex items-center gap-1.5">
         <input
-          class="ui-input h-8 w-40 py-1 text-[12.5px]"
+          class="ui-input ui-input-sm"
           type="text"
           [formControl]="viewName"
           [placeholder]="'requests.viewName' | translate"
@@ -176,7 +176,7 @@
     <label class="flex items-center gap-2 text-[12px] text-ink-400">
       <span class="whitespace-nowrap">{{ 'common.rowsPerPage' | translate }}</span>
       <select
-        class="ui-select h-8 w-[74px] py-0 text-[12.5px]"
+        class="ui-select ui-select-sm"
         [value]="query().pageSize"
         (change)="setPageSize($any($event.target).value)"
       >
