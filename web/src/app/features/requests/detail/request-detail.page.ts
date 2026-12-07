@@ -314,6 +314,12 @@ export class RequestDetailPage {
     this.preview.set(null);
   }
 
+  /** Some browsers refuse to render a PDF inside a frame; opening the blob in a tab always works. */
+  openInTab(): void {
+    const current = this.preview();
+    if (current?.url) window.open(current.url, '_blank', 'noopener');
+  }
+
   retryPreview(): void {
     const current = this.preview();
     if (current) this.openPreview(current.attachment);

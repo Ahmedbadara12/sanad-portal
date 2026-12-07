@@ -169,6 +169,7 @@ export const en: Record<string, string> = {
   'detail.attachments': 'Attachments',
   'detail.noAttachments': 'No attachments yet.',
   'detail.preview': 'Preview',
+  'detail.openInTab': 'Open in a new tab',
   'detail.previewFile': 'Preview {{name}}',
   'detail.downloadFile': 'Download {{name}}',
   'detail.downloading': 'Downloading…',

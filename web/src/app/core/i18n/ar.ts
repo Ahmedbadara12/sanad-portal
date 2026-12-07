@@ -167,6 +167,7 @@ export const ar: Record<string, string> = {
   'detail.attachments': 'المرفقات',
   'detail.noAttachments': 'لا توجد مرفقات.',
   'detail.preview': 'معاينة',
+  'detail.openInTab': 'فتح في تبويب جديد',
   'detail.previewFile': 'معاينة {{name}}',
   'detail.downloadFile': 'تنزيل {{name}}',
   'detail.downloading': 'جارٍ التنزيل…',

@@ -469,6 +469,11 @@
         </div>
 
         <footer class="preview-foot">
+          @if (shown.attachment.contentType === 'application/pdf') {
+            <button type="button" class="btn btn-sm btn-ghost" (click)="openInTab()">
+              {{ 'detail.openInTab' | translate }}
+            </button>
+          }
           <button type="button" class="btn btn-sm btn-primary" (click)="download(shown.attachment)">
             {{ 'detail.download' | translate }}
           </button>
