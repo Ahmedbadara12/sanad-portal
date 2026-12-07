@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import { ApiClient } from '../../../core/api/api-client';
 import { MatDialog } from '@angular/material/dialog';
@@ -57,6 +58,7 @@ export class RequestDetailPage {
   readonly uploadProgress = this.store.selectSignal(selectUploadProgress);
 
   private readonly toast = inject(ToastService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   // ---------- threaded comments ----------
   readonly comments = signal<RequestComment[]>([]);
@@ -262,7 +264,11 @@ export class RequestDetailPage {
   /** Images and PDFs preview in place; everything else downloads. */
   private readonly previewLimit = 8 * 1024 * 1024;
 
-  readonly preview = signal<{ attachment: Attachment; url: string } | null>(null);
+  readonly preview = signal<{
+    attachment: Attachment;
+    url: string;
+    safeUrl: SafeResourceUrl | null;
+  } | null>(null);
   readonly previewStatus = signal<'loading' | 'ready' | 'error' | 'too_large'>('loading');
   readonly downloadBusy = signal<number | null>(null);
 
@@ -282,7 +288,7 @@ export class RequestDetailPage {
 
   openPreview(attachment: Attachment): void {
     this.revokePreview();
-    this.preview.set({ attachment, url: '' });
+    this.preview.set({ attachment, url: '', safeUrl: null });
     if (attachment.sizeBytes > this.previewLimit) {
       this.previewStatus.set('too_large');
       return;
@@ -291,7 +297,12 @@ export class RequestDetailPage {
     this.api.download(`/api/attachments/${attachment.id}`).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
-        this.preview.set({ attachment, url });
+        // Angular blocks blob: URLs in an iframe src unless they are trusted explicitly.
+        this.preview.set({
+          attachment,
+          url,
+          safeUrl: this.sanitizer.bypassSecurityTrustResourceUrl(url),
+        });
         this.previewStatus.set('ready');
       },
       error: () => this.previewStatus.set('error'),

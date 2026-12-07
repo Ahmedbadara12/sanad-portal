@@ -458,7 +458,7 @@
               @if (shown.attachment.contentType === 'application/pdf') {
                 <iframe
                   class="preview-frame"
-                  [src]="shown.url"
+                  [src]="shown.safeUrl"
                   [title]="shown.attachment.fileName"
                 ></iframe>
               } @else {
