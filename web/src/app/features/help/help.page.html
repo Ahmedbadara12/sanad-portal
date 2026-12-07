@@ -1,0 +1,81 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'nav.help' | translate }}</p>
+      <h1>{{ 'help.title' | translate }}</h1>
+      <p class="lede">{{ 'help.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  <div class="help-grid">
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'help.path.title' | translate }}</h2>
+      </header>
+      <ol class="steps">
+        @for (step of steps; track step; let i = $index) {
+          <li class="step">
+            <span class="step-index" aria-hidden="true">{{ i + 1 }}</span>
+            <div>
+              <p class="step-title">{{ 'help.path.' + step + '.title' | translate }}</p>
+              <p class="step-body">{{ 'help.path.' + step + '.body' | translate }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'help.shortcuts.title' | translate }}</h2>
+        <p class="card-sub">{{ 'help.shortcuts.subtitle' | translate }}</p>
+      </header>
+      <ul class="shortcuts">
+        @for (shortcut of shortcuts; track shortcut.keys) {
+          <li class="shortcut">
+            <kbd>{{ shortcut.keys }}</kbd>
+            <span>{{ shortcut.labelKey | translate }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'help.roles.title' | translate }}</h2>
+      </header>
+      <dl class="roles">
+        <div class="role-row">
+          <dt>{{ 'role.Requester' | translate }}</dt>
+          <dd>{{ 'help.roles.requester' | translate }}</dd>
+        </div>
+        <div class="role-row">
+          <dt>{{ 'role.Officer' | translate }}</dt>
+          <dd>{{ 'help.roles.officer' | translate }}</dd>
+        </div>
+        <div class="role-row">
+          <dt>{{ 'role.Admin' | translate }}</dt>
+          <dd>{{ 'help.roles.admin' | translate }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'help.about.title' | translate }}</h2>
+      </header>
+      <ul class="facts">
+        <li>{{ 'help.about.stack' | translate }}</li>
+        <li>{{ 'help.about.hosting' | translate }}</li>
+        <li>{{ 'help.about.data' | translate }}</li>
+        <li>{{ 'help.about.language' | translate }}</li>
+      </ul>
+      <div class="about-actions">
+        <a class="btn btn-primary" routerLink="/requests">{{ 'help.about.cta' | translate }}</a>
+        @if (auth.role() === 'Requester' || auth.role() === 'Admin') {
+          <a class="btn btn-ghost" routerLink="/requests/new">{{ 'nav.newRequest' | translate }}</a>
+        }
+      </div>
+    </section>
+  </div>
+</section>

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from './core/i18n/i18n.service';
+import { ShortcutService } from './core/shortcuts/shortcut.service';
 import { ToastService } from './core/toast/toast.service';
 
 @Component({
@@ -34,8 +35,13 @@ import { ToastService } from './core/toast/toast.service';
 })
 export class App {
   private readonly toastService = inject(ToastService);
+  private readonly shortcuts = inject(ShortcutService);
   readonly i18n = inject(I18nService);
   readonly toasts = this.toastService.toasts;
+
+  constructor() {
+    this.shortcuts.start();
+  }
 
   dismiss(id: number): void {
     this.toastService.dismiss(id);

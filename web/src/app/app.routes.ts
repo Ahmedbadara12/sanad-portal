@@ -63,6 +63,11 @@ export const routes: Routes = [
         title: 'Notifications',
       },
       {
+        path: 'help',
+        loadComponent: () => import('./features/help/help.page').then((m) => m.HelpPage),
+        title: 'Help',
+      },
+      {
         path: 'profile',
         title: 'الملف الشخصي · سند',
         canDeactivate: [unsavedChangesGuard],
