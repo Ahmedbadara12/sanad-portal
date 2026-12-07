@@ -87,6 +87,17 @@ public class RequestEvent
     public DateTime CreatedAt { get; set; }
 }
 
+/// <summary>A filter set a person named, so they can come back to the same list.</summary>
+public class SavedView
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public int TenantId { get; set; }
+    public string Name { get; set; } = "";
+    public string Query { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+}
+
 /// <summary>Per-user read marker for a derived notification (keyed by the event it comes from).</summary>
 public class NotificationRead
 {

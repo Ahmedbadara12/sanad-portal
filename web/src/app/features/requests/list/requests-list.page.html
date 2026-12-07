@@ -102,6 +102,48 @@
     </div>
   </div>
 
+  <div class="views" aria-live="polite">
+    <span class="views-label">{{ 'requests.savedViews' | translate }}</span>
+    @for (view of savedViews(); track view.id) {
+      <span class="view-chip">
+        <button type="button" class="view-apply" (click)="applyView(view)">{{ view.name }}</button>
+        <button
+          type="button"
+          class="view-remove"
+          (click)="deleteView(view, $event)"
+          [attr.aria-label]="'requests.deleteView' | translate"
+        >
+          ×
+        </button>
+      </span>
+    }
+    @if (savedViews().length === 0 && !savingView()) {
+      <span class="views-empty">{{ 'requests.noSavedViews' | translate }}</span>
+    }
+    @if (savingView()) {
+      <span class="view-form">
+        <input
+          type="text"
+          [formControl]="viewName"
+          [placeholder]="'requests.viewName' | translate"
+          [attr.aria-label]="'requests.viewName' | translate"
+          (keydown.enter)="saveView()"
+          (keydown.escape)="cancelSavingView()"
+        />
+        <button type="button" class="btn btn-sm btn-primary" (click)="saveView()">
+          {{ 'common.save' | translate }}
+        </button>
+        <button type="button" class="btn btn-sm btn-ghost" (click)="cancelSavingView()">
+          {{ 'common.cancel' | translate }}
+        </button>
+      </span>
+    } @else {
+      <button type="button" class="btn btn-sm btn-ghost save-view" (click)="startSavingView()">
+        + {{ 'requests.saveView' | translate }}
+      </button>
+    }
+  </div>
+
   <div class="list-meta">
     <p aria-live="polite" class="count">{{ resultsLabel() }}</p>
     <label class="page-size">
@@ -113,6 +155,25 @@
       </select>
     </label>
   </div>
+
+  @if (selectedCount() > 0) {
+    <div class="bulk-bar" role="region" [attr.aria-label]="'requests.bulkActions' | translate">
+      <span class="bulk-count">
+        {{ i18n.t('requests.selectedCount', { count: format.number(selectedCount()) }) }}
+      </span>
+      <div class="bulk-actions">
+        <button type="button" class="btn btn-sm btn-primary" (click)="openBulk('approve')">
+          {{ 'requests.bulkApprove' | translate }}
+        </button>
+        <button type="button" class="btn btn-sm btn-danger" (click)="openBulk('reject')">
+          {{ 'requests.bulkReject' | translate }}
+        </button>
+        <button type="button" class="btn btn-sm btn-ghost" (click)="clearSelection()">
+          {{ 'requests.clearSelection' | translate }}
+        </button>
+      </div>
+    </div>
+  }
 
   @if (status() === 'error') {
     <div class="card state" role="alert">
@@ -183,6 +244,16 @@
         </caption>
         <thead>
           <tr>
+            @if (canDecide()) {
+              <th class="select-cell">
+                <input
+                  type="checkbox"
+                  [checked]="selectedCount() > 0 && selectedCount() === rows().length"
+                  (change)="toggleAll($any($event.target).checked)"
+                  [attr.aria-label]="'requests.selectAll' | translate"
+                />
+              </th>
+            }
             <th [attr.aria-sort]="sortState('reference')">
               <button type="button" class="sort-btn" (click)="sortBy('reference')">
                 {{ 'requests.col.reference' | translate }}
@@ -244,7 +315,18 @@
               (click)="openRow(row)"
               (keydown)="onRowKeydown($event, row, i)"
               [attr.aria-label]="row.reference + ' — ' + title(row)"
+              [class.is-selected]="isSelected(row.id)"
             >
+              @if (canDecide()) {
+                <td class="select-cell" (click)="$event.stopPropagation()">
+                  <input
+                    type="checkbox"
+                    [checked]="isSelected(row.id)"
+                    (change)="toggleSelected(row.id, $any($event.target).checked)"
+                    [attr.aria-label]="row.reference"
+                  />
+                </td>
+              }
               <td class="num ref" [attr.data-label]="'requests.col.reference' | translate">
                 {{ row.reference }}
               </td>
@@ -310,5 +392,47 @@
         {{ 'common.next' | translate }}
       </button>
     </nav>
+  }
+  @if (bulkDialog(); as decision) {
+    <div class="dialog-scrim" (click)="closeBulk()"></div>
+    <div
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="
+        (decision === 'approve' ? 'requests.bulkApprove' : 'requests.bulkReject') | translate
+      "
+    >
+      <h2>
+        {{
+          (decision === 'approve' ? 'requests.bulkApproveTitle' : 'requests.bulkRejectTitle')
+            | translate: { count: format.number(selectedCount()) }
+        }}
+      </h2>
+      <label class="dialog-field">
+        <span>
+          {{
+            (decision === 'reject' ? 'requests.rejectReason' : 'requests.commentOptional')
+              | translate
+          }}
+        </span>
+        <textarea rows="3" [formControl]="bulkComment"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" (click)="closeBulk()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="decision === 'approve'"
+          [class.btn-danger]="decision === 'reject'"
+          [disabled]="bulkBusy() || (decision === 'reject' && !bulkComment.value.trim())"
+          (click)="confirmBulk()"
+        >
+          {{ (bulkBusy() ? 'common.saving' : 'common.confirm') | translate }}
+        </button>
+      </div>
+    </div>
   }
 </section>

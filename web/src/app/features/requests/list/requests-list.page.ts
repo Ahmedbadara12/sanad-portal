@@ -13,6 +13,8 @@ import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ToastService } from '../../../core/toast/toast.service';
+import { BulkResult, SavedView, ViewsApi } from './views.api';
 import { FormatService } from '../../../core/format/format.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { RequestsActions } from '../../../store/requests/requests.actions';
@@ -63,6 +65,8 @@ export class RequestsListPage {
   readonly format = inject(FormatService);
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthService);
+  private readonly viewsApi = inject(ViewsApi);
+  private readonly toast = inject(ToastService);
 
   readonly rows = this.store.selectSignal(selectAllRequests);
   readonly total = this.store.selectSignal(selectTotal);
@@ -209,6 +213,117 @@ export class RequestsListPage {
     return open && new Date(row.dueAt).getTime() < Date.now();
   }
 
+  // ---------- bulk decisions ----------
+  readonly canDecide = computed(() => this.auth.hasRole('Officer', 'Admin'));
+  readonly selected = signal<Set<number>>(new Set<number>());
+  readonly bulkBusy = signal(false);
+  readonly bulkDialog = signal<'approve' | 'reject' | null>(null);
+  readonly bulkComment = new FormControl('', { nonNullable: true });
+  readonly selectedCount = computed(() => this.selected().size);
+
+  isSelected(id: number): boolean {
+    return this.selected().has(id);
+  }
+
+  toggleSelected(id: number, checked: boolean): void {
+    const next = new Set(this.selected());
+    if (checked) next.add(id);
+    else next.delete(id);
+    this.selected.set(next);
+  }
+
+  toggleAll(checked: boolean): void {
+    this.selected.set(checked ? new Set(this.rows().map((row) => row.id)) : new Set<number>());
+  }
+
+  clearSelection(): void {
+    this.selected.set(new Set<number>());
+  }
+
+  openBulk(decision: 'approve' | 'reject'): void {
+    this.bulkComment.setValue('');
+    this.bulkDialog.set(decision);
+  }
+
+  closeBulk(): void {
+    this.bulkDialog.set(null);
+  }
+
+  confirmBulk(): void {
+    const decision = this.bulkDialog();
+    if (!decision) return;
+    const comment = this.bulkComment.value.trim();
+    if (decision === 'reject' && !comment) return;
+
+    this.bulkBusy.set(true);
+    const ids = [...this.selected()];
+    this.viewsApi.bulkDecide(ids, decision, comment).subscribe({
+      next: (result: BulkResult) => {
+        this.bulkBusy.set(false);
+        this.bulkDialog.set(null);
+        this.clearSelection();
+        this.store.dispatch(RequestsActions.loadList({ query: this.query() }));
+        this.toast.success(
+          `تم تحديث ${result.applied.length} طلبًا` +
+            (result.skipped.length ? ` وتخطي ${result.skipped.length}` : ''),
+          `${result.applied.length} requests updated` +
+            (result.skipped.length ? `, ${result.skipped.length} skipped` : ''),
+        );
+      },
+      error: () => {
+        this.bulkBusy.set(false);
+        this.toast.error('تعذر تنفيذ الإجراء الجماعي', 'Could not apply the bulk action');
+      },
+    });
+  }
+
+  // ---------- saved views ----------
+  readonly savedViews = signal<SavedView[]>([]);
+  readonly savingView = signal(false);
+  readonly viewName = new FormControl('', { nonNullable: true });
+
+  loadViews(): void {
+    this.viewsApi.list().subscribe({
+      next: (views) => this.savedViews.set(views),
+      error: () => this.savedViews.set([]),
+    });
+  }
+
+  applyView(view: SavedView): void {
+    void this.router.navigate(['/requests'], { queryParams: parseQueryString(view.query) });
+  }
+
+  startSavingView(): void {
+    this.viewName.setValue('');
+    this.savingView.set(true);
+  }
+
+  cancelSavingView(): void {
+    this.savingView.set(false);
+  }
+
+  saveView(): void {
+    const name = this.viewName.value.trim();
+    if (name.length < 2) return;
+    const query = this.router.url.split('?')[1] ?? '';
+    this.viewsApi.save(name, query).subscribe({
+      next: () => {
+        this.savingView.set(false);
+        this.loadViews();
+        this.toast.success('تم حفظ العرض', 'View saved');
+      },
+      error: () => this.toast.error('تعذر حفظ العرض', 'Could not save the view'),
+    });
+  }
+
+  deleteView(view: SavedView, event: Event): void {
+    event.stopPropagation();
+    this.viewsApi.remove(view.id).subscribe({
+      next: () => this.savedViews.update((views) => views.filter((v) => v.id !== view.id)),
+      error: () => this.toast.error('تعذر حذف العرض', 'Could not delete the view'),
+    });
+  }
+
   openRow(row: RequestSummary): void {
     void this.router.navigate(['/requests', row.id]);
   }
@@ -279,4 +394,14 @@ export function paramsFromQuery(
     to: query.to || null,
     mine: query.mine ? 'true' : null,
   };
+}
+
+/** Turn a stored query string back into router query params. */
+export function parseQueryString(query: string): Record<string, string> {
+  const params = new URLSearchParams(query);
+  const result: Record<string, string> = {};
+  params.forEach((value, key) => {
+    result[key] = value;
+  });
+  return result;
 }

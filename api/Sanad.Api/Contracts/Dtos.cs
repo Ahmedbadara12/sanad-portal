@@ -73,3 +73,7 @@ public record ReportDto(
     double AvgDecisionHours, double MedianDecisionHours, decimal Amount,
     List<StatusCountDto> ByStatus, List<StatusCountDto> ByPriority, List<StatusCountDto> ByType,
     List<RequesterCountDto> TopRequesters);
+
+public record BulkSkipDto(int Id, string Reason);
+public record BulkResultDto(List<int> Applied, List<BulkSkipDto> Skipped);
+public record SavedViewDto(int Id, string Name, string Query, DateTime CreatedAt);

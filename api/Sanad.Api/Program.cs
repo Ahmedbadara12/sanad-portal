@@ -113,6 +113,7 @@ app.MapNotificationsEndpoints();
 app.MapUsersEndpoints();
 app.MapAuditEndpoints();
 app.MapReportsEndpoints();
+app.MapBulkEndpoints();
 
 // ---------- migrate + seed ----------
 using (var scope = app.Services.CreateScope())
@@ -124,6 +125,10 @@ using (var scope = app.Services.CreateScope())
         "CREATE TABLE IF NOT EXISTS \"NotificationReads\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_NotificationReads\" PRIMARY KEY AUTOINCREMENT, \"UserId\" INTEGER NOT NULL, \"NotificationKey\" TEXT NOT NULL, \"ReadAt\" TEXT NOT NULL);");
     db.Database.ExecuteSqlRaw(
         "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_NotificationReads_UserId_NotificationKey\" ON \"NotificationReads\" (\"UserId\", \"NotificationKey\");");
+    db.Database.ExecuteSqlRaw(
+        "CREATE TABLE IF NOT EXISTS \"SavedViews\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_SavedViews\" PRIMARY KEY AUTOINCREMENT, \"UserId\" INTEGER NOT NULL, \"TenantId\" INTEGER NOT NULL, \"Name\" TEXT NOT NULL, \"Query\" TEXT NOT NULL, \"CreatedAt\" TEXT NOT NULL);");
+    db.Database.ExecuteSqlRaw(
+        "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_SavedViews_UserId_Name\" ON \"SavedViews\" (\"UserId\", \"Name\");");
     Seed.Run(db);
 }
 
