@@ -193,6 +193,7 @@ tbody tr {
 
   /* reference stays small and quiet, the status pill sits opposite it */
   table.data td.ref {
+    grid-row: 1;
     grid-column: 1;
     font-size: 12px;
     font-weight: 600;
@@ -206,12 +207,14 @@ tbody tr {
   }
 
   table.data td:nth-child(3) {
+    grid-row: 1;
     grid-column: 2;
     justify-self: end;
   }
 
   /* the subject is the card title */
   table.data td:nth-child(2) {
+    grid-row: 2;
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
