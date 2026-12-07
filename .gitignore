@@ -1,0 +1,25 @@
+# --- Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+
+# --- .NET
+bin/
+obj/
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# --- tooling
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.local
+cypress/videos/
+cypress/screenshots/
+.lighthouseci/
+vercel.json.bak

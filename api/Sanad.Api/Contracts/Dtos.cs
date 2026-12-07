@@ -1,0 +1,50 @@
+namespace Sanad.Api.Contracts;
+
+public record TenantDto(int Id, string Slug, string NameAr, string NameEn);
+
+public record UserDto(int Id, string Email, string FullNameAr, string FullNameEn, string Role, TenantDto Tenant);
+
+public record AuthResponse(string AccessToken, string RefreshToken, int ExpiresIn, UserDto User);
+
+public record LoginBody(string Email, string Password);
+
+public record RefreshBody(string RefreshToken);
+
+public record RequestItemDto(int Id, string DescriptionAr, string DescriptionEn, int Quantity, decimal UnitPrice);
+
+public record AttachmentDto(int Id, string FileName, string ContentType, long SizeBytes, DateTime UploadedAt);
+
+public record TimelineEventDto(int Id, string Type, string ActorNameAr, string ActorNameEn, string? NoteAr, string? NoteEn, DateTime CreatedAt);
+
+public record RequestSummaryDto(
+    int Id, string Reference, string TypeCode, string TitleAr, string TitleEn,
+    string Status, string Priority, decimal? Amount,
+    DateTime CreatedAt, DateTime? SubmittedAt, DateTime? DueAt, DateTime? DecidedAt,
+    string RequesterNameAr, string RequesterNameEn, string? AssigneeNameAr, string? AssigneeNameEn);
+
+public record RequestDetailDto(
+    int Id, string Reference, string TypeCode, string TitleAr, string TitleEn,
+    string DescriptionAr, string DescriptionEn, string Status, string Priority, decimal? Amount,
+    DateTime CreatedAt, DateTime? SubmittedAt, DateTime? DueAt, DateTime? DecidedAt,
+    string RequesterNameAr, string RequesterNameEn, string? AssigneeNameAr, string? AssigneeNameEn,
+    string? DecisionComment, List<RequestItemDto> Items, List<AttachmentDto> Attachments, List<TimelineEventDto> Events);
+
+public record ItemBody(string DescriptionAr, string DescriptionEn, int Quantity, decimal UnitPrice);
+
+public record CreateRequestBody(
+    string TypeCode, string TitleAr, string TitleEn, string DescriptionAr, string DescriptionEn,
+    string Priority, decimal? Amount, List<ItemBody>? Items, bool Submit);
+
+public record DecisionBody(string Decision, string? Comment);
+
+public record RequestTypeDto(string Code, string NameAr, string NameEn, bool RequiresAmount, bool RequiresItems, string DescriptionAr, string DescriptionEn);
+
+public record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int Total, int TotalPages);
+
+public record StatusCountDto(string Status, int Count);
+
+public record DashboardSummaryDto(
+    int Total, int Open, int AwaitingDecision, int DecidedToday, int BreachingSla,
+    double AvgDecisionHours, List<StatusCountDto> ByStatus, List<StatusCountDto> ByPriority);
+
+public record ThroughputPointDto(string Date, int Created, int Decided);

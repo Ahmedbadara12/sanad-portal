@@ -1,0 +1,196 @@
+@if (status() === 'loading' && !detail()) {
+  <section class="page">
+    <span class="skeleton title-skeleton"></span>
+    <div class="card card-pad">
+      <span class="skeleton line-skeleton"></span>
+    </div>
+  </section>
+} @else if (status() === 'error') {
+  <section class="page">
+    <div class="card state" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <p class="state-title">{{ 'detail.notFound' | translate }}</p>
+      <p>{{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}</p>
+      <div class="row-actions">
+        <a class="btn" routerLink="/requests">{{ 'detail.back' | translate }}</a>
+        <button type="button" class="btn btn-primary" (click)="retry()">{{ 'common.retry' | translate }}</button>
+      </div>
+    </div>
+  </section>
+} @else if (detail(); as request) {
+  <section class="page">
+    <a class="back" routerLink="/requests">← {{ 'detail.back' | translate }}</a>
+
+    <header class="detail-head">
+      <div class="head-main">
+        <p class="eyebrow num">{{ request.reference }}</p>
+        <h1>{{ title(request) }}</h1>
+        <div class="head-badges">
+          <app-status-badge [status]="request.status" />
+          <app-priority-badge [priority]="request.priority" />
+          <span class="type-chip">{{ 'type.' + request.typeCode | translate }}</span>
+        </div>
+      </div>
+
+      <div class="head-actions">
+        @if (canDecide()) {
+          <button type="button" class="btn btn-primary" (click)="decide('approve')" [disabled]="isBusy()">
+            {{ 'detail.approve' | translate }}
+          </button>
+          <button type="button" class="btn btn-danger" (click)="decide('reject')" [disabled]="isBusy()">
+            {{ 'detail.reject' | translate }}
+          </button>
+        }
+        @if (isBusy()) {
+          <span class="saving" role="status">{{ 'common.loading' | translate }}</span>
+        }
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main-col">
+        <div class="card">
+          <div class="card-head"><p class="card-title">{{ 'detail.description' | translate }}</p></div>
+          <div class="card-pad">
+            <p class="description">{{ description(request) }}</p>
+          </div>
+        </div>
+
+        @if (request.items.length) {
+          <div class="card">
+            <div class="card-head">
+              <p class="card-title">{{ 'detail.items' | translate }}</p>
+              <span class="num total">{{ format.currency(itemsTotal()) }}</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>{{ 'detail.itemDesc' | translate }}</th>
+                    <th class="align-end">{{ 'detail.qty' | translate }}</th>
+                    <th class="align-end">{{ 'detail.unitPrice' | translate }}</th>
+                    <th class="align-end">{{ 'detail.lineTotal' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of request.items; track item.id) {
+                    <tr>
+                      <td>{{ i18n.pick(item.descriptionAr, item.descriptionEn) }}</td>
+                      <td class="align-end num">{{ format.number(item.quantity) }}</td>
+                      <td class="align-end num">{{ format.currency(item.unitPrice) }}</td>
+                      <td class="align-end num">{{ format.currency(item.quantity * item.unitPrice) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <div class="card">
+          <div class="card-head">
+            <p class="card-title">{{ 'detail.timeline' | translate }}</p>
+          </div>
+          <div class="card-pad">
+            <ol class="timeline">
+              @for (event of request.events; track event.id) {
+                <li class="timeline-item" [attr.data-type]="event.type">
+                  <span class="timeline-dot" aria-hidden="true"></span>
+                  <div class="timeline-body">
+                    <p class="timeline-title">
+                      {{ 'detail.event.' + event.type | translate }}
+                    </p>
+                    <p class="timeline-meta">
+                      {{ actor(event) }} · {{ format.date(event.createdAt, 'long') }}
+                    </p>
+                    @if (note(event)) {
+                      <p class="timeline-note">{{ note(event) }}</p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <div class="card card-pad meta">
+          <div class="meta-row">
+            <span>{{ 'detail.requester' | translate }}</span>
+            <strong>{{ i18n.pick(request.requesterNameAr, request.requesterNameEn) }}</strong>
+          </div>
+          <div class="meta-row">
+            <span>{{ 'detail.assignee' | translate }}</span>
+            <strong>
+              {{ request.assigneeNameAr ? i18n.pick(request.assigneeNameAr, request.assigneeNameEn ?? '') : '—' }}
+            </strong>
+          </div>
+          <div class="meta-row">
+            <span>{{ 'detail.submittedAt' | translate }}</span>
+            <strong class="num">{{ format.date(request.submittedAt, 'short') }}</strong>
+          </div>
+          <div class="meta-row">
+            <span>{{ 'detail.dueAt' | translate }}</span>
+            <strong class="num">{{ format.date(request.dueAt, 'short') }}</strong>
+          </div>
+          @if (request.decidedAt) {
+            <div class="meta-row">
+              <span>{{ 'detail.decidedAt' | translate }}</span>
+              <strong class="num">{{ format.date(request.decidedAt, 'short') }}</strong>
+            </div>
+          }
+          @if (request.amount !== null) {
+            <div class="meta-row">
+              <span>{{ 'detail.amount' | translate }}</span>
+              <strong class="num">{{ format.currency(request.amount) }}</strong>
+            </div>
+          }
+        </div>
+
+        @if (request.decisionComment) {
+          <div class="card card-pad decision-note">
+            <p class="card-title">{{ 'detail.decision' | translate }}</p>
+            <p>{{ request.decisionComment }}</p>
+          </div>
+        }
+
+        <div class="card">
+          <div class="card-head">
+            <p class="card-title">{{ 'detail.attachments' | translate }}</p>
+            <label class="btn btn-sm upload-btn">
+              {{ (uploadProgress() !== null ? 'detail.uploading' : 'detail.upload') | translate }}
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onFileSelected($event)" />
+            </label>
+          </div>
+          <div class="card-pad">
+            @if (uploadProgress() !== null) {
+              <div class="progress" role="progressbar" [attr.aria-valuenow]="uploadProgress()" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+              </div>
+            }
+            @if (uploadError()) {
+              <p class="field-error" role="alert">{{ uploadError() }}</p>
+            }
+            @if (request.attachments.length) {
+              <ul class="files">
+                @for (attachment of request.attachments; track attachment.id) {
+                  <li>
+                    <button type="button" class="file" (click)="download(attachment)">
+                      <span class="file-icon" aria-hidden="true">PDF</span>
+                      <span class="file-name">{{ attachment.fileName }}</span>
+                      <span class="file-size num">{{ format.fileSize(attachment.sizeBytes) }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ 'detail.noAttachments' | translate }}</p>
+            }
+            <p class="field-hint upload-hint">{{ 'detail.uploadHint' | translate }}</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+}

@@ -1,0 +1,18 @@
+# Render blueprint: free web service running the real ASP.NET Core API.
+# Free instances sleep after 15 idle minutes; the first request afterwards takes ~30-60s.
+services:
+  - type: web
+    name: sanad-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SIGNING_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: /tmp/sanad.db
+      - key: CORS_ORIGINS
+        value: http://localhost:4200,https://sanad-portal.vercel.app
