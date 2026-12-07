@@ -349,12 +349,45 @@
             @if (request.attachments.length) {
               <ul class="files">
                 @for (attachment of request.attachments; track attachment.id) {
-                  <li>
-                    <button type="button" class="file" (click)="download(attachment)">
-                      <span class="file-icon" aria-hidden="true">PDF</span>
+                  <li class="file-row">
+                    <span class="file-icon" aria-hidden="true">{{ fileKind(attachment) }}</span>
+                    <span class="file-main">
                       <span class="file-name">{{ attachment.fileName }}</span>
-                      <span class="file-size num">{{ format.fileSize(attachment.sizeBytes) }}</span>
-                    </button>
+                      <span class="file-meta num"
+                        >{{ format.fileSize(attachment.sizeBytes) }} ·
+                        {{ format.date(attachment.uploadedAt, 'short') }}</span
+                      >
+                    </span>
+                    <span class="file-actions">
+                      @if (isPreviewable(attachment)) {
+                        <button
+                          type="button"
+                          class="btn btn-sm"
+                          (click)="openPreview(attachment)"
+                          [attr.aria-label]="
+                            'detail.previewFile' | translate: { name: attachment.fileName }
+                          "
+                        >
+                          {{ 'detail.preview' | translate }}
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-ghost"
+                        [disabled]="downloadBusy() === attachment.id"
+                        (click)="download(attachment)"
+                        [attr.aria-label]="
+                          'detail.downloadFile' | translate: { name: attachment.fileName }
+                        "
+                      >
+                        {{
+                          (downloadBusy() === attachment.id
+                            ? 'detail.downloading'
+                            : 'detail.download'
+                          ) | translate
+                        }}
+                      </button>
+                    </span>
                   </li>
                 }
               </ul>
@@ -366,5 +399,84 @@
         </div>
       </aside>
     </div>
+
+    @if (preview(); as shown) {
+      <div class="preview-scrim" (click)="closePreview()"></div>
+      <div
+        class="preview"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="shown.attachment.fileName"
+      >
+        <header class="preview-head">
+          <span class="preview-title">{{ shown.attachment.fileName }}</span>
+          <span class="preview-meta num">{{ format.fileSize(shown.attachment.sizeBytes) }}</span>
+          <button
+            type="button"
+            class="preview-close"
+            (click)="closePreview()"
+            [attr.aria-label]="'common.close' | translate"
+          >
+            ×
+          </button>
+        </header>
+
+        <div class="preview-body" [attr.aria-busy]="previewStatus() === 'loading'">
+          @switch (previewStatus()) {
+            @case ('loading') {
+              <div class="preview-state">
+                <span class="spinner" aria-hidden="true"></span>
+                <p>{{ 'detail.previewLoading' | translate }}</p>
+              </div>
+            }
+            @case ('error') {
+              <div class="preview-state" role="alert">
+                <p>{{ 'detail.previewError' | translate }}</p>
+                <div class="preview-actions">
+                  <button type="button" class="btn btn-sm" (click)="retryPreview()">
+                    {{ 'common.retry' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost"
+                    (click)="download(shown.attachment)"
+                  >
+                    {{ 'detail.download' | translate }}
+                  </button>
+                </div>
+              </div>
+            }
+            @case ('too_large') {
+              <div class="preview-state">
+                <p>{{ 'detail.previewTooLarge' | translate }}</p>
+                <button type="button" class="btn btn-sm" (click)="download(shown.attachment)">
+                  {{ 'detail.download' | translate }}
+                </button>
+              </div>
+            }
+            @default {
+              @if (shown.attachment.contentType === 'application/pdf') {
+                <iframe
+                  class="preview-frame"
+                  [src]="shown.url"
+                  [title]="shown.attachment.fileName"
+                ></iframe>
+              } @else {
+                <img class="preview-image" [src]="shown.url" [alt]="shown.attachment.fileName" />
+              }
+            }
+          }
+        </div>
+
+        <footer class="preview-foot">
+          <button type="button" class="btn btn-sm btn-primary" (click)="download(shown.attachment)">
+            {{ 'detail.download' | translate }}
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" (click)="closePreview()">
+            {{ 'common.close' | translate }}
+          </button>
+        </footer>
+      </div>
+    }
   </section>
 }

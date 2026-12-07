@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   computed,
   effect,
   inject,
@@ -257,7 +258,69 @@ export class RequestDetailPage {
   }
 
   /** Files sit behind the same bearer token as the API, so they are fetched and opened as a blob. */
+  // ---------- attachment preview and download ----------
+  /** Images and PDFs preview in place; everything else downloads. */
+  private readonly previewLimit = 8 * 1024 * 1024;
+
+  readonly preview = signal<{ attachment: Attachment; url: string } | null>(null);
+  readonly previewStatus = signal<'loading' | 'ready' | 'error' | 'too_large'>('loading');
+  readonly downloadBusy = signal<number | null>(null);
+
+  isPreviewable(attachment: Attachment): boolean {
+    return (
+      attachment.contentType.startsWith('image/') || attachment.contentType === 'application/pdf'
+    );
+  }
+
+  fileKind(attachment: Attachment): string {
+    if (attachment.contentType === 'application/pdf') return 'PDF';
+    if (attachment.contentType === 'image/png') return 'PNG';
+    if (attachment.contentType === 'image/jpeg') return 'JPG';
+    const [, subtype] = attachment.contentType.split('/');
+    return (subtype ?? 'FILE').slice(0, 4).toUpperCase();
+  }
+
+  openPreview(attachment: Attachment): void {
+    this.revokePreview();
+    this.preview.set({ attachment, url: '' });
+    if (attachment.sizeBytes > this.previewLimit) {
+      this.previewStatus.set('too_large');
+      return;
+    }
+    this.previewStatus.set('loading');
+    this.api.download(`/api/attachments/${attachment.id}`).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        this.preview.set({ attachment, url });
+        this.previewStatus.set('ready');
+      },
+      error: () => this.previewStatus.set('error'),
+    });
+  }
+
+  closePreview(): void {
+    this.revokePreview();
+    this.preview.set(null);
+  }
+
+  retryPreview(): void {
+    const current = this.preview();
+    if (current) this.openPreview(current.attachment);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.preview()) this.closePreview();
+  }
+
+  private revokePreview(): void {
+    const current = this.preview();
+    if (current?.url) URL.revokeObjectURL(current.url);
+  }
+
   download(attachment: Attachment): void {
+    if (this.downloadBusy() !== null) return;
+    this.downloadBusy.set(attachment.id);
     this.api.download(`/api/attachments/${attachment.id}`).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
@@ -265,7 +328,12 @@ export class RequestDetailPage {
         link.href = url;
         link.download = attachment.fileName;
         link.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.downloadBusy.set(null);
+      },
+      error: () => {
+        this.downloadBusy.set(null);
+        this.toast.error('تعذر تنزيل الملف', 'Could not download the file');
       },
     });
   }
