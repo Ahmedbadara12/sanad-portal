@@ -1,6 +1,6 @@
 import { FormBuilder } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { requestsAdapter, initialRequestsState, requestsReducer } from './requests.reducer';
+import { requestsAdapter, initialRequestsState, requestsReducer, RequestsState } from './requests.reducer';
 import { RequestsActions } from './requests.actions';
 import { RequestSummary } from './models';
 
@@ -24,7 +24,7 @@ const summary = (overrides: Partial<RequestSummary> = {}): RequestSummary => ({
   ...overrides,
 });
 
-const loadedState = requestsAdapter.setAll([summary(), summary({ id: 2, reference: 'SND-2026-0002' })], {
+const loadedState: RequestsState = requestsAdapter.setAll([summary(), summary({ id: 2, reference: 'SND-2026-0002' })], {
   ...initialRequestsState,
   listStatus: 'loaded',
   total: 2,

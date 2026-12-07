@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -7,6 +8,9 @@ import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
 import { Session } from './auth.models';
 import { environment } from '../../../environments/environment';
+
+@Component({ selector: 'app-test-blank', template: '' })
+class BlankComponent {}
 
 const session = (accessToken: string, refreshToken = 'refresh-1'): Session => ({
   accessToken,
@@ -31,7 +35,7 @@ describe('authInterceptor', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'login', component: BlankComponent }]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -91,5 +95,8 @@ describe('authInterceptor', () => {
       .flush({ code: 'invalid_refresh_token' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.isAuthenticated()).toBe(false);
+
+    // Sign-out also revokes the refresh token server-side; the test just drains that call.
+    httpMock.expectOne(`${environment.apiBaseUrl}/api/auth/logout`).flush({});
   });
 });
