@@ -108,7 +108,7 @@ import { FormatService } from '../../core/format/format.service';
         justify-content: space-between;
         gap: 2px;
         font-size: 10.5px;
-        color: var(--ink-300);
+        color: var(--ink-500);
       }
       .axis-label {
         flex: 1;

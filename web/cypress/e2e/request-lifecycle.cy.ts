@@ -2,19 +2,28 @@
  * The path that matters: a requester signs in, sees the server-paged list, opens a request,
  * and an officer approves it. Everything here runs against the real API, not a mock.
  */
+// Cypress 16 removed Cypress.env(); the demo accounts are fixed fixtures.
+const DEMO = {
+  requester: 'ahmed@sanad.demo',
+  officer: 'sara@sanad.demo',
+  password: 'Sanad!2026',
+};
+
 describe('request lifecycle', () => {
   it('lists requests with server-side paging and keeps filters in the URL', () => {
-    cy.loginAs(Cypress.env('requesterEmail'));
+    cy.loginAs(DEMO.requester);
 
     cy.visit('/requests');
     cy.get('table tbody tr').should('have.length.greaterThan', 0);
 
-    cy.contains(/معتمد|Approved/).first().click();
+    cy.contains(/معتمد|Approved/)
+      .first()
+      .click();
     cy.location('search').should('include', 'status=');
   });
 
   it('opens a request and shows its timeline and attachments', () => {
-    cy.loginAs(Cypress.env('requesterEmail'));
+    cy.loginAs(DEMO.requester);
 
     cy.visit('/requests');
     cy.get('table tbody tr').first().click();
@@ -25,20 +34,22 @@ describe('request lifecycle', () => {
   });
 
   it('lets an officer approve a pending request and records the decision', () => {
-    cy.loginAs(Cypress.env('officerEmail'));
+    cy.loginAs(DEMO.officer);
 
     cy.visit('/requests?status=InReview');
     cy.get('table tbody tr').first().click();
 
     cy.contains('button', /^اعتماد$|^Approve$/).click();
     cy.get('textarea').type('Approved during the end-to-end run.');
-    cy.get('mat-dialog-container, [role="dialog"]').contains('button', /^اعتماد$|^Approve$/).click();
+    cy.get('mat-dialog-container, [role="dialog"]')
+      .contains('button', /^اعتماد$|^Approve$/)
+      .click();
 
     cy.contains(/تم اعتماد|Approved/, { timeout: 20000 }).should('be.visible');
   });
 
   it('keeps the wizard from losing a half-filled request', () => {
-    cy.loginAs(Cypress.env('requesterEmail'));
+    cy.loginAs(DEMO.requester);
 
     cy.visit('/requests/new');
     cy.get('form').should('exist');

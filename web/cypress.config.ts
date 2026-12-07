@@ -8,10 +8,5 @@ export default defineConfig({
     video: false,
     retries: { runMode: 1, openMode: 0 },
     defaultCommandTimeout: 15000,
-    env: {
-      requesterEmail: 'ahmed@sanad.demo',
-      officerEmail: 'sara@sanad.demo',
-      password: 'Sanad!2026',
-    },
   },
 });

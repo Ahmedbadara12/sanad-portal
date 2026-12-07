@@ -19,6 +19,10 @@
   align-items: center;
 }
 
+.search input {
+  width: 100%;
+}
+
 .search svg {
   position: absolute;
   inset-inline-start: 12px;
@@ -146,15 +150,15 @@ tbody tr {
     min-width: 0;
   }
 
+  /* Chips wrap onto as many lines as they need; no horizontal scrolling. */
   .statuses {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-block-end: 4px;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 8px;
   }
 
   .statuses .chip {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-height: 36px;
   }
 
