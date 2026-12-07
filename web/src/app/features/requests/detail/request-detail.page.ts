@@ -11,9 +11,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { firstValueFrom } from 'rxjs';
 import { ApiClient } from '../../../core/api/api-client';
-import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -31,7 +29,6 @@ import {
   selectUploadProgress,
 } from '../../../store/requests/requests.selectors';
 import { PriorityBadge, StatusBadge } from '../../../shared/ui/status-badge';
-import { DecisionDialog, DecisionDialogResult } from './decision-dialog';
 
 @Component({
   selector: 'app-request-detail-page',
@@ -42,7 +39,6 @@ import { DecisionDialog, DecisionDialogResult } from './decision-dialog';
 })
 export class RequestDetailPage {
   private readonly store = inject(Store);
-  private readonly dialog = inject(MatDialog);
   private readonly api = inject(ApiClient);
   readonly format = inject(FormatService);
   readonly i18n = inject(I18nService);
@@ -211,31 +207,34 @@ export class RequestDetailPage {
     return this.decidingId() !== null;
   }
 
-  async decide(decision: 'approve' | 'reject'): Promise<void> {
+  readonly decisionPrompt = signal<'approve' | 'reject' | null>(null);
+  readonly decisionComment = signal('');
+
+  openDecision(decision: 'approve' | 'reject'): void {
+    this.decisionComment.set('');
+    this.decisionPrompt.set(decision);
+  }
+
+  cancelDecision(): void {
+    this.decisionPrompt.set(null);
+    this.decisionComment.set('');
+  }
+
+  confirmDecision(): void {
     const detail = this.detail();
-    if (!detail) return;
-
-    const result = await firstValueFrom(
-      this.dialog
-        .open<DecisionDialog, unknown, DecisionDialogResult | null>(DecisionDialog, {
-          data: { decision, reference: detail.reference },
-          width: '440px',
-          autoFocus: 'first-tabbable',
-          restoreFocus: true,
-        })
-        .afterClosed(),
-    );
-
-    if (!result) return;
+    const decision = this.decisionPrompt();
+    if (!detail || !decision) return;
+    if (decision === 'reject' && !this.decisionComment().trim()) return;
 
     this.store.dispatch(
       RequestsActions.decide({
         id: detail.id,
-        decision: result.decision,
-        comment: result.comment,
+        decision,
+        comment: this.decisionComment().trim(),
         previousStatus: detail.status,
       }),
     );
+    this.cancelDecision();
   }
 
   onFileSelected(event: Event): void {

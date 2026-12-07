@@ -1,104 +1,136 @@
 @if (status() === 'loading' && !detail()) {
-  <section class="page">
-    <span class="skeleton title-skeleton"></span>
-    <div class="card card-pad">
-      <span class="skeleton line-skeleton"></span>
+  <section class="space-y-4">
+    <span class="block h-6 w-48 animate-pulse rounded bg-canvas"></span>
+    <div class="ui-card ui-card-pad space-y-3">
+      <span class="block h-4 w-full animate-pulse rounded bg-canvas"></span>
+      <span class="block h-4 w-2/3 animate-pulse rounded bg-canvas"></span>
+    </div>
+    <div class="ui-card ui-card-pad space-y-3">
+      <span class="block h-4 w-1/2 animate-pulse rounded bg-canvas"></span>
+      <span class="block h-4 w-3/4 animate-pulse rounded bg-canvas"></span>
     </div>
   </section>
 } @else if (status() === 'error') {
-  <section class="page">
-    <div class="card state" role="alert">
-      <span class="state-icon" aria-hidden="true">!</span>
-      <p class="state-title">{{ 'detail.notFound' | translate }}</p>
-      <p>{{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}</p>
-      <div class="row-actions">
-        <a class="btn" routerLink="/requests">{{ 'detail.back' | translate }}</a>
-        <button type="button" class="btn btn-primary" (click)="retry()">
+  <section class="space-y-4">
+    <div class="ui-card ui-card-pad flex flex-col items-start gap-2" role="alert">
+      <span
+        class="grid size-8 place-items-center rounded-full bg-danger-50 text-[15px] font-bold text-danger"
+        aria-hidden="true"
+        >!</span
+      >
+      <p class="text-[14px] font-semibold text-ink-900">{{ 'detail.notFound' | translate }}</p>
+      <p class="text-[13px] text-ink-500">
+        {{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}
+      </p>
+      <div class="mt-1 flex flex-wrap gap-2">
+        <a class="ui-btn ui-btn-ghost" routerLink="/requests">{{ 'detail.back' | translate }}</a>
+        <button type="button" class="ui-btn ui-btn-primary" (click)="retry()">
           {{ 'common.retry' | translate }}
         </button>
       </div>
     </div>
   </section>
 } @else if (detail(); as request) {
-  <section class="page">
-    <a class="back" routerLink="/requests">← {{ 'detail.back' | translate }}</a>
+  <section class="space-y-4">
+    <a
+      class="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-500 hover:text-brand-700"
+      routerLink="/requests"
+    >
+      <span aria-hidden="true">←</span> {{ 'detail.back' | translate }}
+    </a>
 
-    <header class="detail-head">
-      <div class="head-main">
-        <p class="eyebrow num">{{ request.reference }}</p>
-        <h1>{{ title(request) }}</h1>
-        <div class="head-badges">
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <p class="num text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+          {{ request.reference }}
+        </p>
+        <h1 class="mt-1 text-[20px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+          {{ title(request) }}
+        </h1>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
           <app-status-badge [status]="request.status" />
           <app-priority-badge [priority]="request.priority" />
-          <span class="type-chip">{{ 'type.' + request.typeCode | translate }}</span>
+          <span class="ui-badge bg-canvas text-ink-600">{{
+            'type.' + request.typeCode | translate
+          }}</span>
         </div>
       </div>
 
-      <div class="head-actions">
+      <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         @if (canDecide()) {
           <button
             type="button"
-            class="btn btn-primary"
-            (click)="decide('approve')"
+            class="ui-btn ui-btn-primary flex-1 sm:flex-none"
+            (click)="openDecision('approve')"
             [disabled]="isBusy()"
           >
             {{ 'detail.approve' | translate }}
           </button>
           <button
             type="button"
-            class="btn btn-danger"
-            (click)="decide('reject')"
+            class="ui-btn ui-btn-danger flex-1 sm:flex-none"
+            (click)="openDecision('reject')"
             [disabled]="isBusy()"
           >
             {{ 'detail.reject' | translate }}
           </button>
         }
         @if (isBusy()) {
-          <span class="saving" role="status">{{ 'common.loading' | translate }}</span>
+          <span class="text-[12px] text-ink-400" role="status">{{
+            'common.loading' | translate
+          }}</span>
         }
       </div>
     </header>
 
-    <div class="layout">
-      <div class="main-col">
-        <div class="card">
-          <div class="card-head">
-            <p class="card-title">{{ 'detail.description' | translate }}</p>
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div class="space-y-4">
+        <div class="ui-card">
+          <div
+            class="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
+          >
+            <p class="text-[13px] font-semibold text-ink-900">
+              {{ 'detail.description' | translate }}
+            </p>
           </div>
-          <div class="card-pad">
-            <p class="description">{{ description(request) }}</p>
+          <div class="p-3 sm:p-4">
+            <p class="text-[13.5px] leading-relaxed whitespace-pre-line text-ink-600">
+              {{ description(request) }}
+            </p>
           </div>
         </div>
 
         @if (request.items.length) {
-          <div class="card">
-            <div class="card-head">
-              <p class="card-title">{{ 'detail.items' | translate }}</p>
-              <span class="num total">{{ format.currency(itemsTotal()) }}</span>
+          <div class="ui-card">
+            <div
+              class="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
+            >
+              <p class="text-[13px] font-semibold text-ink-900">{{ 'detail.items' | translate }}</p>
+              <span class="num text-[13px] font-semibold text-ink-900">{{
+                format.currency(itemsTotal())
+              }}</span>
             </div>
-            <div class="table-wrap">
-              <table class="data">
+
+            <!-- table from 640px up, cards below -->
+            <div class="hidden sm:block">
+              <table class="ui-table">
                 <thead>
                   <tr>
                     <th>{{ 'detail.itemDesc' | translate }}</th>
-                    <th class="align-end">{{ 'detail.qty' | translate }}</th>
-                    <th class="align-end">{{ 'detail.unitPrice' | translate }}</th>
-                    <th class="align-end">{{ 'detail.lineTotal' | translate }}</th>
+                    <th class="text-end">{{ 'detail.qty' | translate }}</th>
+                    <th class="text-end">{{ 'detail.unitPrice' | translate }}</th>
+                    <th class="text-end">{{ 'detail.lineTotal' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (item of request.items; track item.id) {
-                    <tr>
-                      <td class="item-desc">
+                    <tr class="cursor-default hover:bg-transparent">
+                      <td class="font-medium text-ink-900">
                         {{ i18n.pick(item.descriptionAr, item.descriptionEn) }}
                       </td>
-                      <td class="align-end num" [attr.data-label]="'detail.qty' | translate">
-                        {{ format.number(item.quantity) }}
-                      </td>
-                      <td class="align-end num" [attr.data-label]="'detail.unitPrice' | translate">
-                        {{ format.currency(item.unitPrice) }}
-                      </td>
-                      <td class="align-end num" [attr.data-label]="'detail.lineTotal' | translate">
+                      <td class="num text-end">{{ format.number(item.quantity) }}</td>
+                      <td class="num text-end">{{ format.currency(item.unitPrice) }}</td>
+                      <td class="num text-end font-semibold text-ink-900">
                         {{ format.currency(item.quantity * item.unitPrice) }}
                       </td>
                     </tr>
@@ -106,76 +138,134 @@
                 </tbody>
               </table>
             </div>
+
+            <ul class="m-0 list-none space-y-2 p-3 sm:hidden">
+              @for (item of request.items; track item.id) {
+                <li class="rounded-xl border border-line p-3">
+                  <p class="text-[13.5px] font-semibold text-ink-900">
+                    {{ i18n.pick(item.descriptionAr, item.descriptionEn) }}
+                  </p>
+                  <dl class="mt-2 grid grid-cols-3 gap-2 text-[12px]">
+                    <div>
+                      <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                        {{ 'detail.qty' | translate }}
+                      </dt>
+                      <dd class="num mt-0.5 text-ink-700">{{ format.number(item.quantity) }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                        {{ 'detail.unitPrice' | translate }}
+                      </dt>
+                      <dd class="num mt-0.5 text-ink-700">{{ format.currency(item.unitPrice) }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                        {{ 'detail.lineTotal' | translate }}
+                      </dt>
+                      <dd class="num mt-0.5 font-semibold text-ink-900">
+                        {{ format.currency(item.quantity * item.unitPrice) }}
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              }
+            </ul>
           </div>
         }
 
-        <div class="card">
-          <div class="card-head">
-            <p class="card-title">{{ 'detail.timeline' | translate }}</p>
+        <div class="ui-card">
+          <div
+            class="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
+          >
+            <p class="text-[13px] font-semibold text-ink-900">
+              {{ 'detail.timeline' | translate }}
+            </p>
           </div>
-          <div class="card-pad">
-            <ol class="timeline">
+          <div class="p-3 sm:p-4">
+            <ol class="m-0 list-none space-y-4 border-s border-line ps-5">
               @for (event of request.events; track event.id) {
-                <li class="timeline-item" [attr.data-type]="event.type">
-                  <span class="timeline-dot" aria-hidden="true"></span>
-                  <div class="timeline-body">
-                    <p class="timeline-title">
-                      {{ 'detail.event.' + event.type | translate }}
+                <li class="relative" [attr.data-type]="event.type">
+                  <span
+                    class="absolute top-1.5 -start-[1.65rem] size-2.5 rounded-full bg-brand ring-4 ring-brand-50"
+                    aria-hidden="true"
+                  ></span>
+                  <p class="text-[13px] font-semibold text-ink-900">
+                    {{ 'detail.event.' + event.type | translate }}
+                  </p>
+                  <p class="mt-0.5 text-[11.5px] text-ink-400">
+                    {{ actor(event) }} · {{ format.date(event.createdAt, 'long') }}
+                  </p>
+                  @if (note(event)) {
+                    <p
+                      class="mt-1.5 rounded-lg bg-surface-muted px-2.5 py-2 text-[12.5px] text-ink-600"
+                    >
+                      {{ note(event) }}
                     </p>
-                    <p class="timeline-meta">
-                      {{ actor(event) }} · {{ format.date(event.createdAt, 'long') }}
-                    </p>
-                    @if (note(event)) {
-                      <p class="timeline-note">{{ note(event) }}</p>
-                    }
-                  </div>
+                  }
                 </li>
               }
             </ol>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <p class="card-title">{{ 'detail.comments' | translate }}</p>
+        <div class="ui-card">
+          <div
+            class="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
+          >
+            <p class="text-[13px] font-semibold text-ink-900">
+              {{ 'detail.comments' | translate }}
+            </p>
             @if (comments().length) {
-              <span class="comment-count num">{{ format.number(comments().length) }}</span>
+              <span class="ui-badge bg-canvas text-ink-600 num">{{
+                format.number(comments().length)
+              }}</span>
             }
           </div>
-          <div class="card-pad">
+          <div class="space-y-3 p-3 sm:p-4">
             @if (commentsStatus() === 'loading' && comments().length === 0) {
-              <div class="comment-skeleton" aria-hidden="true">
-                <span class="skeleton-line"></span>
-                <span class="skeleton-line short"></span>
+              <div class="space-y-2" aria-hidden="true">
+                <span class="block h-3.5 w-2/3 animate-pulse rounded bg-canvas"></span>
+                <span class="block h-3.5 w-1/3 animate-pulse rounded bg-canvas"></span>
               </div>
             } @else if (commentsStatus() === 'error') {
-              <div class="comment-error" role="alert">
-                <p>{{ 'detail.commentsError' | translate }}</p>
-                <button type="button" class="btn btn-sm" (click)="loadComments()">
+              <div
+                class="flex flex-wrap items-center gap-2 rounded-xl border border-danger/30 bg-danger-50 px-3 py-2"
+                role="alert"
+              >
+                <p class="text-[12.5px] text-danger">{{ 'detail.commentsError' | translate }}</p>
+                <button
+                  type="button"
+                  class="ui-btn ui-btn-ghost ui-btn-sm"
+                  (click)="loadComments()"
+                >
                   {{ 'common.retry' | translate }}
                 </button>
               </div>
             } @else if (comments().length === 0) {
-              <p class="muted">{{ 'detail.noComments' | translate }}</p>
+              <p class="text-[12.5px] text-ink-400">{{ 'detail.noComments' | translate }}</p>
             } @else {
-              <ol class="thread">
+              <ol class="m-0 list-none space-y-3">
                 @for (comment of roots(); track comment.id) {
-                  <li class="thread-item">
-                    <div class="comment">
-                      <p class="comment-head">
-                        <strong>{{ authorName(comment) }}</strong>
-                        <span class="comment-role">{{
+                  <li>
+                    <div class="rounded-xl border border-line bg-surface p-3">
+                      <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <strong class="text-[13px] text-ink-900">{{ authorName(comment) }}</strong>
+                        <span class="ui-badge bg-canvas text-ink-500">{{
                           'role.' + comment.authorRole | translate
                         }}</span>
-                        <span class="comment-time num">{{
+                        <span class="num text-[11px] text-ink-400">{{
                           format.date(comment.createdAt, 'long')
                         }}</span>
                       </p>
-                      <p class="comment-body">{{ comment.body }}</p>
-                      <div class="comment-actions">
+                      <p
+                        class="mt-1.5 text-[13px] leading-relaxed whitespace-pre-line text-ink-700"
+                      >
+                        {{ comment.body }}
+                      </p>
+                      <div class="mt-2 flex flex-wrap items-center gap-3">
                         <button
                           type="button"
-                          class="link-btn"
+                          class="text-[12px] font-semibold text-brand-700 hover:underline"
                           (click)="startReply(comment.id)"
                           [attr.aria-expanded]="replyTo() === comment.id"
                         >
@@ -184,7 +274,7 @@
                         @if (comment.canDelete) {
                           <button
                             type="button"
-                            class="link-btn danger"
+                            class="text-[12px] font-semibold text-danger hover:underline"
                             (click)="deleteComment(comment.id)"
                           >
                             {{ 'common.delete' | translate }}
@@ -194,24 +284,30 @@
                     </div>
 
                     @if (repliesOf(comment.id).length) {
-                      <ol class="replies">
+                      <ol class="m-0 mt-2 list-none space-y-2 border-s border-line ps-3">
                         @for (reply of repliesOf(comment.id); track reply.id) {
-                          <li class="comment reply">
-                            <p class="comment-head">
-                              <strong>{{ authorName(reply) }}</strong>
-                              <span class="comment-role">{{
+                          <li class="rounded-xl border border-line bg-surface-muted p-3">
+                            <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                              <strong class="text-[12.5px] text-ink-900">{{
+                                authorName(reply)
+                              }}</strong>
+                              <span class="ui-badge bg-surface text-ink-500">{{
                                 'role.' + reply.authorRole | translate
                               }}</span>
-                              <span class="comment-time num">{{
+                              <span class="num text-[11px] text-ink-400">{{
                                 format.date(reply.createdAt, 'long')
                               }}</span>
                             </p>
-                            <p class="comment-body">{{ reply.body }}</p>
+                            <p
+                              class="mt-1.5 text-[12.5px] leading-relaxed whitespace-pre-line text-ink-700"
+                            >
+                              {{ reply.body }}
+                            </p>
                             @if (reply.canDelete) {
-                              <div class="comment-actions">
+                              <div class="mt-2">
                                 <button
                                   type="button"
-                                  class="link-btn danger"
+                                  class="text-[12px] font-semibold text-danger hover:underline"
                                   (click)="deleteComment(reply.id)"
                                 >
                                   {{ 'common.delete' | translate }}
@@ -224,24 +320,25 @@
                     }
 
                     @if (replyTo() === comment.id) {
-                      <div class="reply-form">
+                      <div class="mt-2 space-y-2">
                         <textarea
+                          class="ui-input"
                           rows="2"
                           [formControl]="replyBody"
                           [placeholder]="'detail.replyPlaceholder' | translate"
                           [attr.aria-label]="'detail.replyPlaceholder' | translate"
                         ></textarea>
-                        <div class="reply-actions">
+                        <div class="flex flex-wrap justify-end gap-2">
                           <button
                             type="button"
-                            class="btn btn-sm btn-ghost"
+                            class="ui-btn ui-btn-ghost ui-btn-sm"
                             (click)="cancelReply()"
                           >
                             {{ 'common.cancel' | translate }}
                           </button>
                           <button
                             type="button"
-                            class="btn btn-sm btn-primary"
+                            class="ui-btn ui-btn-primary ui-btn-sm"
                             [disabled]="posting() || !replyBody.value.trim()"
                             (click)="postReply(comment.id)"
                           >
@@ -255,18 +352,21 @@
               </ol>
             }
 
-            <div class="comment-form">
+            <div class="space-y-2 border-t border-line pt-3">
               <textarea
+                class="ui-input"
                 rows="3"
                 [formControl]="newComment"
                 [placeholder]="'detail.commentPlaceholder' | translate"
                 [attr.aria-label]="'detail.commentPlaceholder' | translate"
               ></textarea>
-              <div class="reply-actions">
-                <span class="field-hint">{{ 'detail.commentHint' | translate }}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11.5px] text-ink-400">{{
+                  'detail.commentHint' | translate
+                }}</span>
                 <button
                   type="button"
-                  class="btn btn-primary"
+                  class="ui-btn ui-btn-primary"
                   [disabled]="posting() || !newComment.value.trim()"
                   (click)="postComment()"
                 >
@@ -278,15 +378,17 @@
         </div>
       </div>
 
-      <aside class="side-col">
-        <div class="card card-pad meta">
-          <div class="meta-row">
-            <span>{{ 'detail.requester' | translate }}</span>
-            <strong>{{ i18n.pick(request.requesterNameAr, request.requesterNameEn) }}</strong>
+      <aside class="space-y-4">
+        <div class="ui-card divide-y divide-line px-3 py-1 sm:px-4">
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <span class="text-[12px] text-ink-400">{{ 'detail.requester' | translate }}</span>
+            <strong class="text-end text-[12.5px] font-semibold text-ink-900">{{
+              i18n.pick(request.requesterNameAr, request.requesterNameEn)
+            }}</strong>
           </div>
-          <div class="meta-row">
-            <span>{{ 'detail.assignee' | translate }}</span>
-            <strong>
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <span class="text-[12px] text-ink-400">{{ 'detail.assignee' | translate }}</span>
+            <strong class="text-end text-[12.5px] font-semibold text-ink-900">
               {{
                 request.assigneeNameAr
                   ? i18n.pick(request.assigneeNameAr, request.assigneeNameEn ?? '')
@@ -294,75 +396,107 @@
               }}
             </strong>
           </div>
-          <div class="meta-row">
-            <span>{{ 'detail.submittedAt' | translate }}</span>
-            <strong class="num">{{ format.date(request.submittedAt, 'short') }}</strong>
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <span class="text-[12px] text-ink-400">{{ 'detail.submittedAt' | translate }}</span>
+            <strong class="num text-[12.5px] text-ink-900">{{
+              format.date(request.submittedAt, 'short')
+            }}</strong>
           </div>
-          <div class="meta-row">
-            <span>{{ 'detail.dueAt' | translate }}</span>
-            <strong class="num">{{ format.date(request.dueAt, 'short') }}</strong>
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <span class="text-[12px] text-ink-400">{{ 'detail.dueAt' | translate }}</span>
+            <strong class="num text-[12.5px] text-ink-900">{{
+              format.date(request.dueAt, 'short')
+            }}</strong>
           </div>
           @if (request.decidedAt) {
-            <div class="meta-row">
-              <span>{{ 'detail.decidedAt' | translate }}</span>
-              <strong class="num">{{ format.date(request.decidedAt, 'short') }}</strong>
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <span class="text-[12px] text-ink-400">{{ 'detail.decidedAt' | translate }}</span>
+              <strong class="num text-[12.5px] text-ink-900">{{
+                format.date(request.decidedAt, 'short')
+              }}</strong>
             </div>
           }
           @if (request.amount !== null) {
-            <div class="meta-row">
-              <span>{{ 'detail.amount' | translate }}</span>
-              <strong class="num">{{ format.currency(request.amount) }}</strong>
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <span class="text-[12px] text-ink-400">{{ 'detail.amount' | translate }}</span>
+              <strong class="num text-[12.5px] text-ink-900">{{
+                format.currency(request.amount)
+              }}</strong>
             </div>
           }
         </div>
 
         @if (request.decisionComment) {
-          <div class="card card-pad decision-note">
-            <p class="card-title">{{ 'detail.decision' | translate }}</p>
-            <p>{{ request.decisionComment }}</p>
+          <div class="ui-card ui-card-pad">
+            <p class="text-[12px] font-semibold text-ink-900">
+              {{ 'detail.decision' | translate }}
+            </p>
+            <p class="mt-1 text-[12.5px] leading-relaxed text-ink-600">
+              {{ request.decisionComment }}
+            </p>
           </div>
         }
 
-        <div class="card">
-          <div class="card-head">
-            <p class="card-title">{{ 'detail.attachments' | translate }}</p>
-            <label class="btn btn-sm upload-btn">
+        <div class="ui-card">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
+          >
+            <p class="text-[13px] font-semibold text-ink-900">
+              {{ 'detail.attachments' | translate }}
+            </p>
+            <label class="ui-btn ui-btn-ghost ui-btn-sm cursor-pointer">
               {{ (uploadProgress() !== null ? 'detail.uploading' : 'detail.upload') | translate }}
-              <input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onFileSelected($event)" />
+              <input
+                class="sr-only"
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                (change)="onFileSelected($event)"
+              />
             </label>
           </div>
-          <div class="card-pad">
+          <div class="space-y-2 p-3 sm:p-4">
             @if (uploadProgress() !== null) {
               <div
-                class="progress"
+                class="h-1.5 w-full overflow-hidden rounded-full bg-canvas"
                 role="progressbar"
                 [attr.aria-valuenow]="uploadProgress()"
                 aria-valuemin="0"
                 aria-valuemax="100"
               >
-                <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+                <div
+                  class="h-full bg-brand transition-[width]"
+                  [style.width.%]="uploadProgress()"
+                ></div>
               </div>
             }
             @if (uploadError()) {
-              <p class="field-error" role="alert">{{ uploadError() }}</p>
+              <p class="text-[12px] text-danger" role="alert">{{ uploadError() }}</p>
             }
             @if (request.attachments.length) {
-              <ul class="files">
+              <ul class="m-0 list-none space-y-2">
                 @for (attachment of request.attachments; track attachment.id) {
-                  <li class="file-row">
-                    <span class="file-icon" aria-hidden="true">{{ fileKind(attachment) }}</span>
-                    <span class="file-main">
-                      <span class="file-name">{{ attachment.fileName }}</span>
-                      <span class="file-meta num"
-                        >{{ format.fileSize(attachment.sizeBytes) }} ·
-                        {{ format.date(attachment.uploadedAt, 'short') }}</span
+                  <li class="rounded-xl border border-line p-2">
+                    <div class="flex items-start gap-2">
+                      <span
+                        class="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas text-[10px] font-bold text-ink-500 uppercase"
+                        aria-hidden="true"
+                        >{{ fileKind(attachment) }}</span
                       >
-                    </span>
-                    <span class="file-actions">
+                      <span class="min-w-0 flex-1">
+                        <span class="block truncate text-[12.5px] font-medium text-ink-900">{{
+                          attachment.fileName
+                        }}</span>
+                        <span class="num block text-[11px] text-ink-400"
+                          >{{ format.fileSize(attachment.sizeBytes) }} ·
+                          {{ format.date(attachment.uploadedAt, 'short') }}</span
+                        >
+                      </span>
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
                       @if (isPreviewable(attachment)) {
                         <button
                           type="button"
-                          class="btn btn-sm"
+                          class="ui-btn ui-btn-ghost ui-btn-sm"
                           (click)="openPreview(attachment)"
                           [attr.aria-label]="
                             'detail.previewFile' | translate: { name: attachment.fileName }
@@ -373,7 +507,7 @@
                       }
                       <button
                         type="button"
-                        class="btn btn-sm btn-ghost"
+                        class="ui-btn ui-btn-ghost ui-btn-sm"
                         [disabled]="downloadBusy() === attachment.id"
                         (click)="download(attachment)"
                         [attr.aria-label]="
@@ -387,33 +521,96 @@
                           ) | translate
                         }}
                       </button>
-                    </span>
+                    </div>
                   </li>
                 }
               </ul>
             } @else {
-              <p class="muted">{{ 'detail.noAttachments' | translate }}</p>
+              <p class="text-[12.5px] text-ink-400">{{ 'detail.noAttachments' | translate }}</p>
             }
-            <p class="field-hint upload-hint">{{ 'detail.uploadHint' | translate }}</p>
+            <p class="text-[11px] text-ink-400">{{ 'detail.uploadHint' | translate }}</p>
           </div>
         </div>
       </aside>
     </div>
 
-    @if (preview(); as shown) {
-      <div class="preview-scrim" (click)="closePreview()"></div>
+    @if (decisionPrompt(); as decision) {
+      <div class="ui-scrim" (click)="cancelDecision()"></div>
       <div
-        class="preview"
+        class="ui-dialog"
         role="dialog"
         aria-modal="true"
-        [attr.aria-label]="shown.attachment.fileName"
+        (keydown.escape)="cancelDecision()"
+        [attr.aria-label]="
+          (decision === 'approve' ? 'detail.approveTitle' : 'detail.rejectTitle') | translate
+        "
       >
-        <header class="preview-head">
-          <span class="preview-title">{{ shown.attachment.fileName }}</span>
-          <span class="preview-meta num">{{ format.fileSize(shown.attachment.sizeBytes) }}</span>
+        <h2 class="text-[16px] font-bold text-ink-900">
+          {{ (decision === 'approve' ? 'detail.approveTitle' : 'detail.rejectTitle') | translate }}
+        </h2>
+        <p class="num mt-1 text-[12px] font-semibold text-ink-500">{{ request.reference }}</p>
+        <p class="mt-1 text-[12.5px] text-ink-500">
+          {{ (decision === 'approve' ? 'detail.approveBody' : 'detail.rejectBody') | translate }}
+        </p>
+
+        <label class="ui-field mt-3">
+          <span class="ui-label">{{ 'detail.decisionComment' | translate }}</span>
+          <textarea
+            class="ui-input"
+            rows="3"
+            autofocus
+            [value]="decisionComment()"
+            (input)="decisionComment.set($any($event.target).value)"
+            [attr.aria-describedby]="'decision-hint'"
+            [attr.aria-invalid]="decision === 'reject' && !decisionComment().trim()"
+          ></textarea>
+        </label>
+        <p class="mt-1 text-[11.5px] text-ink-400" id="decision-hint">
+          {{ 'detail.decisionCommentHint' | translate }}
+        </p>
+        @if (decision === 'reject' && !decisionComment().trim()) {
+          <p class="mt-1 text-[11.5px] text-danger" role="alert">
+            {{ 'wizard.required' | translate }}
+          </p>
+        }
+
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" class="ui-btn ui-btn-ghost" (click)="cancelDecision()">
+            {{ 'common.cancel' | translate }}
+          </button>
           <button
             type="button"
-            class="preview-close"
+            class="ui-btn"
+            [class.ui-btn-primary]="decision === 'approve'"
+            [class.ui-btn-danger]="decision === 'reject'"
+            [disabled]="decision === 'reject' && !decisionComment().trim()"
+            (click)="confirmDecision()"
+          >
+            {{ (decision === 'approve' ? 'detail.approve' : 'detail.reject') | translate }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (preview(); as shown) {
+      <div class="ui-scrim" (click)="closePreview()"></div>
+      <div
+        class="ui-dialog !max-w-3xl"
+        role="dialog"
+        aria-modal="true"
+        (keydown.escape)="closePreview()"
+        [attr.aria-label]="shown.attachment.fileName"
+      >
+        <header class="flex items-center gap-2 border-b border-line pb-2">
+          <span class="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-900">{{
+            shown.attachment.fileName
+          }}</span>
+          <span class="num text-[11.5px] text-ink-400">{{
+            format.fileSize(shown.attachment.sizeBytes)
+          }}</span>
+          <button
+            type="button"
+            class="ui-btn ui-btn-quiet ui-btn-icon"
             (click)="closePreview()"
             [attr.aria-label]="'common.close' | translate"
           >
@@ -421,24 +618,31 @@
           </button>
         </header>
 
-        <div class="preview-body" [attr.aria-busy]="previewStatus() === 'loading'">
+        <div class="py-2" [attr.aria-busy]="previewStatus() === 'loading'">
           @switch (previewStatus()) {
             @case ('loading') {
-              <div class="preview-state">
-                <span class="spinner" aria-hidden="true"></span>
-                <p>{{ 'detail.previewLoading' | translate }}</p>
+              <div class="flex flex-col items-center gap-2 py-10">
+                <span
+                  class="size-6 animate-spin rounded-full border-2 border-line border-t-brand"
+                  aria-hidden="true"
+                ></span>
+                <p class="text-[12.5px] text-ink-500">{{ 'detail.previewLoading' | translate }}</p>
               </div>
             }
             @case ('error') {
-              <div class="preview-state" role="alert">
-                <p>{{ 'detail.previewError' | translate }}</p>
-                <div class="preview-actions">
-                  <button type="button" class="btn btn-sm" (click)="retryPreview()">
+              <div class="flex flex-col items-center gap-2 py-10" role="alert">
+                <p class="text-[12.5px] text-danger">{{ 'detail.previewError' | translate }}</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    class="ui-btn ui-btn-ghost ui-btn-sm"
+                    (click)="retryPreview()"
+                  >
                     {{ 'common.retry' | translate }}
                   </button>
                   <button
                     type="button"
-                    class="btn btn-sm btn-ghost"
+                    class="ui-btn ui-btn-ghost ui-btn-sm"
                     (click)="download(shown.attachment)"
                   >
                     {{ 'detail.download' | translate }}
@@ -447,9 +651,13 @@
               </div>
             }
             @case ('too_large') {
-              <div class="preview-state">
-                <p>{{ 'detail.previewTooLarge' | translate }}</p>
-                <button type="button" class="btn btn-sm" (click)="download(shown.attachment)">
+              <div class="flex flex-col items-center gap-2 py-10">
+                <p class="text-[12.5px] text-ink-600">{{ 'detail.previewTooLarge' | translate }}</p>
+                <button
+                  type="button"
+                  class="ui-btn ui-btn-primary ui-btn-sm"
+                  (click)="download(shown.attachment)"
+                >
                   {{ 'detail.download' | translate }}
                 </button>
               </div>
@@ -457,27 +665,35 @@
             @default {
               @if (shown.attachment.contentType === 'application/pdf') {
                 <iframe
-                  class="preview-frame"
+                  class="h-[55vh] w-full rounded-lg border border-line"
                   [src]="shown.safeUrl"
                   [title]="shown.attachment.fileName"
                 ></iframe>
               } @else {
-                <img class="preview-image" [src]="shown.url" [alt]="shown.attachment.fileName" />
+                <img
+                  class="mx-auto max-h-[55vh] w-auto rounded-lg"
+                  [src]="shown.url"
+                  [alt]="shown.attachment.fileName"
+                />
               }
             }
           }
         </div>
 
-        <footer class="preview-foot">
+        <footer class="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
           @if (shown.attachment.contentType === 'application/pdf') {
-            <button type="button" class="btn btn-sm btn-ghost" (click)="openInTab()">
+            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="openInTab()">
               {{ 'detail.openInTab' | translate }}
             </button>
           }
-          <button type="button" class="btn btn-sm btn-primary" (click)="download(shown.attachment)">
+          <button
+            type="button"
+            class="ui-btn ui-btn-primary ui-btn-sm"
+            (click)="download(shown.attachment)"
+          >
             {{ 'detail.download' | translate }}
           </button>
-          <button type="button" class="btn btn-sm btn-ghost" (click)="closePreview()">
+          <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="closePreview()">
             {{ 'common.close' | translate }}
           </button>
         </footer>
