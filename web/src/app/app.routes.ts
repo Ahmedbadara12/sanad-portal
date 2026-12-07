@@ -44,6 +44,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/requests/detail/request-detail.page').then((m) => m.RequestDetailPage),
       },
+      {
+        path: 'profile',
+        title: 'الملف الشخصي · سند',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
+      },
       { path: 'queue', pathMatch: 'full', redirectTo: 'requests' },
     ],
   },

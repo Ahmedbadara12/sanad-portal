@@ -82,6 +82,45 @@ public static class AuthEndpoints
             return Results.NoContent();
         }).AllowAnonymous();
 
+        group.MapPut("/profile", async (UpdateProfileBody body, ClaimsPrincipal p, AppDbContext db) =>
+        {
+            var user = await db.Users.Include(u => u.Tenant).FirstOrDefaultAsync(u => u.Id == p.UserId());
+            if (user is null) return ApiResults.Problem(401, "unauthenticated", "مطلوب تسجيل الدخول.", "Authentication required.");
+
+            var ar = body.FullNameAr?.Trim() ?? "";
+            var en = body.FullNameEn?.Trim() ?? "";
+            if (ar.Length < 3 || en.Length < 3)
+                return ApiResults.Problem(422, "invalid_name", "الاسم يجب أن يكون 3 أحرف على الأقل.", "Each name must be at least 3 characters.");
+            if (ar.Length > 80 || en.Length > 80)
+                return ApiResults.Problem(422, "invalid_name", "الاسم طويل جدًا.", "Each name must be at most 80 characters.");
+
+            user.FullNameAr = ar;
+            user.FullNameEn = en;
+            await db.SaveChangesAsync();
+            return Results.Ok(ToDto(user));
+        }).RequireAuthorization();
+
+        group.MapPost("/password", async (ChangePasswordBody body, ClaimsPrincipal p, AppDbContext db) =>
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == p.UserId());
+            if (user is null) return ApiResults.Problem(401, "unauthenticated", "مطلوب تسجيل الدخول.", "Authentication required.");
+
+            if (!PasswordHasher.Verify(body.CurrentPassword ?? "", user.PasswordHash))
+                return ApiResults.Problem(422, "wrong_password", "كلمة المرور الحالية غير صحيحة.", "The current password is not correct.");
+
+            var next = body.NewPassword ?? "";
+            if (next.Length < 8 || !next.Any(char.IsLetter) || !next.Any(char.IsDigit))
+                return ApiResults.Problem(422, "weak_password", "كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي حرفًا ورقمًا.", "The new password needs at least 8 characters, with a letter and a digit.");
+            if (PasswordHasher.Verify(next, user.PasswordHash))
+                return ApiResults.Problem(422, "same_password", "كلمة المرور الجديدة مطابقة للحالية.", "The new password matches the current one.");
+
+            user.PasswordHash = PasswordHasher.Hash(next);
+            var others = await db.RefreshTokens.Where(t => t.UserId == user.Id && t.RevokedAt == null).ToListAsync();
+            foreach (var token in others) token.RevokedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        }).RequireAuthorization();
+
         group.MapGet("/me", async (ClaimsPrincipal p, AppDbContext db) =>
         {
             var user = await db.Users.Include(u => u.Tenant).FirstOrDefaultAsync(u => u.Id == p.UserId());

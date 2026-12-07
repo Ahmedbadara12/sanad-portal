@@ -48,3 +48,6 @@ public record DashboardSummaryDto(
     double AvgDecisionHours, List<StatusCountDto> ByStatus, List<StatusCountDto> ByPriority);
 
 public record ThroughputPointDto(string Date, int Created, int Decided);
+
+public record UpdateProfileBody(string FullNameAr, string FullNameEn);
+public record ChangePasswordBody(string CurrentPassword, string NewPassword);

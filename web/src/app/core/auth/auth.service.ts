@@ -53,6 +53,13 @@ export class AuthService {
     if (token) this.api.logout(token).subscribe({ error: () => undefined });
   }
 
+  /** Replaces the cached user after a profile change, keeping the same tokens. */
+  updateUser(user: AuthUser): void {
+    const current = this.state();
+    if (!current) return;
+    this.setSession({ ...current, user });
+  }
+
   hasRole(...roles: Role[]): boolean {
     const current = this.role();
     return !!current && roles.includes(current);

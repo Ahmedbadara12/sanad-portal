@@ -29,6 +29,14 @@ export class AuthApi {
   me(): Observable<AuthUser> {
     return this.api.get<AuthUser>('/api/auth/me');
   }
+
+  updateProfile(body: { fullNameAr: string; fullNameEn: string }): Observable<AuthUser> {
+    return this.api.put<AuthUser>('/api/auth/profile', body);
+  }
+
+  changePassword(body: { currentPassword: string; newPassword: string }): Observable<void> {
+    return this.api.post<void>('/api/auth/password', body);
+  }
 }
 
 function toSession(response: AuthResponse): Session {

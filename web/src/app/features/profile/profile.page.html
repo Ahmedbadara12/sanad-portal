@@ -1,0 +1,207 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'nav.profile' | translate }}</p>
+      <h1>{{ 'profile.title' | translate }}</h1>
+      <p class="lede">{{ 'profile.subtitle' | translate }}</p>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <div class="card state" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <p class="state-title">{{ 'common.error' | translate }}</p>
+      <p>{{ message(loadError()) }}</p>
+      <button type="button" class="btn btn-primary" (click)="refresh()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div class="profile-grid">
+      <section class="card identity" [attr.aria-busy]="loading()">
+        <header class="card-head">
+          <h2>{{ 'profile.account' | translate }}</h2>
+        </header>
+
+        @if (loading()) {
+          <div class="identity-body">
+            <span class="skeleton avatar-skeleton"></span>
+            <div class="skeleton-lines">
+              <span class="skeleton line-lg"></span>
+              <span class="skeleton line-sm"></span>
+            </div>
+          </div>
+        } @else {
+          <div class="identity-body">
+            <span class="avatar avatar-lg" aria-hidden="true">{{ initials() }}</span>
+            <div class="identity-text">
+              <p class="identity-name">{{ displayName() }}</p>
+              <p class="identity-email">{{ user()?.email }}</p>
+            </div>
+          </div>
+
+          <dl class="facts">
+            <div class="fact">
+              <dt>{{ 'profile.role' | translate }}</dt>
+              <dd>
+                <span class="role-chip">{{ 'role.' + user()?.role | translate }}</span>
+              </dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'profile.tenant' | translate }}</dt>
+              <dd>{{ tenantName() }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'profile.session' | translate }}</dt>
+              <dd>{{ format.date(sessionExpiry(), 'long') }}</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="btn btn-ghost sign-out" (click)="signOut()">
+            {{ 'common.signOut' | translate }}
+          </button>
+        }
+      </section>
+
+      <div class="forms">
+        <section class="card">
+          <header class="card-head">
+            <h2>{{ 'profile.editName' | translate }}</h2>
+            <p class="card-hint">{{ 'profile.editNameHint' | translate }}</p>
+          </header>
+
+          <form class="form" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <label class="field">
+              <span class="field-label">{{ 'profile.nameAr' | translate }}</span>
+              <input type="text" formControlName="fullNameAr" dir="rtl" />
+              @if (showError('fullNameAr', 'required')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.nameRequired' | translate
+                }}</span>
+              } @else if (showError('fullNameAr', 'minlength')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.nameTooShort' | translate
+                }}</span>
+              }
+            </label>
+
+            <label class="field">
+              <span class="field-label">{{ 'profile.nameEn' | translate }}</span>
+              <input type="text" formControlName="fullNameEn" dir="ltr" />
+              @if (showError('fullNameEn', 'required')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.nameRequired' | translate
+                }}</span>
+              } @else if (showError('fullNameEn', 'minlength')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.nameTooShort' | translate
+                }}</span>
+              }
+            </label>
+
+            @if (profileError()) {
+              <p class="field-error-text" role="alert">{{ message(profileError()) }}</p>
+            }
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="savingProfile()">
+                {{ savingProfile() ? ('common.saving' | translate) : ('common.save' | translate) }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <header class="card-head">
+            <h2>{{ 'profile.password' | translate }}</h2>
+            <p class="card-hint">{{ 'profile.passwordHint' | translate }}</p>
+          </header>
+
+          <form class="form" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <label class="field">
+              <span class="field-label">{{ 'profile.currentPassword' | translate }}</span>
+              <input
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+              />
+            </label>
+
+            <label class="field">
+              <span class="field-label">{{ 'profile.newPassword' | translate }}</span>
+              <input type="password" formControlName="newPassword" autocomplete="new-password" />
+              @if (showPasswordError('newPassword', 'passwordLength')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.passwordLength' | translate
+                }}</span>
+              } @else if (showPasswordError('newPassword', 'passwordLetter')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.passwordLetter' | translate
+                }}</span>
+              } @else if (showPasswordError('newPassword', 'passwordDigit')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.passwordDigit' | translate
+                }}</span>
+              }
+            </label>
+
+            <label class="field">
+              <span class="field-label">{{ 'profile.confirmPassword' | translate }}</span>
+              <input
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+              @if (showPasswordError('confirmPassword', 'mismatch')) {
+                <span class="field-error-text" role="alert">{{
+                  'profile.passwordMismatch' | translate
+                }}</span>
+              }
+            </label>
+
+            @if (passwordError()) {
+              <p class="field-error-text" role="alert">{{ message(passwordError()) }}</p>
+            }
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="savingPassword()">
+                {{
+                  savingPassword()
+                    ? ('common.saving' | translate)
+                    : ('profile.changePassword' | translate)
+                }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <header class="card-head">
+            <h2>{{ 'profile.language' | translate }}</h2>
+            <p class="card-hint">{{ 'profile.languageHint' | translate }}</p>
+          </header>
+          <div class="lang-choices" role="group" [attr.aria-label]="'profile.language' | translate">
+            <button
+              type="button"
+              class="lang-choice"
+              [attr.aria-pressed]="i18n.lang() === 'ar'"
+              (click)="setLang('ar')"
+            >
+              <span class="lang-native">العربية</span>
+              <span class="lang-note">{{ 'profile.languageAr' | translate }}</span>
+            </button>
+            <button
+              type="button"
+              class="lang-choice"
+              [attr.aria-pressed]="i18n.lang() === 'en'"
+              (click)="setLang('en')"
+            >
+              <span class="lang-native">English</span>
+              <span class="lang-note">{{ 'profile.languageEn' | translate }}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</section>

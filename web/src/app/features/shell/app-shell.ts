@@ -67,6 +67,7 @@ export class AppShell {
         icon: 'plus',
         roles: ['Requester', 'Admin'],
       },
+      { path: '/profile', labelKey: 'nav.profile', icon: 'user', roles: null },
     ];
     const role = this.auth.role();
     return items.filter((item) => !item.roles || (role && item.roles.includes(role)));
