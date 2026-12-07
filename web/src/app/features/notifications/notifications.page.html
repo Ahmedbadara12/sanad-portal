@@ -1,0 +1,139 @@
+<section class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'nav.notifications' | translate }}</p>
+      <h1>{{ 'notifications.title' | translate }}</h1>
+      <p class="lede">{{ 'notifications.subtitle' | translate }}</p>
+    </div>
+    <div class="head-actions">
+      <div class="segmented" role="group" [attr.aria-label]="'notifications.filter' | translate">
+        <button
+          type="button"
+          class="segment"
+          [class.is-active]="filter() === 'all'"
+          [attr.aria-pressed]="filter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          {{ 'notifications.all' | translate }}
+        </button>
+        <button
+          type="button"
+          class="segment"
+          [class.is-active]="filter() === 'unread'"
+          [attr.aria-pressed]="filter() === 'unread'"
+          (click)="setFilter('unread')"
+        >
+          {{ 'notifications.unread' | translate }}
+          @if (unreadCount() > 0) {
+            <span class="segment-count">{{ format.number(unreadCount()) }}</span>
+          }
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="unreadCount() === 0"
+        (click)="markAllRead()"
+      >
+        {{ 'notifications.markAllRead' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <div class="card state" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <p class="state-title">{{ 'common.error' | translate }}</p>
+      <p>{{ message(loadError()) }}</p>
+      <button type="button" class="btn btn-primary" (click)="load(1)">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div class="card feed" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <ul class="rows" [attr.aria-label]="'common.loading' | translate">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <li class="row row-skeleton">
+              <span class="skeleton dot-skeleton"></span>
+              <div class="skeleton-lines">
+                <span class="skeleton line-lg"></span>
+                <span class="skeleton line-sm"></span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else if (items().length === 0) {
+        <div class="state">
+          <span class="state-icon" aria-hidden="true">✓</span>
+          <p class="state-title">
+            {{
+              (filteredEmpty() ? 'notifications.emptyUnread' : 'notifications.empty') | translate
+            }}
+          </p>
+          <p>
+            {{
+              (filteredEmpty() ? 'notifications.emptyUnreadHint' : 'notifications.emptyHint')
+                | translate
+            }}
+          </p>
+          @if (filteredEmpty()) {
+            <button type="button" class="btn btn-ghost" (click)="setFilter('all')">
+              {{ 'notifications.showAll' | translate }}
+            </button>
+          }
+        </div>
+      } @else {
+        <ul class="rows">
+          @for (item of items(); track item.key) {
+            <li class="row" [class.is-unread]="item.unread">
+              <span class="type-dot" [attr.data-type]="item.type" aria-hidden="true">{{
+                icon(item.type)
+              }}</span>
+              <div class="row-body">
+                <p class="row-title">
+                  <a [routerLink]="['/requests', item.requestId]">{{ title(item) }}</a>
+                  <span class="ref">{{ item.reference }}</span>
+                  @if (item.unread) {
+                    <span
+                      class="unread-dot"
+                      [attr.aria-label]="'notifications.unread' | translate"
+                    ></span>
+                  }
+                </p>
+                <p class="row-meta">
+                  <span>{{ 'notifications.type.' + item.type | translate }}</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span>{{ actor(item) }}</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <time [attr.datetime]="item.at">{{ format.relative(item.at) }}</time>
+                </p>
+                @if (note(item); as noteText) {
+                  <p class="row-note">{{ noteText }}</p>
+                }
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost row-action"
+                [disabled]="busyKey() === item.key"
+                (click)="toggleRead(item)"
+              >
+                {{
+                  (item.unread ? 'notifications.markRead' : 'notifications.markUnread') | translate
+                }}
+              </button>
+            </li>
+          }
+        </ul>
+
+        @if (page() < totalPages()) {
+          <div class="feed-more">
+            <button type="button" class="btn btn-ghost" (click)="load(page() + 1)">
+              {{ 'common.loadMore' | translate }}
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+</section>

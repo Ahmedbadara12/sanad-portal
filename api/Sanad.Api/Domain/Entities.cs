@@ -87,6 +87,15 @@ public class RequestEvent
     public DateTime CreatedAt { get; set; }
 }
 
+/// <summary>Per-user read marker for a derived notification (keyed by the event it comes from).</summary>
+public class NotificationRead
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public string NotificationKey { get; set; } = "";
+    public DateTime ReadAt { get; set; }
+}
+
 public class RefreshToken
 {
     public int Id { get; set; }

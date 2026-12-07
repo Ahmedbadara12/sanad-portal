@@ -45,6 +45,12 @@ export const routes: Routes = [
           import('./features/requests/detail/request-detail.page').then((m) => m.RequestDetailPage),
       },
       {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),
+        title: 'Notifications',
+      },
+      {
         path: 'profile',
         title: 'الملف الشخصي · سند',
         canDeactivate: [unsavedChangesGuard],

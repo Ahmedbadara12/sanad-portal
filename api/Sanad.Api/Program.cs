@@ -109,12 +109,18 @@ app.MapAuthEndpoints();
 app.MapMetaEndpoints();
 app.MapRequestsEndpoints();
 app.MapDashboardEndpoints();
+app.MapNotificationsEndpoints();
 
 // ---------- migrate + seed ----------
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    // EnsureCreated only builds missing tables on a fresh database; add later tables explicitly.
+    db.Database.ExecuteSqlRaw(
+        "CREATE TABLE IF NOT EXISTS \"NotificationReads\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_NotificationReads\" PRIMARY KEY AUTOINCREMENT, \"UserId\" INTEGER NOT NULL, \"NotificationKey\" TEXT NOT NULL, \"ReadAt\" TEXT NOT NULL);");
+    db.Database.ExecuteSqlRaw(
+        "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_NotificationReads_UserId_NotificationKey\" ON \"NotificationReads\" (\"UserId\", \"NotificationKey\");");
     Seed.Run(db);
 }
 

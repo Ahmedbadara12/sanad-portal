@@ -15,6 +15,7 @@ import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
+import { NotificationsApi } from '../notifications/notifications.api';
 
 @Component({
   selector: 'app-shell',
@@ -28,6 +29,7 @@ export class AppShell {
   readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly notifications = inject(NotificationsApi);
 
   readonly menuOpen = signal(false);
   readonly sidebar = viewChild<ElementRef<HTMLElement>>('sidebar');
@@ -57,6 +59,8 @@ export class AppShell {
     return this.i18n.lang() === 'ar' ? user.tenant.nameAr : user.tenant.nameEn;
   });
 
+  readonly unread = this.notifications.unread;
+
   readonly navItems = computed(() => {
     const items = [
       { path: '/dashboard', labelKey: 'nav.dashboard', icon: 'grid', roles: null },
@@ -67,6 +71,7 @@ export class AppShell {
         icon: 'plus',
         roles: ['Requester', 'Admin'],
       },
+      { path: '/notifications', labelKey: 'nav.notifications', icon: 'bell', roles: null },
       { path: '/profile', labelKey: 'nav.profile', icon: 'user', roles: null },
     ];
     const role = this.auth.role();
@@ -74,6 +79,11 @@ export class AppShell {
   });
 
   constructor() {
+    // The badge is shell chrome: fetch it once on boot, the notifications page keeps it honest.
+    if (this.auth.isAuthenticated()) {
+      this.notifications.count().subscribe({ next: () => undefined, error: () => undefined });
+    }
+
     // A drawer on a phone is a modal surface: lock the page behind it, move focus into it,
     // and give it back to the menu button when it closes.
     effect(() => {

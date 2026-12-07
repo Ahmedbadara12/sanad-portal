@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RequestAttachment> RequestAttachments => Set<RequestAttachment>();
     public DbSet<RequestEvent> RequestEvents => Set<RequestEvent>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<NotificationRead> NotificationReads => Set<NotificationRead>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -20,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<ServiceRequest>().HasIndex(r => r.Reference).IsUnique();
         b.Entity<ServiceRequest>().HasIndex(r => new { r.TenantId, r.Status, r.SubmittedAt });
         b.Entity<RefreshToken>().HasIndex(t => t.TokenHash);
+        b.Entity<NotificationRead>().HasIndex(n => new { n.UserId, n.NotificationKey }).IsUnique();
 
         b.Entity<ServiceRequest>()
             .HasMany(r => r.Items).WithOne().HasForeignKey(i => i.RequestId).OnDelete(DeleteBehavior.Cascade);
