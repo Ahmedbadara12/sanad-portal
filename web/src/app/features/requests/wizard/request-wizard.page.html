@@ -26,7 +26,7 @@
       >
         <button
           type="button"
-          class="flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+          class="flex items-center gap-2 rounded-full border bg-surface px-3 py-1.5 text-[12.5px] font-medium transition-colors"
           [class.border-brand]="i === stepIndex()"
           [class.bg-brand-50]="i === stepIndex()"
           [class.text-brand-700]="i === stepIndex()"
@@ -65,11 +65,10 @@
             @for (type of types(); track type.code) {
               <button
                 type="button"
-                class="rounded-xl border p-3 text-start transition-colors"
+                class="rounded-xl border bg-surface p-3 text-start transition-colors hover:border-line-strong"
                 [class.border-brand]="isTypeSelected(type.code)"
                 [class.bg-brand-50]="isTypeSelected(type.code)"
                 [class.border-line]="!isTypeSelected(type.code)"
-                [class.hover:border-line-strong]="!isTypeSelected(type.code)"
                 role="radio"
                 [attr.aria-checked]="isTypeSelected(type.code)"
                 (click)="selectType(type)"

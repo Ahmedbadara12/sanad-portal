@@ -265,7 +265,7 @@
                       <div class="mt-2 flex flex-wrap items-center gap-3">
                         <button
                           type="button"
-                          class="text-[12px] font-semibold text-brand-700 hover:underline"
+                          class="ui-link-btn"
                           (click)="startReply(comment.id)"
                           [attr.aria-expanded]="replyTo() === comment.id"
                         >
@@ -274,7 +274,7 @@
                         @if (comment.canDelete) {
                           <button
                             type="button"
-                            class="text-[12px] font-semibold text-danger hover:underline"
+                            class="ui-link-btn is-danger"
                             (click)="deleteComment(comment.id)"
                           >
                             {{ 'common.delete' | translate }}
@@ -307,7 +307,7 @@
                               <div class="mt-2">
                                 <button
                                   type="button"
-                                  class="text-[12px] font-semibold text-danger hover:underline"
+                                  class="ui-link-btn is-danger"
                                   (click)="deleteComment(reply.id)"
                                 >
                                   {{ 'common.delete' | translate }}

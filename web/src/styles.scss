@@ -920,3 +920,32 @@
     transition: none;
   }
 }
+
+/* A text-only action (reply, delete, inline links). Buttons carry no reset of
+   their own once Preflight is off, so this exists to keep them from looking
+   like browser buttons. */
+.ui-link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-700);
+  cursor: pointer;
+}
+
+.ui-link-btn:hover {
+  text-decoration: underline;
+}
+
+.ui-link-btn.is-danger {
+  color: var(--danger);
+}
+
+/* Let alignment utilities win inside the table: the th/td rules above are
+   unlayered, so a utility alone would lose to them. */
+.ui-table th.text-end,
+.ui-table td.text-end {
+  text-align: end;
+}
