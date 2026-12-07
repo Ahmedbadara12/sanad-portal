@@ -85,12 +85,14 @@ jobs:
       - name: Cypress run
         working-directory: web
         run: |
-          npx http-server dist/web/browser -a 127.0.0.1 -p 4300 > /tmp/web.log 2>&1 &
+          # --proxy ...? is http-server's SPA fallback: unknown paths (like /login) get index.html
+          npx http-server dist/web/browser -a 127.0.0.1 -p 4300 --proxy http://127.0.0.1:4300? > /tmp/web.log 2>&1 &
           SERVER_PID=$!
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:4300 > /dev/null && break || sleep 1
           done
           curl -sfI http://127.0.0.1:4300 | head -1 || (cat /tmp/web.log && exit 1)
+          curl -sfI http://127.0.0.1:4300/login | head -1 || (cat /tmp/web.log && exit 1)
           set +e
           npx cypress run --config baseUrl=http://127.0.0.1:4300
           STATUS=$?

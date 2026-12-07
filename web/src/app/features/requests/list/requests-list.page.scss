@@ -21,6 +21,9 @@
 
 .search input {
   width: 100%;
+  /* Match the select controls exactly: same outer height, same radius. */
+  height: 44px;
+  padding-block: 0;
 }
 
 .search svg {
