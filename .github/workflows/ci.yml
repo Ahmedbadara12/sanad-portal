@@ -80,20 +80,22 @@ jobs:
         run: |
           npm ci
           npm run build:ci
-      - name: Serve the built app
+      # The static server has to live inside the same step as the Cypress run: a background
+      # process started in an earlier step is gone by the time the next step runs.
+      - name: Cypress run
         working-directory: web
         run: |
           npx http-server dist/web/browser -a 127.0.0.1 -p 4300 > /tmp/web.log 2>&1 &
+          SERVER_PID=$!
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:4300 > /dev/null && break || sleep 1
           done
           curl -sfI http://127.0.0.1:4300 | head -1 || (cat /tmp/web.log && exit 1)
-      - name: Cypress run
-        uses: cypress-io/github-action@v6
-        with:
-          working-directory: web
-          install: false
-          config: baseUrl=http://127.0.0.1:4300
+          set +e
+          npx cypress run --config baseUrl=http://127.0.0.1:4300
+          STATUS=$?
+          kill "$SERVER_PID" 2>/dev/null || true
+          exit $STATUS
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
