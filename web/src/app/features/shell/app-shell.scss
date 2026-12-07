@@ -1,32 +1,6 @@
-/* Shell chrome is Tailwind utilities in the template. Only the mobile drawer's
-   slide needs hand-written CSS so the RTL direction is unambiguous. */
+/* Shell chrome is Tailwind utilities in the template. The drawer's slide lives in
+   src/styles.scss, because Angular scopes component styles and a [dir='rtl']
+   ancestor selector would be rewritten into something <html> never matches. */
 :host {
   display: block;
-}
-
-.shell-drawer {
-  transform: translateX(-100%);
-  transition: transform 0.2s ease;
-}
-
-[dir='rtl'] .shell-drawer {
-  transform: translateX(100%);
-}
-
-.shell-drawer.is-open,
-[dir='rtl'] .shell-drawer.is-open {
-  transform: translateX(0);
-}
-
-@media (min-width: 1024px) {
-  .shell-drawer,
-  [dir='rtl'] .shell-drawer {
-    transform: translateX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shell-drawer {
-    transition: none;
-  }
 }
