@@ -68,7 +68,10 @@ describe('request lifecycle', () => {
     });
 
     cy.contains('button', /اعتماد|Approve/).click();
-    cy.get('textarea').type('Approved during the end-to-end run.');
+    // The detail page now also carries comment boxes, so scope the typing to the dialog.
+    cy.get('mat-dialog-container textarea, [role="dialog"] textarea')
+      .first()
+      .type('Approved during the end-to-end run.');
     cy.get('mat-dialog-container, [role="dialog"]')
       .contains('button', /اعتماد|Approve/)
       .click();
