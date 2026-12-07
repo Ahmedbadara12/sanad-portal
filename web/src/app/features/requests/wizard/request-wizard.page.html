@@ -1,73 +1,109 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.newRequest' | translate }}</p>
-      <h1>{{ 'wizard.title' | translate }}</h1>
-      <p class="lede">{{ 'wizard.subtitle' | translate }}</p>
+<section class="space-y-4">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.newRequest' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'wizard.title' | translate }}
+      </h1>
+      <p class="mt-1 text-[13px] text-ink-500">{{ 'wizard.subtitle' | translate }}</p>
     </div>
-    <p class="step-counter num">
+    <p class="num rounded-full bg-canvas px-3 py-1 text-[12px] font-semibold text-ink-600">
       {{ i18n.t('wizard.stepOf', { n: stepNumber(), total: steps.length }) }}
     </p>
   </header>
 
-  <ol class="stepper" [attr.aria-label]="'wizard.title' | translate">
+  <ol
+    class="m-0 flex list-none gap-2 overflow-x-auto pb-1"
+    [attr.aria-label]="'wizard.title' | translate"
+  >
     @for (step of steps; track step; let i = $index) {
       <li
-        class="stepper-item"
-        [class.active]="i === stepIndex()"
-        [class.done]="stepComplete(i)"
+        class="shrink-0"
         [attr.aria-current]="i === stepIndex() ? 'step' : null"
+        [class.opacity-60]="i > stepIndex()"
       >
-        <button type="button" class="stepper-btn" [disabled]="i > stepIndex()" (click)="goTo(i)">
-          <span class="stepper-index" aria-hidden="true">{{
-            stepComplete(i) && i !== stepIndex() ? '✓' : i + 1
-          }}</span>
-          <span class="stepper-label">{{ 'wizard.step.' + step | translate }}</span>
+        <button
+          type="button"
+          class="flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+          [class.border-brand]="i === stepIndex()"
+          [class.bg-brand-50]="i === stepIndex()"
+          [class.text-brand-700]="i === stepIndex()"
+          [class.border-line]="i !== stepIndex()"
+          [class.text-ink-600]="i !== stepIndex()"
+          [disabled]="i > stepIndex()"
+          (click)="goTo(i)"
+        >
+          <span
+            class="grid size-5 place-items-center rounded-full text-[10.5px] font-bold"
+            [class.bg-brand]="i === stepIndex() || stepComplete(i)"
+            [class.text-white]="i === stepIndex() || stepComplete(i)"
+            [class.bg-canvas]="i !== stepIndex() && !stepComplete(i)"
+            [class.text-ink-500]="i !== stepIndex() && !stepComplete(i)"
+            aria-hidden="true"
+            >{{ stepComplete(i) && i !== stepIndex() ? '✓' : i + 1 }}</span
+          >
+          <span class="whitespace-nowrap">{{ 'wizard.step.' + step | translate }}</span>
         </button>
       </li>
     }
   </ol>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="wizard">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-4">
     @switch (currentStep()) {
       @case ('type') {
-        <div class="card card-pad step-panel">
-          <h2 class="step-title">{{ 'wizard.chooseType' | translate }}</h2>
-          <p class="step-hint">{{ 'wizard.chooseTypeHint' | translate }}</p>
+        <div class="ui-card ui-card-pad">
+          <h2 class="text-[15px] font-bold text-ink-900">{{ 'wizard.chooseType' | translate }}</h2>
+          <p class="mt-1 text-[12.5px] text-ink-400">{{ 'wizard.chooseTypeHint' | translate }}</p>
 
           <div
-            class="type-grid"
+            class="mt-3 grid gap-2 sm:grid-cols-2"
             role="radiogroup"
             [attr.aria-label]="'wizard.chooseType' | translate"
           >
             @for (type of types(); track type.code) {
               <button
                 type="button"
-                class="type-card"
+                class="rounded-xl border p-3 text-start transition-colors"
+                [class.border-brand]="isTypeSelected(type.code)"
+                [class.bg-brand-50]="isTypeSelected(type.code)"
+                [class.border-line]="!isTypeSelected(type.code)"
+                [class.hover:border-line-strong]="!isTypeSelected(type.code)"
                 role="radio"
                 [attr.aria-checked]="isTypeSelected(type.code)"
                 (click)="selectType(type)"
               >
-                <span class="type-name">{{ 'type.' + type.code | translate }}</span>
-                <span class="type-desc">{{
+                <span
+                  class="block text-[13.5px] font-semibold"
+                  [class.text-brand-700]="isTypeSelected(type.code)"
+                  [class.text-ink-900]="!isTypeSelected(type.code)"
+                  >{{ 'type.' + type.code | translate }}</span
+                >
+                <span class="mt-0.5 block text-[12px] text-ink-500">{{
                   i18n.pick(type.descriptionAr, type.descriptionEn)
                 }}</span>
               </button>
             }
           </div>
           @if (!form.controls.typeCode.value) {
-            <p class="field-error" role="alert">{{ 'wizard.required' | translate }}</p>
+            <p class="mt-2 text-[11.5px] text-danger" role="alert">
+              {{ 'wizard.required' | translate }}
+            </p>
           }
         </div>
       }
 
       @case ('details') {
-        <div class="card card-pad step-panel">
-          <h2 class="step-title">{{ 'wizard.step.details' | translate }}</h2>
+        <div class="ui-card ui-card-pad space-y-3">
+          <h2 class="text-[15px] font-bold text-ink-900">
+            {{ 'wizard.step.details' | translate }}
+          </h2>
 
-          <div class="field">
-            <label class="field-label" for="title">{{ 'wizard.titleField' | translate }}</label>
+          <div class="ui-field">
+            <label class="ui-label" for="title">{{ 'wizard.titleField' | translate }}</label>
             <input
+              class="ui-input"
               id="title"
               type="text"
               formControlName="title"
@@ -76,15 +112,14 @@
               [attr.aria-describedby]="errorFor('title') ? 'title-error' : null"
             />
             @if (errorFor('title'); as error) {
-              <p class="field-error" id="title-error">{{ error }}</p>
+              <p class="text-[11.5px] text-danger" id="title-error">{{ error }}</p>
             }
           </div>
 
-          <div class="field">
-            <label class="field-label" for="description">{{
-              'wizard.description' | translate
-            }}</label>
+          <div class="ui-field">
+            <label class="ui-label" for="description">{{ 'wizard.description' | translate }}</label>
             <textarea
+              class="ui-input"
               id="description"
               formControlName="description"
               rows="5"
@@ -95,14 +130,14 @@
               [attr.aria-describedby]="errorFor('description') ? 'description-error' : null"
             ></textarea>
             @if (errorFor('description'); as error) {
-              <p class="field-error" id="description-error">{{ error }}</p>
+              <p class="text-[11.5px] text-danger" id="description-error">{{ error }}</p>
             }
           </div>
 
-          <div class="two-col">
-            <div class="field">
-              <label class="field-label" for="priority">{{ 'wizard.priority' | translate }}</label>
-              <select id="priority" formControlName="priority">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="ui-field">
+              <label class="ui-label" for="priority">{{ 'wizard.priority' | translate }}</label>
+              <select class="ui-select" id="priority" formControlName="priority">
                 @for (priority of ['Low', 'Normal', 'High', 'Urgent']; track priority) {
                   <option [value]="priority">{{ 'priority.' + priority | translate }}</option>
                 }
@@ -110,10 +145,17 @@
             </div>
 
             @if (selectedType()?.requiresAmount) {
-              <div class="field">
-                <label class="field-label" for="amount">{{ 'wizard.amount' | translate }}</label>
-                <input id="amount" type="number" min="0" step="10" formControlName="amount" />
-                <p class="field-hint">{{ 'wizard.amountHint' | translate }}</p>
+              <div class="ui-field">
+                <label class="ui-label" for="amount">{{ 'wizard.amount' | translate }}</label>
+                <input
+                  class="ui-input"
+                  id="amount"
+                  type="number"
+                  min="0"
+                  step="10"
+                  formControlName="amount"
+                />
+                <p class="ui-hint">{{ 'wizard.amountHint' | translate }}</p>
               </div>
             }
           </div>
@@ -121,39 +163,49 @@
       }
 
       @case ('items') {
-        <div class="card card-pad step-panel">
-          <h2 class="step-title">
+        <div class="ui-card ui-card-pad space-y-3">
+          <h2 class="text-[15px] font-bold text-ink-900">
             {{ showItems() ? ('wizard.items' | translate) : ('wizard.attachments' | translate) }}
           </h2>
 
           @if (showItems()) {
-            <p class="step-hint">{{ 'wizard.itemsHint' | translate }}</p>
+            <p class="text-[12.5px] text-ink-400">{{ 'wizard.itemsHint' | translate }}</p>
 
-            <div formArrayName="items" class="items">
+            <div formArrayName="items" class="space-y-2">
               @for (item of items.controls; track item; let i = $index) {
-                <div class="item-row" [formGroupName]="i">
-                  <div class="field item-desc">
-                    <label class="field-label" [attr.for]="'item-desc-' + i">{{
+                <div
+                  class="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-[minmax(0,1fr)_90px_120px_auto] sm:items-end"
+                  [formGroupName]="i"
+                >
+                  <div class="ui-field">
+                    <label class="ui-label" [attr.for]="'item-desc-' + i">{{
                       'wizard.itemDesc' | translate
                     }}</label>
-                    <input [id]="'item-desc-' + i" type="text" formControlName="description" />
+                    <input
+                      class="ui-input"
+                      [id]="'item-desc-' + i"
+                      type="text"
+                      formControlName="description"
+                    />
                   </div>
-                  <div class="field item-num">
-                    <label class="field-label" [attr.for]="'item-qty-' + i">{{
+                  <div class="ui-field">
+                    <label class="ui-label" [attr.for]="'item-qty-' + i">{{
                       'wizard.qty' | translate
                     }}</label>
                     <input
+                      class="ui-input"
                       [id]="'item-qty-' + i"
                       type="number"
                       min="1"
                       formControlName="quantity"
                     />
                   </div>
-                  <div class="field item-num">
-                    <label class="field-label" [attr.for]="'item-price-' + i">{{
+                  <div class="ui-field">
+                    <label class="ui-label" [attr.for]="'item-price-' + i">{{
                       'wizard.unitPrice' | translate
                     }}</label>
                     <input
+                      class="ui-input"
                       [id]="'item-price-' + i"
                       type="number"
                       min="1"
@@ -161,89 +213,107 @@
                       formControlName="unitPrice"
                     />
                   </div>
-                  <div class="item-total">
-                    <span class="field-label">{{ 'wizard.lineTotal' | translate }}</span>
-                    <span class="num">{{ format.currency(lineTotal(item)) }}</span>
+                  <div class="flex items-end justify-between gap-2 sm:justify-end">
+                    <span class="text-[12px] text-ink-500">
+                      {{ 'wizard.lineTotal' | translate }}:
+                      <strong class="num text-ink-900">{{
+                        format.currency(lineTotal(item))
+                      }}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      class="ui-btn ui-btn-quiet ui-btn-icon text-danger"
+                      (click)="removeItem(i)"
+                      [attr.aria-label]="'wizard.removeItem' | translate"
+                    >
+                      ✕
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-icon"
-                    (click)="removeItem(i)"
-                    [attr.aria-label]="'wizard.removeItem' | translate"
-                  >
-                    ✕
-                  </button>
                 </div>
               }
             </div>
 
-            <div class="items-foot">
-              <button type="button" class="btn btn-sm" (click)="addItem()">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="addItem()">
                 + {{ 'wizard.addItem' | translate }}
               </button>
-              <p class="total">
+              <p class="text-[12.5px] text-ink-500">
                 {{ 'wizard.total' | translate }}:
-                <strong class="num">{{ format.currency(itemsTotal()) }}</strong>
+                <strong class="num text-[13.5px] text-ink-900">{{
+                  format.currency(itemsTotal())
+                }}</strong>
               </p>
             </div>
 
             @if (form.hasError('itemsRequired')) {
-              <p class="field-error" role="alert">{{ 'wizard.itemsRequired' | translate }}</p>
+              <p class="text-[11.5px] text-danger" role="alert">
+                {{ 'wizard.itemsRequired' | translate }}
+              </p>
             }
             @if (form.hasError('totalNotPositive')) {
-              <p class="field-error" role="alert">{{ 'wizard.amountPositive' | translate }}</p>
+              <p class="text-[11.5px] text-danger" role="alert">
+                {{ 'wizard.amountPositive' | translate }}
+              </p>
             }
             @if (form.hasError('amountMismatch')) {
-              <p class="field-error" role="alert">
+              <p class="text-[11.5px] text-danger" role="alert">
                 {{ 'wizard.crossField' | translate }}
               </p>
             }
           }
 
-          <div class="upload-note">
-            <p class="field-hint">{{ 'wizard.attachmentsHint' | translate }}</p>
-          </div>
+          <p class="text-[11.5px] text-ink-400">{{ 'wizard.attachmentsHint' | translate }}</p>
         </div>
       }
 
       @case ('review') {
-        <div class="card card-pad step-panel">
-          <h2 class="step-title">{{ 'wizard.review' | translate }}</h2>
-          <p class="step-hint">{{ 'wizard.reviewHint' | translate }}</p>
+        <div class="ui-card ui-card-pad space-y-3">
+          <h2 class="text-[15px] font-bold text-ink-900">{{ 'wizard.review' | translate }}</h2>
+          <p class="text-[12.5px] text-ink-400">{{ 'wizard.reviewHint' | translate }}</p>
 
-          <dl class="review">
-            <div>
-              <dt>{{ 'requests.col.type' | translate }}</dt>
-              <dd>{{ 'type.' + form.controls.typeCode.value | translate }}</dd>
+          <dl class="divide-y divide-line text-[13px]">
+            <div class="flex flex-wrap items-start justify-between gap-2 py-2">
+              <dt class="text-[12px] text-ink-400">{{ 'requests.col.type' | translate }}</dt>
+              <dd class="text-end font-medium text-ink-900">
+                {{ 'type.' + form.controls.typeCode.value | translate }}
+              </dd>
             </div>
-            <div>
-              <dt>{{ 'wizard.titleField' | translate }}</dt>
-              <dd>{{ form.controls.title.value }}</dd>
+            <div class="flex flex-wrap items-start justify-between gap-2 py-2">
+              <dt class="text-[12px] text-ink-400">{{ 'wizard.titleField' | translate }}</dt>
+              <dd class="text-end font-medium text-ink-900">{{ form.controls.title.value }}</dd>
             </div>
-            <div>
-              <dt>{{ 'wizard.description' | translate }}</dt>
-              <dd class="pre">{{ form.controls.description.value }}</dd>
+            <div class="flex flex-wrap items-start justify-between gap-2 py-2">
+              <dt class="text-[12px] text-ink-400">{{ 'wizard.description' | translate }}</dt>
+              <dd class="max-w-full text-end whitespace-pre-line text-ink-700">
+                {{ form.controls.description.value }}
+              </dd>
             </div>
-            <div>
-              <dt>{{ 'wizard.priority' | translate }}</dt>
-              <dd>{{ 'priority.' + form.controls.priority.value | translate }}</dd>
+            <div class="flex flex-wrap items-start justify-between gap-2 py-2">
+              <dt class="text-[12px] text-ink-400">{{ 'wizard.priority' | translate }}</dt>
+              <dd class="text-end font-medium text-ink-900">
+                {{ 'priority.' + form.controls.priority.value | translate }}
+              </dd>
             </div>
             @if (form.controls.amount.value) {
-              <div>
-                <dt>{{ 'wizard.amount' | translate }}</dt>
-                <dd class="num">{{ format.currency(form.controls.amount.value) }}</dd>
+              <div class="flex flex-wrap items-start justify-between gap-2 py-2">
+                <dt class="text-[12px] text-ink-400">{{ 'wizard.amount' | translate }}</dt>
+                <dd class="num text-end font-medium text-ink-900">
+                  {{ format.currency(form.controls.amount.value) }}
+                </dd>
               </div>
             }
             @if (items.length) {
-              <div>
-                <dt>{{ 'wizard.total' | translate }}</dt>
-                <dd class="num">{{ format.currency(itemsTotal()) }}</dd>
+              <div class="flex flex-wrap items-start justify-between gap-2 py-2">
+                <dt class="text-[12px] text-ink-400">{{ 'wizard.total' | translate }}</dt>
+                <dd class="num text-end font-semibold text-ink-900">
+                  {{ format.currency(itemsTotal()) }}
+                </dd>
               </div>
             }
           </dl>
 
           @if (createError()) {
-            <p class="field-error" role="alert">
+            <p class="text-[12px] text-danger" role="alert">
               {{ i18n.lang() === 'ar' ? createError()?.messageAr : createError()?.messageEn }}
             </p>
           }
@@ -251,25 +321,36 @@
       }
     }
 
-    <div class="wizard-foot">
-      <button type="button" class="btn" (click)="previous()" [disabled]="stepIndex() === 0">
+    <div
+      class="sticky bottom-0 -mx-3 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface/95 px-3 py-3 backdrop-blur lg:-mx-6 lg:px-6"
+    >
+      <button
+        type="button"
+        class="ui-btn ui-btn-ghost"
+        (click)="previous()"
+        [disabled]="stepIndex() === 0"
+      >
         {{ 'common.back' | translate }}
       </button>
 
-      <div class="foot-right">
+      <div class="flex flex-wrap items-center justify-end gap-2">
         @if (draftSavedAt()) {
-          <span class="draft-hint">{{ 'wizard.draftSaved' | translate }}</span>
+          <span class="text-[11.5px] text-ink-400">{{ 'wizard.draftSaved' | translate }}</span>
         }
-        <button type="button" class="btn btn-ghost" (click)="saveAsDraft()">
+        <button type="button" class="ui-btn ui-btn-ghost" (click)="saveAsDraft()">
           {{ 'wizard.saveDraft' | translate }}
         </button>
 
         @if (currentStep() !== 'review') {
-          <button type="button" class="btn btn-primary" (click)="next()">
+          <button type="button" class="ui-btn ui-btn-primary" (click)="next()">
             {{ 'common.next' | translate }}
           </button>
         } @else {
-          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">
+          <button
+            type="submit"
+            class="ui-btn ui-btn-primary"
+            [disabled]="form.invalid || submitting()"
+          >
             {{ (submitting() ? 'wizard.submitting' : 'wizard.submit') | translate }}
           </button>
         }
