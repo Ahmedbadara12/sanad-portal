@@ -68,25 +68,31 @@ jobs:
         env:
           JWT_SIGNING_KEY: ci-only-signing-key-not-used-anywhere-else-32
           DB_PATH: /tmp/ci.db
+          CORS_ORIGINS: http://127.0.0.1:4300
         run: |
           dotnet publish Sanad.Api/Sanad.Api.csproj -c Release -o /tmp/api-build
           ASPNETCORE_URLS=http://127.0.0.1:5099 nohup dotnet /tmp/api-build/Sanad.Api.dll > /tmp/api.log 2>&1 &
           for i in $(seq 1 40); do
             curl -sf http://127.0.0.1:5099/health && break || sleep 2
           done
-      - name: Build web
+      - name: Build web against the CI API
         working-directory: web
         run: |
           npm ci
-          npm run build
+          npm run build:ci
+      - name: Serve the built app
+        working-directory: web
+        run: |
+          npx http-server dist/web/browser -a 127.0.0.1 -p 4300 > /tmp/web.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4300 > /dev/null && break || sleep 1
+          done
+          curl -sfI http://127.0.0.1:4300 | head -1 || (cat /tmp/web.log && exit 1)
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
           working-directory: web
           install: false
-          start: npx http-server dist/web/browser -p 4300 --silent
-          wait-on: 'http://127.0.0.1:4300'
-          wait-on-timeout: 60
           config: baseUrl=http://127.0.0.1:4300
       - uses: actions/upload-artifact@v4
         if: failure()

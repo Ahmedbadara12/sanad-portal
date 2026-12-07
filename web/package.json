@@ -13,7 +13,8 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "e2e": "cypress run",
     "e2e:open": "cypress open",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "build:ci": "ng build --configuration ci"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

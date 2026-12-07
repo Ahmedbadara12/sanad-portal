@@ -631,3 +631,16 @@ body.drawer-open {
     padding-inline: 16px;
   }
 }
+
+/* Off-canvas drawer: in RTL the sidebar sits at the inline start (right), so the
+   closed state has to slide right, not left. Kept global because Angular's
+   emulated encapsulation cannot scope a selector against <html dir="rtl">. */
+@media (max-width: 960px) {
+  html[dir='rtl'] .sidebar {
+    transform: translateX(110%);
+  }
+
+  html[dir='rtl'] .sidebar.open {
+    transform: none;
+  }
+}

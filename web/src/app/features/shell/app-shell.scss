@@ -275,9 +275,9 @@ main {
     box-shadow: var(--shadow-md);
   }
 
-  [dir='rtl'] .sidebar {
-    transform: translateX(110%);
-  }
+  /* The RTL off-canvas transform lives in global styles.scss: Angular's
+     emulated encapsulation scopes `[dir='rtl'] .sidebar` to an element that
+     carries the component's content attribute, so it never matched <html>. */
 
   .menu-open .sidebar,
   .sidebar.open {
