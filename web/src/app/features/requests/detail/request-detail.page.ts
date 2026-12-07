@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
   computed,
   effect,
   inject,
   input,
   signal,
+  viewChild,
   untracked,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -220,9 +222,13 @@ export class RequestDetailPage {
     if (this.decisionPrompt()) this.cancelDecision();
   }
 
+  readonly decisionBox = viewChild<ElementRef<HTMLTextAreaElement>>('decisionBox');
+
   openDecision(decision: 'approve' | 'reject'): void {
     this.decisionComment.set('');
     this.decisionPrompt.set(decision);
+    // Move focus into the dialog so Escape and typing land where the user expects.
+    queueMicrotask(() => this.decisionBox()?.nativeElement.focus());
   }
 
   cancelDecision(): void {
@@ -332,11 +338,6 @@ export class RequestDetailPage {
   retryPreview(): void {
     const current = this.preview();
     if (current) this.openPreview(current.attachment);
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.preview()) this.closePreview();
   }
 
   private revokePreview(): void {
