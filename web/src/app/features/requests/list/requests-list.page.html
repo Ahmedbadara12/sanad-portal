@@ -330,13 +330,13 @@
               <td class="num ref" [attr.data-label]="'requests.col.reference' | translate">
                 {{ row.reference }}
               </td>
-              <td [attr.data-label]="'requests.col.title' | translate">
+              <td class="title-cell" [attr.data-label]="'requests.col.title' | translate">
                 <span class="cell-title">{{ title(row) }}</span>
                 <span class="cell-sub"
                   >{{ 'type.' + row.typeCode | translate }} · {{ requester(row) }}</span
                 >
               </td>
-              <td [attr.data-label]="'requests.col.status' | translate">
+              <td class="status-cell" [attr.data-label]="'requests.col.status' | translate">
                 <app-status-badge [status]="row.status" />
               </td>
               <td [attr.data-label]="'requests.col.priority' | translate">
@@ -430,7 +430,7 @@
           [disabled]="bulkBusy() || (decision === 'reject' && !bulkComment.value.trim())"
           (click)="confirmBulk()"
         >
-          {{ (bulkBusy() ? 'common.saving' : 'common.confirm') | translate }}
+          {{ (bulkBusy() ? 'common.saving' : 'requests.confirm') | translate }}
         </button>
       </div>
     </div>
