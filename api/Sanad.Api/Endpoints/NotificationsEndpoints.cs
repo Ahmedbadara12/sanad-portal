@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Sanad.Api.Common;
+using Sanad.Api.Contracts;
 using Sanad.Api.Data;
 using Sanad.Api.Domain;
 
