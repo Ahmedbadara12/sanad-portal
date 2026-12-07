@@ -177,8 +177,13 @@ export class RequestDetailPage {
       if (Number.isFinite(id) && id > 0) {
         this.store.dispatch(RequestsActions.loadDetail({ id }));
         // Untracked: loadComments writes the comments signal, and tracking that read here
-        // would make the effect fetch again on every result.
-        untracked(() => this.loadComments());
+        // would make the effect fetch again on every result. Clearing first keeps the previous
+        // request's thread from showing under a different request while the new one loads.
+        untracked(() => {
+          this.comments.set([]);
+          this.commentsStatus.set('loading');
+          this.loadComments();
+        });
       }
     });
   }
