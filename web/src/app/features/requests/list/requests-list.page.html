@@ -564,6 +564,7 @@
       class="ui-dialog"
       role="dialog"
       aria-modal="true"
+      (keydown.escape)="closeBulk()"
       [attr.aria-label]="
         (decision === 'approve' ? 'requests.bulkApprove' : 'requests.bulkReject') | translate
       "
@@ -581,7 +582,7 @@
               | translate
           }}
         </span>
-        <textarea class="ui-input" rows="3" [formControl]="bulkComment"></textarea>
+        <textarea class="ui-input" rows="3" autofocus [formControl]="bulkComment"></textarea>
       </label>
       <div class="mt-4 flex justify-end gap-2">
         <button type="button" class="ui-btn ui-btn-ghost" (click)="closeBulk()">
