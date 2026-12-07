@@ -245,17 +245,25 @@
               (keydown)="onRowKeydown($event, row, i)"
               [attr.aria-label]="row.reference + ' — ' + title(row)"
             >
-              <td class="num ref">{{ row.reference }}</td>
-              <td>
+              <td class="num ref" [attr.data-label]="'requests.col.reference' | translate">
+                {{ row.reference }}
+              </td>
+              <td [attr.data-label]="'requests.col.title' | translate">
                 <span class="cell-title">{{ title(row) }}</span>
                 <span class="cell-sub"
                   >{{ 'type.' + row.typeCode | translate }} · {{ requester(row) }}</span
                 >
               </td>
-              <td><app-status-badge [status]="row.status" /></td>
-              <td><app-priority-badge [priority]="row.priority" /></td>
-              <td class="num">{{ format.date(row.submittedAt, 'short') }}</td>
-              <td class="num">
+              <td [attr.data-label]="'requests.col.status' | translate">
+                <app-status-badge [status]="row.status" />
+              </td>
+              <td [attr.data-label]="'requests.col.priority' | translate">
+                <app-priority-badge [priority]="row.priority" />
+              </td>
+              <td class="num" [attr.data-label]="'requests.col.submitted' | translate">
+                {{ format.date(row.submittedAt, 'short') }}
+              </td>
+              <td class="num" [attr.data-label]="'requests.col.due' | translate">
                 @if (row.dueAt) {
                   <span [class.overdue]="isOverdue(row)">{{
                     format.date(row.dueAt, 'short')
@@ -267,7 +275,7 @@
                   —
                 }
               </td>
-              <td class="num align-end">
+              <td class="num align-end" [attr.data-label]="'requests.col.amount' | translate">
                 {{ row.amount === null ? '—' : format.currency(row.amount) }}
               </td>
             </tr>

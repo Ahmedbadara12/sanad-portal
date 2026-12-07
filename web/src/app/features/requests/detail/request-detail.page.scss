@@ -287,6 +287,18 @@
 
 @media (max-width: 1000px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .meta-card,
+  .card {
+    min-width: 0;
+  }
+
+  .header-actions .btn {
+    min-height: 44px;
+    flex: 1 1 auto;
   }
 }

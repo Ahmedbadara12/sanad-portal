@@ -1,5 +1,28 @@
 <div class="shell" [class.menu-open]="menuOpen()">
-  <aside class="sidebar" [attr.aria-label]="'nav.primary' | translate">
+  <aside
+    #sidebar
+    class="sidebar"
+    [class.open]="menuOpen()"
+    [attr.aria-label]="'nav.primary' | translate"
+    (keydown)="trapFocus($event)"
+  >
+    <button
+      #closeMenuBtn
+      class="sidebar-close"
+      type="button"
+      (click)="closeMenu()"
+      [attr.aria-label]="'common.close' | translate"
+    >
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path
+          d="M4 4l10 10M14 4L4 14"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="34" height="34">
@@ -107,7 +130,7 @@
     <button
       class="scrim"
       type="button"
-      (click)="toggleMenu()"
+      (click)="closeMenu()"
       [attr.aria-label]="'common.close' | translate"
     ></button>
   }
@@ -115,10 +138,12 @@
   <div class="content">
     <header class="topbar">
       <button
+        #menuButton
         class="btn btn-ghost btn-icon menu-btn"
         type="button"
         (click)="toggleMenu()"
         [attr.aria-expanded]="menuOpen()"
+        [attr.aria-controls]="'sidebar'"
         [attr.aria-label]="'common.menu' | translate"
       >
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">

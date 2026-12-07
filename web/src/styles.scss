@@ -603,3 +603,31 @@ table.data tbody tr:focus-visible {
   border-radius: var(--radius) !important;
   padding: 4px;
 }
+
+/* ------------------------------------------------------------ small screens */
+/* Nothing may be wider than the phone it is rendered on. */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+body.drawer-open {
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  .mat-mdc-dialog-surface {
+    max-height: 88vh;
+  }
+
+  .cdk-overlay-pane {
+    max-width: calc(100vw - 24px);
+  }
+
+  .mat-mdc-dialog-content,
+  .mat-mdc-dialog-actions {
+    padding-inline: 16px;
+  }
+}

@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  HostListener,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { MatMenuModule } from '@angular/material/menu';
@@ -28,6 +31,9 @@ export class AppShell {
   private readonly toast = inject(ToastService);
 
   readonly menuOpen = signal(false);
+  readonly sidebar = viewChild<ElementRef<HTMLElement>>('sidebar');
+  readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
+  readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeMenuBtn');
   readonly initials = computed(() => {
     const user = this.auth.user();
     if (!user) return '';
@@ -68,6 +74,21 @@ export class AppShell {
   });
 
   constructor() {
+    // A drawer on a phone is a modal surface: lock the page behind it, move focus into it,
+    // and give it back to the menu button when it closes.
+    effect(() => {
+      const open = this.menuOpen();
+      document.body.classList.toggle('drawer-open', open);
+      if (open) {
+        queueMicrotask(() => this.closeButton()?.nativeElement.focus());
+      } else if (
+        document.activeElement &&
+        this.sidebar()?.nativeElement.contains(document.activeElement)
+      ) {
+        this.menuButton()?.nativeElement.focus();
+      }
+    });
+
     // Route changes move focus to the main region, so keyboard and screen-reader users
     // land on the new page instead of staying on the link they just used.
     this.router.events
@@ -84,6 +105,37 @@ export class AppShell {
 
   toggleMenu(): void {
     this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.menuOpen()) this.closeMenu();
+  }
+
+  /** Keeps Tab inside the open drawer instead of letting it wander onto the page behind. */
+  trapFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' || !this.menuOpen()) return;
+
+    const focusables = this.sidebar()?.nativeElement.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (!focusables?.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+
+    if (event.shiftKey && (active === first || !this.sidebar()?.nativeElement.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   setLang(lang: 'ar' | 'en'): void {

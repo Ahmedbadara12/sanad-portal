@@ -175,6 +175,21 @@ tbody tr {
 
 @media (max-width: 1000px) {
   .grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (max-width: 560px) {
+  .cards {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .grid-2 {
+    gap: 12px;
+  }
+}
+
+.card {
+  min-width: 0;
 }

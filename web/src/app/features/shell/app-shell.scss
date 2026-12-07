@@ -174,6 +174,20 @@
   display: none;
 }
 
+.sidebar-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-600);
+  cursor: pointer;
+}
+
 .lang-switch {
   display: inline-flex;
   padding: 3px;
@@ -247,7 +261,7 @@ main {
 
 @media (max-width: 960px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {
@@ -265,8 +279,47 @@ main {
     transform: translateX(110%);
   }
 
-  .menu-open .sidebar {
+  .menu-open .sidebar,
+  .sidebar.open {
     transform: none;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    width: min(84vw, 300px);
+    padding-block-start: var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .brand {
+    padding-inline: 4px;
+  }
+
+  .nav-link {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .menu-btn,
+  .lang-btn,
+  .user-btn {
+    min-height: 44px;
+  }
+
+  .menu-btn {
+    min-width: 44px;
+  }
+
+  .lang-btn {
+    min-width: 44px;
+  }
+
+  .user-btn {
+    padding-inline: 8px;
   }
 
   .menu-btn {
@@ -288,5 +341,26 @@ main {
 
   .page {
     padding-inline: var(--space-4);
+  }
+}
+
+/* A phone in portrait: the topbar has to fit a menu button, two language buttons and
+   the account chip without pushing anything off the edge. */
+@media (max-width: 560px) {
+  .topbar {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .user-btn-name {
+    display: none;
+  }
+
+  .user-btn {
+    padding: 4px 6px;
+  }
+
+  .brand-text small {
+    display: none;
   }
 }

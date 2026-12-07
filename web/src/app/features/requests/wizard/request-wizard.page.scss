@@ -249,7 +249,7 @@
 
 @media (max-width: 760px) {
   .item-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .item-desc {
@@ -259,5 +259,20 @@
   .review > div {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+@media (max-width: 520px) {
+  .item-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-remove {
+    justify-self: end;
+    min-height: 44px;
+  }
+
+  .steps {
+    gap: 6px;
   }
 }

@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
-    "test:ci": "ng test --watch=false --coverage && node scripts/check-coverage.mjs",
+    "test:ci": "ng test --watch=false --coverage --coverage-reporters=text-summary --coverage-reporters=json-summary && node scripts/check-coverage.mjs",
     "lint": "ng lint",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "e2e": "cypress run",

@@ -127,3 +127,108 @@ tbody tr {
   font-size: 13px;
   color: var(--ink-500);
 }
+
+/* --------------------------------------------------------------- mobile cards
+   Below 700px the table stops being a table: each row becomes a card with its own
+   labels, so nothing has to be squeezed or scrolled sideways on a phone. */
+@media (max-width: 700px) {
+  .filters {
+    padding: var(--space-4);
+  }
+
+  .search {
+    flex: 1 1 100%;
+  }
+
+  .select-field,
+  .select-field select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .statuses {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-block-end: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .statuses .chip {
+    flex: 0 0 auto;
+    min-height: 36px;
+  }
+
+  table.data {
+    display: block;
+  }
+
+  table.data thead {
+    display: none;
+  }
+
+  table.data tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  table.data tr {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  table.data td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    text-align: start;
+  }
+
+  table.data td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-400);
+  }
+
+  table.data td.ref {
+    padding-block-end: 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  table.data td.ref::before {
+    order: 2;
+  }
+
+  table.data td .cell-title {
+    text-align: end;
+  }
+
+  table.data td:has(.cell-sub) {
+    align-items: flex-start;
+  }
+
+  table.data td.align-end {
+    text-align: end;
+  }
+
+  .pager {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pager .btn {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+}
