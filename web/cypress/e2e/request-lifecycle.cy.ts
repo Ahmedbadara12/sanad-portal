@@ -25,7 +25,11 @@ describe('request lifecycle', () => {
   it('opens a request and shows its timeline and attachments', () => {
     cy.loginAs(DEMO.requester);
 
+    // The list repaints when its own page of data arrives, which can replace the row under the
+    // pointer; wait for that response so the click lands on a row that will stay put.
+    cy.intercept('GET', '**/api/requests?*').as('requestList');
     cy.visit('/requests');
+    cy.wait('@requestList');
     cy.get('table tbody tr').first().click();
 
     cy.location('pathname').should('match', /\/requests\/\d+$/);
