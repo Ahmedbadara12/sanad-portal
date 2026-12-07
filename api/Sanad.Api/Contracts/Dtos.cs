@@ -51,3 +51,9 @@ public record ThroughputPointDto(string Date, int Created, int Decided);
 
 public record UpdateProfileBody(string FullNameAr, string FullNameEn);
 public record ChangePasswordBody(string CurrentPassword, string NewPassword);
+
+public record UserRowDto(int Id, string Email, string FullNameAr, string FullNameEn, string Role, bool IsActive);
+public record UserCountsDto(int Total, int Active, int Requesters, int Officers, int Admins);
+public record UsersPageDto(
+    IReadOnlyList<UserRowDto> Items, int Page, int PageSize, int Total, int TotalPages,
+    UserCountsDto Counts, string ViewerRole);

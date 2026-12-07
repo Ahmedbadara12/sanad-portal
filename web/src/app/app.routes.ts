@@ -45,6 +45,12 @@ export const routes: Routes = [
           import('./features/requests/detail/request-detail.page').then((m) => m.RequestDetailPage),
       },
       {
+        path: 'users',
+        loadComponent: () => import('./features/users/users.page').then((m) => m.UsersPage),
+        title: 'Users',
+        canActivate: [roleGuard('Officer', 'Admin')],
+      },
+      {
         path: 'notifications',
         loadComponent: () =>
           import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),

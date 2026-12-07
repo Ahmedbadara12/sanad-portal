@@ -37,6 +37,10 @@ export class ApiClient {
     return this.request<T>('PUT', path, body, options);
   }
 
+  patch<T>(path: string, body: unknown = {}, options: RequestOptions = {}): Observable<T> {
+    return this.request<T>('PATCH', path, body, options);
+  }
+
   delete<T>(path: string, options: RequestOptions = {}): Observable<T> {
     return this.request<T>('DELETE', path, undefined, options);
   }
