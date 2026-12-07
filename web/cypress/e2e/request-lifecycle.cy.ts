@@ -45,10 +45,11 @@ describe('request lifecycle', () => {
       .click();
     cy.location('pathname').should('match', /\/requests\/\d+$/);
 
-    cy.contains('button', /^اعتماد$|^Approve$/).click();
+    // Angular leaves whitespace around the interpolated label, so match unanchored.
+    cy.contains('button', /اعتماد|Approve/).click();
     cy.get('textarea').type('Approved during the end-to-end run.');
     cy.get('mat-dialog-container, [role="dialog"]')
-      .contains('button', /^اعتماد$|^Approve$/)
+      .contains('button', /اعتماد|Approve/)
       .click();
 
     cy.contains(/تم اعتماد|Approved/, { timeout: 20000 }).should('be.visible');
