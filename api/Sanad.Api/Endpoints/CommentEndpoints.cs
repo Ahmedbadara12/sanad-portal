@@ -20,9 +20,11 @@ public static class CommentEndpoints
         group.MapGet("/", async (int requestId, ClaimsPrincipal p, AppDbContext db) =>
         {
             if (!await CanSee(db, p, requestId)) return Results.NotFound();
-            var rows = await Comments(db, p).Where(c => c.RequestId == requestId)
-                .OrderBy(c => c.CreatedAt).ThenBy(c => c.Id).ToListAsync();
-            return Results.Ok(rows);
+            var rows = await db.RequestComments.AsNoTracking()
+                .Where(c => c.RequestId == requestId && c.TenantId == p.TenantId())
+                .OrderBy(c => c.CreatedAt).ThenBy(c => c.Id)
+                .ToListAsync();
+            return Results.Ok(rows.Select(c => ToDto(c, p)).ToList());
         });
 
         group.MapPost("/", async (int requestId, CommentBody body, ClaimsPrincipal p, AppDbContext db) =>
@@ -68,8 +70,7 @@ public static class CommentEndpoints
             });
             await db.SaveChangesAsync();
 
-            var dto = (await Comments(db, p).Where(c => c.Id == comment.Id).ToListAsync()).Single();
-            return Results.Ok(dto);
+            return Results.Ok(ToDto(comment, p));
         });
 
         app.MapDelete("/api/comments/{id:int}", async (int id, ClaimsPrincipal p, AppDbContext db) =>
@@ -93,12 +94,9 @@ public static class CommentEndpoints
         db.Requests.AnyAsync(r => r.Id == requestId && r.TenantId == p.TenantId() &&
             (p.IsOfficer() || r.RequesterId == p.UserId()));
 
-    private static IQueryable<CommentDto> Comments(AppDbContext db, ClaimsPrincipal p) =>
-        db.RequestComments.AsNoTracking()
-            .Where(c => c.TenantId == p.TenantId())
-            .Select(c => new CommentDto(
-                c.Id, c.RequestId, c.ParentId, c.AuthorId, c.AuthorNameAr, c.AuthorNameEn,
-                c.AuthorRole, c.Body, c.CreatedAt, c.AuthorId == p.UserId() || p.Role() == "Admin"));
+    private static CommentDto ToDto(RequestComment c, ClaimsPrincipal p) =>
+        new(c.Id, c.RequestId, c.ParentId, c.AuthorId, c.AuthorNameAr, c.AuthorNameEn,
+            c.AuthorRole, c.Body, c.CreatedAt, c.AuthorId == p.UserId() || p.Role() == "Admin");
 
     public record CommentBody(string? Body, int? ParentId);
 }
