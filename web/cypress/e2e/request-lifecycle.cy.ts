@@ -37,7 +37,13 @@ describe('request lifecycle', () => {
     cy.loginAs(DEMO.officer);
 
     cy.visit('/requests?status=InReview');
-    cy.get('table tbody tr').first().click();
+    // The rows render before the URL filter is applied, so wait for the filter chip to be
+    // pressed and open a row that really is awaiting a decision.
+    cy.get('.statuses .chip[aria-pressed="true"]').should('exist');
+    cy.contains('table tbody tr', /قيد المراجعة|In review/)
+      .first()
+      .click();
+    cy.location('pathname').should('match', /\/requests\/\d+$/);
 
     cy.contains('button', /^اعتماد$|^Approve$/).click();
     cy.get('textarea').type('Approved during the end-to-end run.');
