@@ -1,19 +1,31 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.requests' | translate }}</p>
-      <h1>{{ 'requests.title' | translate }}</h1>
-      <p class="lede">{{ 'requests.subtitle' | translate }}</p>
+<section class="space-y-4">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.requests' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'requests.title' | translate }}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] text-ink-500">{{ 'requests.subtitle' | translate }}</p>
     </div>
     @if (auth.hasRole('Requester', 'Admin')) {
-      <a class="btn btn-primary" routerLink="/requests/new">{{ 'nav.newRequest' | translate }}</a>
+      <a class="ui-btn ui-btn-primary" routerLink="/requests/new">{{
+        'nav.newRequest' | translate
+      }}</a>
     }
   </header>
 
-  <div class="card filters">
-    <div class="filters-row">
-      <div class="search">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+  <div class="ui-card ui-card-pad space-y-3">
+    <div class="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <div class="relative sm:min-w-[240px] sm:flex-1">
+        <svg
+          class="pointer-events-none absolute inset-y-0 start-3 my-auto text-ink-400"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+        >
           <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none" />
           <path
             d="m10.5 10.5 3 3"
@@ -23,6 +35,7 @@
           />
         </svg>
         <input
+          class="ui-input ps-9"
           type="search"
           [formControl]="search"
           [placeholder]="'requests.searchPlaceholder' | translate"
@@ -30,9 +43,9 @@
         />
       </div>
 
-      <label class="select-field">
-        <span class="visually-hidden">{{ 'requests.filterType' | translate }}</span>
-        <select [formControl]="filters.controls.type">
+      <label class="block sm:w-[190px]">
+        <span class="sr-only">{{ 'requests.filterType' | translate }}</span>
+        <select class="ui-select" [formControl]="filters.controls.type">
           <option value="">
             {{ 'requests.filterType' | translate }}: {{ 'common.all' | translate }}
           </option>
@@ -42,9 +55,9 @@
         </select>
       </label>
 
-      <label class="select-field">
-        <span class="visually-hidden">{{ 'requests.filterPriority' | translate }}</span>
-        <select [formControl]="filters.controls.priority">
+      <label class="block sm:w-[190px]">
+        <span class="sr-only">{{ 'requests.filterPriority' | translate }}</span>
+        <select class="ui-select" [formControl]="filters.controls.priority">
           <option value="">
             {{ 'requests.filterPriority' | translate }}: {{ 'common.all' | translate }}
           </option>
@@ -54,62 +67,75 @@
         </select>
       </label>
 
-      <label class="select-field">
-        <span class="visually-hidden">{{ 'requests.sort' | translate }}</span>
-        <select [value]="query().sort" (change)="setSort($any($event.target).value)">
+      <label class="block sm:w-[170px]">
+        <span class="sr-only">{{ 'requests.sort' | translate }}</span>
+        <select
+          class="ui-select"
+          [value]="query().sort"
+          (change)="setSort($any($event.target).value)"
+        >
           @for (option of sortOptions; track option) {
             <option [value]="option">{{ 'requests.sort.' + option | translate }}</option>
           }
         </select>
       </label>
 
-      @if (auth.isOfficer()) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="query().mine"
-          (click)="toggleMine()"
-        >
-          {{ 'requests.mine' | translate }}
-        </button>
-      }
-
-      @if (hasFilters()) {
-        <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">
-          {{ 'requests.clearFilters' | translate }}
-        </button>
-      }
+      <div class="flex flex-wrap items-center gap-2">
+        @if (auth.isOfficer()) {
+          <button
+            type="button"
+            class="ui-chip"
+            [attr.aria-pressed]="query().mine"
+            (click)="toggleMine()"
+          >
+            {{ 'requests.mine' | translate }}
+          </button>
+        }
+        @if (hasFilters()) {
+          <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="clearFilters()">
+            {{ 'requests.clearFilters' | translate }}
+          </button>
+        }
+      </div>
     </div>
 
     <div
-      class="filters-row statuses"
+      class="flex flex-wrap gap-2"
       role="group"
       [attr.aria-label]="'requests.filterStatus' | translate"
     >
       @for (status of statuses; track status) {
         <button
           type="button"
-          class="chip"
+          class="ui-chip"
           [attr.aria-pressed]="isStatusActive(status)"
           (click)="toggleStatus(status)"
         >
           {{ 'status.' + status | translate }}
           @if (facetCount().get(status); as count) {
-            <span class="chip-count">{{ format.number(count) }}</span>
+            <span class="ui-chip-count">{{ format.number(count) }}</span>
           }
         </button>
       }
     </div>
   </div>
 
-  <div class="views" aria-live="polite">
-    <span class="views-label">{{ 'requests.savedViews' | translate }}</span>
+  <div class="flex flex-wrap items-center gap-2" aria-live="polite">
+    <span class="text-[11.5px] font-semibold tracking-wide text-ink-400 uppercase">
+      {{ 'requests.savedViews' | translate }}
+    </span>
     @for (view of savedViews(); track view.id) {
-      <span class="view-chip">
-        <button type="button" class="view-apply" (click)="applyView(view)">{{ view.name }}</button>
+      <span class="inline-flex items-center rounded-full border border-line bg-surface">
         <button
           type="button"
-          class="view-remove"
+          class="rounded-s-full px-3 py-1 text-[12.5px] font-medium text-ink-600 hover:text-brand-700"
+          (click)="applyView(view)"
+        >
+          {{ view.name }}
+        </button>
+        <button
+          type="button"
+          class="rounded-e-full px-2 py-1 text-[13px] text-ink-400 hover:text-danger"
           (click)="deleteView(view, $event)"
           [attr.aria-label]="'requests.deleteView' | translate"
         >
@@ -118,11 +144,12 @@
       </span>
     }
     @if (savedViews().length === 0 && !savingView()) {
-      <span class="views-empty">{{ 'requests.noSavedViews' | translate }}</span>
+      <span class="text-[12px] text-ink-400">{{ 'requests.noSavedViews' | translate }}</span>
     }
     @if (savingView()) {
-      <span class="view-form">
+      <span class="inline-flex items-center gap-1.5">
         <input
+          class="ui-input h-8 w-40 py-1 text-[12.5px]"
           type="text"
           [formControl]="viewName"
           [placeholder]="'requests.viewName' | translate"
@@ -130,25 +157,29 @@
           (keydown.enter)="saveView()"
           (keydown.escape)="cancelSavingView()"
         />
-        <button type="button" class="btn btn-sm btn-primary" (click)="saveView()">
+        <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" (click)="saveView()">
           {{ 'common.save' | translate }}
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" (click)="cancelSavingView()">
+        <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="cancelSavingView()">
           {{ 'common.cancel' | translate }}
         </button>
       </span>
     } @else {
-      <button type="button" class="btn btn-sm btn-ghost save-view" (click)="startSavingView()">
+      <button type="button" class="ui-btn ui-btn-quiet ui-btn-sm" (click)="startSavingView()">
         + {{ 'requests.saveView' | translate }}
       </button>
     }
   </div>
 
-  <div class="list-meta">
-    <p aria-live="polite" class="count">{{ resultsLabel() }}</p>
-    <label class="page-size">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-[12.5px] text-ink-500" aria-live="polite">{{ resultsLabel() }}</p>
+    <label class="flex items-center gap-2 text-[12px] text-ink-400">
       <span>{{ 'common.rowsPerPage' | translate }}</span>
-      <select [value]="query().pageSize" (change)="setPageSize($any($event.target).value)">
+      <select
+        class="ui-select h-8 w-[74px] py-0 text-[12.5px]"
+        [value]="query().pageSize"
+        (change)="setPageSize($any($event.target).value)"
+      >
         @for (size of pageSizes; track size) {
           <option [value]="size">{{ size }}</option>
         }
@@ -157,18 +188,22 @@
   </div>
 
   @if (selectedCount() > 0) {
-    <div class="bulk-bar" role="region" [attr.aria-label]="'requests.bulkActions' | translate">
-      <span class="bulk-count">
+    <div
+      class="sticky top-14 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-brand/30 bg-brand-50 px-3 py-2 lg:top-16"
+      role="region"
+      [attr.aria-label]="'requests.bulkActions' | translate"
+    >
+      <span class="text-[12.5px] font-semibold text-brand-700">
         {{ i18n.t('requests.selectedCount', { count: format.number(selectedCount()) }) }}
       </span>
-      <div class="bulk-actions">
-        <button type="button" class="btn btn-sm btn-primary" (click)="openBulk('approve')">
+      <div class="ms-auto flex flex-wrap items-center gap-2">
+        <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" (click)="openBulk('approve')">
           {{ 'requests.bulkApprove' | translate }}
         </button>
-        <button type="button" class="btn btn-sm btn-danger" (click)="openBulk('reject')">
+        <button type="button" class="ui-btn ui-btn-danger ui-btn-sm" (click)="openBulk('reject')">
           {{ 'requests.bulkReject' | translate }}
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" (click)="clearSelection()">
+        <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="clearSelection()">
           {{ 'requests.clearSelection' | translate }}
         </button>
       </div>
@@ -176,43 +211,63 @@
   }
 
   @if (status() === 'error') {
-    <div class="card state" role="alert">
-      <span class="state-icon" aria-hidden="true">!</span>
-      <p class="state-title">{{ 'requests.errorTitle' | translate }}</p>
-      <p>{{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}</p>
-      <button type="button" class="btn btn-primary" (click)="retry()">
+    <div class="ui-card ui-card-pad flex flex-col items-start gap-2" role="alert">
+      <span
+        class="grid size-8 place-items-center rounded-full bg-danger-50 text-[15px] font-bold text-danger"
+        aria-hidden="true"
+        >!</span
+      >
+      <p class="text-[14px] font-semibold text-ink-900">{{ 'requests.errorTitle' | translate }}</p>
+      <p class="text-[13px] text-ink-500">
+        {{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}
+      </p>
+      <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" (click)="retry()">
         {{ 'common.retry' | translate }}
       </button>
     </div>
   } @else if (loading() && rows().length === 0) {
-    <div class="card table-wrap" [attr.aria-busy]="true">
-      <table class="data" [attr.aria-label]="'requests.tableLabel' | translate">
-        <thead>
-          <tr>
-            <th>{{ 'requests.col.reference' | translate }}</th>
-            <th>{{ 'requests.col.title' | translate }}</th>
-            <th>{{ 'requests.col.status' | translate }}</th>
-            <th>{{ 'requests.col.priority' | translate }}</th>
-            <th>{{ 'requests.col.submitted' | translate }}</th>
-            <th>{{ 'requests.col.due' | translate }}</th>
-            <th>{{ 'requests.col.amount' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+    <div class="ui-card overflow-hidden" [attr.aria-busy]="true">
+      <div class="hidden sm:block">
+        <table class="ui-table" [attr.aria-label]="'requests.tableLabel' | translate">
+          <thead>
             <tr>
-              @for (cell of [1, 2, 3, 4, 5, 6, 7]; track cell) {
-                <td><span class="skeleton skeleton-cell"></span></td>
-              }
+              <th>{{ 'requests.col.reference' | translate }}</th>
+              <th>{{ 'requests.col.title' | translate }}</th>
+              <th>{{ 'requests.col.status' | translate }}</th>
+              <th>{{ 'requests.col.priority' | translate }}</th>
+              <th>{{ 'requests.col.submitted' | translate }}</th>
+              <th>{{ 'requests.col.due' | translate }}</th>
+              <th>{{ 'requests.col.amount' | translate }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+              <tr class="cursor-default hover:bg-transparent">
+                @for (cell of [1, 2, 3, 4, 5, 6, 7]; track cell) {
+                  <td><span class="block h-3.5 w-full animate-pulse rounded bg-canvas"></span></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class="space-y-2 p-3 sm:hidden">
+        @for (card of [1, 2, 3, 4]; track card) {
+          <li class="ui-list-card space-y-2">
+            <span class="block h-3.5 w-1/3 animate-pulse rounded bg-canvas"></span>
+            <span class="block h-4 w-3/4 animate-pulse rounded bg-canvas"></span>
+            <span class="block h-3 w-1/2 animate-pulse rounded bg-canvas"></span>
+          </li>
+        }
+      </ul>
     </div>
-    <p class="visually-hidden" role="status">{{ 'a11y.loadingAnnounce' | translate }}</p>
+    <p class="sr-only" role="status">{{ 'a11y.loadingAnnounce' | translate }}</p>
   } @else if (rows().length === 0) {
-    <div class="card state">
-      <span class="state-icon" aria-hidden="true">
+    <div class="ui-card ui-card-pad flex flex-col items-start gap-2">
+      <span
+        class="grid size-8 place-items-center rounded-full bg-canvas text-ink-500"
+        aria-hidden="true"
+      >
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
           <path
             d="M4 6h12M4 10h12M4 14h7"
@@ -222,18 +277,20 @@
           />
         </svg>
       </span>
-      <p class="state-title">{{ 'requests.emptyTitle' | translate }}</p>
-      <p>{{ 'requests.emptyBody' | translate }}</p>
+      <p class="text-[14px] font-semibold text-ink-900">{{ 'requests.emptyTitle' | translate }}</p>
+      <p class="text-[13px] text-ink-500">{{ 'requests.emptyBody' | translate }}</p>
       @if (hasFilters()) {
-        <button type="button" class="btn" (click)="clearFilters()">
+        <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="clearFilters()">
           {{ 'requests.clearFilters' | translate }}
         </button>
       }
     </div>
   } @else {
-    <div class="card table-wrap" [attr.aria-busy]="loading()">
-      <table class="data" [attr.aria-label]="'requests.tableLabel' | translate">
-        <caption class="visually-hidden">
+    <!-- Table from 640px up. Below that the same rows render as cards, so nothing
+         ever needs a horizontal scrollbar on a phone. -->
+    <div class="ui-card hidden overflow-x-auto sm:block" [attr.aria-busy]="loading()">
+      <table class="ui-table" [attr.aria-label]="'requests.tableLabel' | translate">
+        <caption class="sr-only">
           {{
             'requests.tableLabel' | translate
           }}
@@ -245,7 +302,7 @@
         <thead>
           <tr>
             @if (canDecide()) {
-              <th class="select-cell">
+              <th class="w-10">
                 <input
                   type="checkbox"
                   [checked]="selectedCount() > 0 && selectedCount() === rows().length"
@@ -255,9 +312,13 @@
               </th>
             }
             <th [attr.aria-sort]="sortState('reference')">
-              <button type="button" class="sort-btn" (click)="sortBy('reference')">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1"
+                (click)="sortBy('reference')"
+              >
                 {{ 'requests.col.reference' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{
+                <span aria-hidden="true">{{
                   sortState('reference') === 'ascending'
                     ? '▲'
                     : sortState('reference') === 'descending'
@@ -270,9 +331,13 @@
             <th>{{ 'requests.col.status' | translate }}</th>
             <th>{{ 'requests.col.priority' | translate }}</th>
             <th [attr.aria-sort]="sortState('submittedAt')">
-              <button type="button" class="sort-btn" (click)="sortBy('submittedAt')">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1"
+                (click)="sortBy('submittedAt')"
+              >
                 {{ 'requests.col.submitted' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{
+                <span aria-hidden="true">{{
                   sortState('submittedAt') === 'ascending'
                     ? '▲'
                     : sortState('submittedAt') === 'descending'
@@ -282,9 +347,13 @@
               </button>
             </th>
             <th [attr.aria-sort]="sortState('dueAt')">
-              <button type="button" class="sort-btn" (click)="sortBy('dueAt')">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1"
+                (click)="sortBy('dueAt')"
+              >
                 {{ 'requests.col.due' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{
+                <span aria-hidden="true">{{
                   sortState('dueAt') === 'ascending'
                     ? '▲'
                     : sortState('dueAt') === 'descending'
@@ -293,10 +362,14 @@
                 }}</span>
               </button>
             </th>
-            <th [attr.aria-sort]="sortState('amount')" class="align-end">
-              <button type="button" class="sort-btn" (click)="sortBy('amount')">
+            <th class="text-end" [attr.aria-sort]="sortState('amount')">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1"
+                (click)="sortBy('amount')"
+              >
                 {{ 'requests.col.amount' | translate }}
-                <span class="sort-indicator" aria-hidden="true">{{
+                <span aria-hidden="true">{{
                   sortState('amount') === 'ascending'
                     ? '▲'
                     : sortState('amount') === 'descending'
@@ -318,7 +391,7 @@
               [class.is-selected]="isSelected(row.id)"
             >
               @if (canDecide()) {
-                <td class="select-cell" (click)="$event.stopPropagation()">
+                <td class="w-10" (click)="$event.stopPropagation()">
                   <input
                     type="checkbox"
                     [checked]="isSelected(row.id)"
@@ -327,37 +400,35 @@
                   />
                 </td>
               }
-              <td class="num ref" [attr.data-label]="'requests.col.reference' | translate">
-                {{ row.reference }}
-              </td>
-              <td class="title-cell" [attr.data-label]="'requests.col.title' | translate">
-                <span class="cell-title">{{ title(row) }}</span>
-                <span class="cell-sub"
+              <td class="num whitespace-nowrap text-ink-500">{{ row.reference }}</td>
+              <td class="max-w-[280px]">
+                <span class="block truncate font-semibold text-ink-900">{{ title(row) }}</span>
+                <span class="block truncate text-[11.5px] text-ink-400"
                   >{{ 'type.' + row.typeCode | translate }} · {{ requester(row) }}</span
                 >
               </td>
-              <td class="status-cell" [attr.data-label]="'requests.col.status' | translate">
-                <app-status-badge [status]="row.status" />
-              </td>
-              <td [attr.data-label]="'requests.col.priority' | translate">
-                <app-priority-badge [priority]="row.priority" />
-              </td>
-              <td class="num" [attr.data-label]="'requests.col.submitted' | translate">
+              <td><app-status-badge [status]="row.status" /></td>
+              <td><app-priority-badge [priority]="row.priority" /></td>
+              <td class="num whitespace-nowrap text-ink-500">
                 {{ format.date(row.submittedAt, 'short') }}
               </td>
-              <td class="num" [attr.data-label]="'requests.col.due' | translate">
+              <td class="num whitespace-nowrap">
                 @if (row.dueAt) {
-                  <span [class.overdue]="isOverdue(row)">{{
-                    format.date(row.dueAt, 'short')
-                  }}</span>
+                  <span
+                    [class.text-danger]="isOverdue(row)"
+                    [class.font-semibold]="isOverdue(row)"
+                    >{{ format.date(row.dueAt, 'short') }}</span
+                  >
                   @if (isOverdue(row)) {
-                    <span class="overdue-flag">{{ 'requests.overdue' | translate }}</span>
+                    <span class="block text-[10.5px] font-semibold text-danger">{{
+                      'requests.overdue' | translate
+                    }}</span>
                   }
                 } @else {
                   —
                 }
               </td>
-              <td class="num align-end" [attr.data-label]="'requests.col.amount' | translate">
+              <td class="num text-end whitespace-nowrap font-semibold text-ink-900">
                 {{ row.amount === null ? '—' : format.currency(row.amount) }}
               </td>
             </tr>
@@ -366,16 +437,104 @@
       </table>
     </div>
 
-    <nav class="pager" [attr.aria-label]="'common.page' | translate">
+    <!-- Card list, phones only (< 640px) -->
+    <ul class="space-y-2 sm:hidden" [attr.aria-busy]="loading()">
+      @for (row of rows(); track row.id; let i = $index) {
+        <li
+          data-card
+          tabindex="0"
+          class="ui-list-card"
+          [class.is-selected]="isSelected(row.id)"
+          (click)="openRow(row)"
+          (keydown)="onRowKeydown($event, row, i)"
+          [attr.aria-label]="row.reference + ' — ' + title(row)"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="num text-[11.5px] font-semibold text-ink-400">{{ row.reference }}</span>
+              <p class="mt-0.5 truncate text-[14px] font-semibold text-ink-900">{{ title(row) }}</p>
+              <p class="truncate text-[11.5px] text-ink-400">
+                {{ 'type.' + row.typeCode | translate }} · {{ requester(row) }}
+              </p>
+            </div>
+            <app-status-badge [status]="row.status" />
+          </div>
+
+          <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
+            <div>
+              <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                {{ 'requests.col.priority' | translate }}
+              </dt>
+              <dd class="mt-0.5"><app-priority-badge [priority]="row.priority" /></dd>
+            </div>
+            <div>
+              <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                {{ 'requests.col.amount' | translate }}
+              </dt>
+              <dd class="num mt-0.5 font-semibold text-ink-900">
+                {{ row.amount === null ? '—' : format.currency(row.amount) }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                {{ 'requests.col.submitted' | translate }}
+              </dt>
+              <dd class="num mt-0.5 text-ink-600">
+                {{ format.date(row.submittedAt, 'short') }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[10.5px] font-semibold tracking-wide text-ink-400 uppercase">
+                {{ 'requests.col.due' | translate }}
+              </dt>
+              <dd class="num mt-0.5" [class.text-danger]="isOverdue(row)">
+                @if (row.dueAt) {
+                  <span [class.font-semibold]="isOverdue(row)">{{
+                    format.date(row.dueAt, 'short')
+                  }}</span>
+                  @if (isOverdue(row)) {
+                    <span class="ms-1 text-[10.5px] font-semibold">{{
+                      'requests.overdue' | translate
+                    }}</span>
+                  }
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @if (canDecide()) {
+            <label
+              class="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[12px] text-ink-500"
+              (click)="$event.stopPropagation()"
+            >
+              <input
+                type="checkbox"
+                [checked]="isSelected(row.id)"
+                (change)="toggleSelected(row.id, $any($event.target).checked)"
+                [attr.aria-label]="row.reference"
+              />
+              {{ 'requests.selectRow' | translate }}
+            </label>
+          }
+        </li>
+      }
+    </ul>
+
+    <nav
+      class="flex items-center justify-between gap-2"
+      [attr.aria-label]="'common.page' | translate"
+    >
       <button
         type="button"
-        class="btn btn-sm"
+        class="ui-btn ui-btn-ghost ui-btn-sm"
         [disabled]="query().page <= 1"
         (click)="goToPage(query().page - 1)"
       >
         {{ 'common.back' | translate }}
       </button>
-      <span class="pager-label num" aria-live="polite">
+      <span class="num text-[12.5px] text-ink-500" aria-live="polite">
         {{
           i18n.t('requests.pageLabel', {
             page: format.number(query().page),
@@ -385,7 +544,7 @@
       </span>
       <button
         type="button"
-        class="btn btn-sm"
+        class="ui-btn ui-btn-ghost ui-btn-sm"
         [disabled]="query().page >= totalPages()"
         (click)="goToPage(query().page + 1)"
       >
@@ -393,40 +552,41 @@
       </button>
     </nav>
   }
+
   @if (bulkDialog(); as decision) {
-    <div class="dialog-scrim" (click)="closeBulk()"></div>
+    <div class="ui-scrim" (click)="closeBulk()"></div>
     <div
-      class="dialog"
+      class="ui-dialog"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="
         (decision === 'approve' ? 'requests.bulkApprove' : 'requests.bulkReject') | translate
       "
     >
-      <h2>
+      <h2 class="text-[16px] font-bold text-ink-900">
         {{
           (decision === 'approve' ? 'requests.bulkApproveTitle' : 'requests.bulkRejectTitle')
             | translate: { count: format.number(selectedCount()) }
         }}
       </h2>
-      <label class="dialog-field">
-        <span>
+      <label class="ui-field mt-3">
+        <span class="ui-label">
           {{
             (decision === 'reject' ? 'requests.rejectReason' : 'requests.commentOptional')
               | translate
           }}
         </span>
-        <textarea rows="3" [formControl]="bulkComment"></textarea>
+        <textarea class="ui-input" rows="3" [formControl]="bulkComment"></textarea>
       </label>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-ghost" (click)="closeBulk()">
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" class="ui-btn ui-btn-ghost" (click)="closeBulk()">
           {{ 'common.cancel' | translate }}
         </button>
         <button
           type="button"
-          class="btn"
-          [class.btn-primary]="decision === 'approve'"
-          [class.btn-danger]="decision === 'reject'"
+          class="ui-btn"
+          [class.ui-btn-primary]="decision === 'approve'"
+          [class.ui-btn-danger]="decision === 'reject'"
           [disabled]="bulkBusy() || (decision === 'reject' && !bulkComment.value.trim())"
           (click)="confirmBulk()"
         >

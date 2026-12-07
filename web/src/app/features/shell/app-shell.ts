@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
   computed,
   effect,
   inject,
@@ -9,7 +10,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
-import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/auth/auth.service';
@@ -19,7 +19,7 @@ import { NotificationsApi } from '../notifications/notifications.api';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatMenuModule, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
@@ -32,6 +32,7 @@ export class AppShell {
   private readonly notifications = inject(NotificationsApi);
 
   readonly menuOpen = signal(false);
+  readonly userMenuOpen = signal(false);
   readonly sidebar = viewChild<ElementRef<HTMLElement>>('sidebar');
   readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeMenuBtn');
@@ -136,6 +137,16 @@ export class AppShell {
     });
   }
 
+  toggleUserMenu(event: Event): void {
+    event.stopPropagation();
+    this.userMenuOpen.update((open) => !open);
+  }
+
+  @HostListener('document:click')
+  closeUserMenu(): void {
+    if (this.userMenuOpen()) this.userMenuOpen.set(false);
+  }
+
   toggleMenu(): void {
     this.menuOpen.update((open) => !open);
   }
@@ -145,7 +156,9 @@ export class AppShell {
   }
 
   onEscape(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.menuOpen()) this.closeMenu();
+    if (event.key !== 'Escape') return;
+    if (this.userMenuOpen()) this.userMenuOpen.set(false);
+    if (this.menuOpen()) this.closeMenu();
   }
 
   /** Keeps Tab inside the open drawer instead of letting it wander onto the page behind. */

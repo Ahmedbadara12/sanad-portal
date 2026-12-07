@@ -421,6 +421,7 @@ export const ar: Record<string, string> = {
   'requests.bulkApprove': 'اعتماد المحدَّد',
   'requests.bulkReject': 'رفض المحدَّد',
   'requests.clearSelection': 'إلغاء التحديد',
+  'requests.selectRow': 'تحديد',
   'requests.selectAll': 'تحديد كل الصفوف في هذه الصفحة',
   'requests.bulkApproveTitle': 'اعتماد {{count}} طلبًا؟',
   'requests.bulkRejectTitle': 'رفض {{count}} طلبًا؟',

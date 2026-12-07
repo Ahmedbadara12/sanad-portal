@@ -426,6 +426,7 @@ export const en: Record<string, string> = {
   'requests.bulkApprove': 'Approve selected',
   'requests.bulkReject': 'Reject selected',
   'requests.clearSelection': 'Clear',
+  'requests.selectRow': 'Select',
   'requests.selectAll': 'Select all rows on this page',
   'requests.bulkApproveTitle': 'Approve {{count}} requests?',
   'requests.bulkRejectTitle': 'Reject {{count}} requests?',

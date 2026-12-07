@@ -1,51 +1,63 @@
-<div class="shell" [class.menu-open]="menuOpen()">
+<div class="min-h-screen bg-canvas text-ink-700">
+  <!-- Sidebar: a drawer under lg, a fixed column above it. Logical utilities keep RTL correct. -->
   <aside
     #sidebar
-    class="sidebar"
-    [class.open]="menuOpen()"
+    class="shell-drawer fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col border-e border-line bg-surface"
+    [class.is-open]="menuOpen()"
     [attr.aria-label]="'nav.primary' | translate"
     (keydown)="trapFocus($event)"
   >
-    <button
-      #closeMenuBtn
-      class="sidebar-close"
-      type="button"
-      (click)="closeMenu()"
-      [attr.aria-label]="'common.close' | translate"
-    >
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <path
-          d="M4 4l10 10M14 4L4 14"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-        />
-      </svg>
-    </button>
+    <div class="flex items-center justify-between gap-2 px-4 pt-4 lg:hidden">
+      <span class="text-xs font-semibold uppercase tracking-wide text-ink-400">
+        {{ 'common.menu' | translate }}
+      </span>
+      <button
+        #closeMenuBtn
+        type="button"
+        class="rounded-lg p-2 text-ink-500 hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        (click)="closeMenu()"
+        [attr.aria-label]="'common.close' | translate"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path
+            d="M4 4l10 10M14 4L4 14"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
 
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="34" height="34">
-          <rect width="64" height="64" rx="16" fill="#0f6b57" />
+    <div class="flex items-center gap-3 px-4 py-4">
+      <span
+        class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 64 64" width="26" height="26">
           <path d="M20 40V24h5.5l6.5 9.5L38.5 24H44v16h-5v-8l-5.5 8h-2L26 32v8z" fill="#fff" />
           <circle cx="46" cy="44" r="3.5" fill="#c8873f" />
         </svg>
       </span>
-      <span class="brand-text">
-        <strong>{{ 'app.name' | translate }}</strong>
-        <small>{{ 'app.tagline' | translate }}</small>
+      <span class="min-w-0">
+        <strong class="block truncate text-[15px] font-bold text-ink-900">{{
+          'app.name' | translate
+        }}</strong>
+        <small class="block truncate text-[11.5px] text-ink-400">{{
+          'app.tagline' | translate
+        }}</small>
       </span>
     </div>
 
-    <nav class="nav">
+    <nav class="flex-1 overflow-y-auto px-2 py-2" [attr.aria-label]="'nav.primary' | translate">
       @for (item of navItems(); track item.path) {
         <a
-          class="nav-link"
+          class="mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium text-ink-600 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           [routerLink]="item.path"
-          routerLinkActive="active"
+          routerLinkActive="bg-brand-50 text-brand-700 font-semibold"
           [attr.aria-current]="null"
         >
-          <span class="nav-icon" aria-hidden="true">
+          <span class="shrink-0 text-ink-400" aria-hidden="true">
             @switch (item.icon) {
               @case ('grid') {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -210,40 +222,51 @@
               }
             }
           </span>
-          <span class="nav-label">{{ item.labelKey | translate }}</span>
+          <span class="truncate">{{ item.labelKey | translate }}</span>
           @if (item.path === '/notifications' && unread() > 0) {
-            <span class="nav-badge">{{ unread() > 99 ? '99+' : unread() }}</span>
+            <span
+              class="ms-auto rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white num"
+              >{{ unread() > 99 ? '99+' : unread() }}</span
+            >
           }
         </a>
       }
     </nav>
 
-    <div class="sidebar-foot">
-      <div class="user-card">
-        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-        <span class="user-meta">
-          <strong>{{ displayName() }}</strong>
-          <small>{{ 'role.' + auth.role() | translate }}</small>
+    <div class="border-t border-line px-4 py-3">
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-9 place-items-center rounded-full bg-brand-100 text-[12px] font-bold text-brand-700"
+          aria-hidden="true"
+          >{{ initials() }}</span
+        >
+        <span class="min-w-0">
+          <strong class="block truncate text-[13px] text-ink-900">{{ displayName() }}</strong>
+          <small class="block truncate text-[11.5px] text-ink-400">{{
+            'role.' + auth.role() | translate
+          }}</small>
         </span>
       </div>
-      <p class="tenant">{{ tenantName() }}</p>
+      <p class="mt-2 truncate text-[11.5px] text-ink-400">{{ tenantName() }}</p>
     </div>
   </aside>
 
   @if (menuOpen()) {
     <button
-      class="scrim"
+      class="fixed inset-0 z-40 bg-ink-900/40 lg:hidden"
       type="button"
       (click)="closeMenu()"
       [attr.aria-label]="'common.close' | translate"
     ></button>
   }
 
-  <div class="content">
-    <header class="topbar">
+  <div class="lg:ps-72">
+    <header
+      class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur lg:h-16 lg:px-6"
+    >
       <button
         #menuButton
-        class="btn btn-ghost btn-icon menu-btn"
+        class="rounded-lg p-2 text-ink-600 hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:hidden"
         type="button"
         (click)="toggleMenu()"
         [attr.aria-expanded]="menuOpen()"
@@ -260,53 +283,87 @@
         </svg>
       </button>
 
-      <div class="topbar-spacer"></div>
-
-      <div class="lang-switch" role="group" [attr.aria-label]="'common.language' | translate">
-        <button
-          type="button"
-          class="lang-btn"
-          [attr.aria-pressed]="i18n.lang() === 'ar'"
-          (click)="setLang('ar')"
+      <div class="ms-auto flex items-center gap-2">
+        <div
+          class="flex items-center rounded-full bg-canvas p-1"
+          role="group"
+          [attr.aria-label]="'common.language' | translate"
         >
-          ع
-        </button>
-        <button
-          type="button"
-          class="lang-btn"
-          [attr.aria-pressed]="i18n.lang() === 'en'"
-          (click)="setLang('en')"
-        >
-          EN
-        </button>
-      </div>
-
-      <button class="user-btn" type="button" [matMenuTriggerFor]="userMenu" aria-haspopup="menu">
-        <span class="avatar avatar-sm" aria-hidden="true">{{ initials() }}</span>
-        <span class="user-btn-name">{{ displayName() }}</span>
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path
-            d="M2.5 4.5 6 8l3.5-3.5"
-            stroke="currentColor"
-            stroke-width="1.5"
-            fill="none"
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
-
-      <mat-menu #userMenu="matMenu">
-        <div class="menu-head" aria-hidden="true">
-          <strong>{{ displayName() }}</strong>
-          <small>{{ auth.user()?.email }}</small>
+          <button
+            type="button"
+            class="rounded-full px-3 py-1 text-[12.5px] font-semibold text-ink-500 transition-colors"
+            [class.bg-surface]="i18n.lang() === 'ar'"
+            [class.text-brand-700]="i18n.lang() === 'ar'"
+            [class.shadow-sm]="i18n.lang() === 'ar'"
+            [attr.aria-pressed]="i18n.lang() === 'ar'"
+            (click)="setLang('ar')"
+          >
+            ع
+          </button>
+          <button
+            type="button"
+            class="rounded-full px-3 py-1 text-[12.5px] font-semibold text-ink-500 transition-colors"
+            [class.bg-surface]="i18n.lang() === 'en'"
+            [class.text-brand-700]="i18n.lang() === 'en'"
+            [class.shadow-sm]="i18n.lang() === 'en'"
+            [attr.aria-pressed]="i18n.lang() === 'en'"
+            (click)="setLang('en')"
+          >
+            EN
+          </button>
         </div>
-        <button mat-menu-item type="button" (click)="signOut()">
-          {{ 'common.signOut' | translate }}
-        </button>
-      </mat-menu>
+
+        <div class="relative">
+          <button
+            class="flex items-center gap-2 rounded-full border border-line bg-surface px-2 py-1 text-[13px] font-semibold text-ink-700 hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            type="button"
+            (click)="toggleUserMenu($event)"
+            [attr.aria-expanded]="userMenuOpen()"
+            aria-haspopup="menu"
+          >
+            <span
+              class="grid size-7 place-items-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700"
+              aria-hidden="true"
+              >{{ initials() }}</span
+            >
+            <span class="hidden max-w-[10rem] truncate sm:inline">{{ displayName() }}</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path
+                d="M2.5 4.5 6 8l3.5-3.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                fill="none"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          @if (userMenuOpen()) {
+            <div
+              class="absolute end-0 z-40 mt-2 w-60 overflow-hidden rounded-xl border border-line bg-surface shadow-lg"
+              role="menu"
+            >
+              <div class="border-b border-line px-4 py-3">
+                <strong class="block truncate text-[13px] text-ink-900">{{ displayName() }}</strong>
+                <small class="block truncate text-[11.5px] text-ink-400">{{
+                  auth.user()?.email
+                }}</small>
+              </div>
+              <button
+                type="button"
+                role="menuitem"
+                class="block w-full px-4 py-2.5 text-start text-[13px] text-ink-600 hover:bg-canvas"
+                (click)="signOut()"
+              >
+                {{ 'common.signOut' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
     </header>
 
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-[1400px] px-3 py-4 lg:px-6 lg:py-6">
       <router-outlet />
     </main>
   </div>

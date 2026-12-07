@@ -1,3 +1,49 @@
+/* Tailwind CSS v4 + Flowbite, on top of the tokens below.
+   Preflight is skipped on purpose: this app is being migrated screen by screen, so
+   utilities arrive first and the base reset follows once nothing depends on it. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@plugin 'flowbite/plugin';
+@source '../node_modules/flowbite';
+
+@theme {
+  --color-canvas: #f4f6f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8faf8;
+  --color-line: #e2e7e2;
+  --color-line-strong: #cfd7d0;
+
+  --color-ink-900: #0c1512;
+  --color-ink-700: #253530;
+  --color-ink-600: #43554e;
+  --color-ink-500: #5d6f68;
+  --color-ink-400: #7f8f88;
+  --color-ink-300: #a8b4ae;
+
+  --color-brand: #0f6b57;
+  --color-brand-700: #0b5445;
+  --color-brand-600: #0d6150;
+  --color-brand-100: #d8ebe4;
+  --color-brand-50: #e9f4f0;
+  --color-accent: #b9762f;
+  --color-accent-50: #fdf3e6;
+
+  --color-success: #067647;
+  --color-success-50: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-50: #fffaeb;
+  --color-danger: #b42318;
+  --color-danger-50: #fef3f2;
+  --color-info: #175cd3;
+  --color-info-50: #eff6ff;
+
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --font-sans: 'IBM Plex Sans Arabic', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
 /* ============================================================================
    Sanad design system
    Tokens first, then primitives. Everything is written with logical properties
@@ -645,5 +691,140 @@ body.drawer-open {
 
   html[dir='rtl'] .sidebar.open {
     transform: none;
+  }
+}
+
+/* ============================================================================
+   Shared UI layer (Tailwind + Flowbite)
+   The migration target for every screen: pages compose these classes instead of
+   writing bespoke CSS. All spacing uses logical utilities so RTL needs no
+   overrides, and every interactive control keeps a visible focus ring.
+   ========================================================================== */
+@layer components {
+  /* buttons ---------------------------------------------------------------- */
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-transparent
+      px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .ui-btn-primary {
+    @apply bg-brand text-white hover:bg-brand-700;
+  }
+  .ui-btn-ghost {
+    @apply border-line bg-surface text-ink-600 hover:bg-canvas;
+  }
+  .ui-btn-quiet {
+    @apply text-ink-500 hover:bg-canvas hover:text-ink-700;
+  }
+  .ui-btn-danger {
+    @apply bg-danger text-white hover:opacity-90;
+  }
+  .ui-btn-sm {
+    @apply px-3 py-1.5 text-[12.5px];
+  }
+  .ui-btn-icon {
+    @apply rounded-lg p-2;
+  }
+
+  /* surfaces --------------------------------------------------------------- */
+  .ui-card {
+    @apply rounded-2xl border border-line bg-surface;
+    box-shadow: 0 1px 2px rgba(12, 21, 18, 0.04);
+  }
+  .ui-card-pad {
+    @apply p-3 sm:p-4;
+  }
+
+  /* form controls ---------------------------------------------------------- */
+  .ui-input {
+    @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-[13.5px] text-ink-900
+      placeholder:text-ink-300 focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none;
+  }
+  .ui-select {
+    @apply w-full appearance-none rounded-xl border border-line bg-surface py-2 ps-3 pe-8
+      text-[13px] font-medium text-ink-600 focus:border-brand focus:ring-2
+      focus:ring-brand/20 focus:outline-none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' stroke='%237f8f88' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+  }
+  [dir='rtl'] .ui-select {
+    background-position: left 0.65rem center;
+  }
+  .ui-field {
+    @apply block space-y-1.5;
+  }
+  .ui-label {
+    @apply text-[12.5px] font-semibold text-ink-600;
+  }
+  .ui-hint {
+    @apply text-[11.5px] text-ink-400;
+  }
+
+  /* chips, badges, tabs ---------------------------------------------------- */
+  .ui-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5
+      text-[12.5px] font-medium text-ink-600 transition-colors hover:border-line-strong
+      hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  .ui-chip[aria-pressed='true'] {
+    @apply border-brand bg-brand-50 text-brand-700;
+  }
+  .ui-chip-count {
+    @apply rounded-full bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-500;
+  }
+  .ui-chip[aria-pressed='true'] .ui-chip-count {
+    @apply bg-brand text-white;
+  }
+  .ui-badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold;
+  }
+  .ui-tabs {
+    @apply flex gap-1 overflow-x-auto border-b border-line;
+  }
+  .ui-tab {
+    @apply shrink-0 border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-ink-500
+      hover:text-ink-700;
+  }
+  .ui-tab[aria-selected='true'] {
+    @apply border-brand text-brand-700;
+  }
+
+  /* data table + its mobile card twin -------------------------------------- */
+  .ui-table {
+    @apply w-full border-collapse text-[13px] text-ink-700;
+  }
+  .ui-table th {
+    @apply border-b border-line bg-surface-muted px-3 py-2.5 text-start text-[11.5px] font-semibold
+      tracking-wide text-ink-400 uppercase;
+  }
+  .ui-table td {
+    @apply border-b border-line px-3 py-3 align-middle;
+  }
+  .ui-table tbody tr {
+    @apply cursor-pointer transition-colors hover:bg-brand-50/40;
+  }
+  .ui-table tbody tr.is-selected {
+    @apply bg-brand-50;
+  }
+  .ui-list-card {
+    @apply rounded-2xl border border-line bg-surface p-3 transition-colors;
+  }
+  .ui-list-card.is-selected {
+    @apply border-brand bg-brand-50;
+  }
+
+  /* overlays --------------------------------------------------------------- */
+  .ui-scrim {
+    @apply fixed inset-0 z-40 bg-ink-900/40;
+  }
+  .ui-dialog {
+    @apply fixed inset-x-3 top-1/2 z-50 mx-auto max-w-md -translate-y-1/2 rounded-2xl border
+      border-line bg-surface p-4 shadow-xl sm:p-5;
+  }
+  .ui-toast {
+    @apply pointer-events-auto flex items-start gap-2 rounded-xl border border-line bg-surface
+      px-3.5 py-2.5 text-[13px] text-ink-700 shadow-lg;
   }
 }
