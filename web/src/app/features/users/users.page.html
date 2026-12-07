@@ -162,7 +162,9 @@
                       (change)="changeRole(row, $any($event.target).value)"
                     >
                       @for (role of roles; track role) {
-                        <option [value]="role">{{ 'role.' + role | translate }}</option>
+                        <option [value]="role" [selected]="role === row.role">
+                          {{ 'role.' + role | translate }}
+                        </option>
                       }
                     </select>
                   } @else {
