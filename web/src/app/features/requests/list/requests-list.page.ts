@@ -112,6 +112,8 @@ export class RequestsListPage {
   });
 
   constructor() {
+    this.loadViews();
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = queryFromParams(params);
       this.store.dispatch(RequestsActions.loadList({ query }));
