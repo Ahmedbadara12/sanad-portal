@@ -44,8 +44,25 @@ describe('request lifecycle', () => {
       .first()
       .click();
     cy.location('pathname').should('match', /\/requests\/\d+$/);
+    cy.contains(/مسار الطلب|Request timeline/).should('be.visible');
 
-    // Angular leaves whitespace around the interpolated label, so match unanchored.
+    // Angular leaves whitespace around the interpolated label, so match unanchored. The
+    // failure message lists every button on the page, which is what tells a missing
+    // permission apart from a missing page.
+    cy.get('body').then(($body) => {
+      const buttons = Array.from($body[0].querySelectorAll('button'))
+        .map((b) => b.textContent?.trim())
+        .filter(Boolean)
+        .join(' | ');
+      const approvable = Array.from($body[0].querySelectorAll('button')).filter((b) =>
+        /اعتماد|Approve/.test(b.textContent ?? ''),
+      ).length;
+      expect(
+        approvable,
+        `approve buttons on the detail page; buttons present: ${buttons}`,
+      ).to.be.greaterThan(0);
+    });
+
     cy.contains('button', /اعتماد|Approve/).click();
     cy.get('textarea').type('Approved during the end-to-end run.');
     cy.get('mat-dialog-container, [role="dialog"]')
