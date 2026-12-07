@@ -80,6 +80,7 @@
 
 .kpi-value {
   font-size: 26px;
+  overflow-wrap: anywhere;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -242,6 +243,10 @@
 
   .dates {
     flex-direction: column;
+  }
+
+  .kpi-value {
+    font-size: 21px;
   }
 
   .bar-row {

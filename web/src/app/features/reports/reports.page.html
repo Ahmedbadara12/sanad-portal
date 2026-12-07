@@ -88,7 +88,7 @@
       </div>
       <div class="card kpi">
         <span class="kpi-label">{{ 'reports.kpi.approval' | translate }}</span>
-        <span class="kpi-value">{{ format.percent(report()!.approvalRate) }}</span>
+        <span class="kpi-value">{{ format.percent(report()!.approvalRate / 100) }}</span>
         <span class="kpi-foot">{{ report()!.approved }} / {{ report()!.decided }}</span>
       </div>
       <div class="card kpi">
