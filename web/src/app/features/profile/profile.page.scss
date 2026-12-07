@@ -19,6 +19,7 @@
 .card-head {
   display: flex;
   flex-direction: column;
+  align-items: stretch; /* the global .card-head centres its items; here they are stacked */
   gap: 4px;
   padding: var(--space-4) var(--space-5);
   border-block-end: 1px solid var(--line);
