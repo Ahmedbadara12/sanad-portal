@@ -282,10 +282,17 @@ export class RequestsListPage {
   readonly savingView = signal(false);
   readonly viewName = new FormControl('', { nonNullable: true });
 
-  loadViews(): void {
+  /** A cold API can fail the first call after a page load, so a saved view list retries briefly. */
+  loadViews(attempt = 0): void {
     this.viewsApi.list().subscribe({
       next: (views) => this.savedViews.set(views),
-      error: () => this.savedViews.set([]),
+      error: () => {
+        if (attempt < 2) {
+          setTimeout(() => this.loadViews(attempt + 1), 1500);
+          return;
+        }
+        this.savedViews.set([]);
+      },
     });
   }
 
