@@ -174,7 +174,7 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <p class="text-[12.5px] text-ink-500" aria-live="polite">{{ resultsLabel() }}</p>
     <label class="flex items-center gap-2 text-[12px] text-ink-400">
-      <span>{{ 'common.rowsPerPage' | translate }}</span>
+      <span class="whitespace-nowrap">{{ 'common.rowsPerPage' | translate }}</span>
       <select
         class="ui-select h-8 w-[74px] py-0 text-[12.5px]"
         [value]="query().pageSize"
@@ -304,6 +304,7 @@
             @if (canDecide()) {
               <th class="w-10">
                 <input
+                  class="ui-check"
                   type="checkbox"
                   [checked]="selectedCount() > 0 && selectedCount() === rows().length"
                   (change)="toggleAll($any($event.target).checked)"
@@ -393,6 +394,7 @@
               @if (canDecide()) {
                 <td class="w-10" (click)="$event.stopPropagation()">
                   <input
+                    class="ui-check"
                     type="checkbox"
                     [checked]="isSelected(row.id)"
                     (change)="toggleSelected(row.id, $any($event.target).checked)"
@@ -510,6 +512,7 @@
               (click)="$event.stopPropagation()"
             >
               <input
+                class="ui-check"
                 type="checkbox"
                 [checked]="isSelected(row.id)"
                 (change)="toggleSelected(row.id, $any($event.target).checked)"
