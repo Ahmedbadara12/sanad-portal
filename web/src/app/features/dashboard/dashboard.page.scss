@@ -195,7 +195,7 @@ tbody tr {
 }
 
 /* The recent-requests table becomes cards on a phone, like every other table here. */
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .table-wrap {
     overflow: visible;
   }

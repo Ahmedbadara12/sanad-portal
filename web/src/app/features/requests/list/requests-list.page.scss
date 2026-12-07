@@ -72,7 +72,7 @@
 }
 
 .page-size select {
-  min-height: 34px;
+  min-height: 44px;
   width: 72px;
   padding: 4px 8px;
 }
@@ -138,7 +138,7 @@ tbody tr {
 /* --------------------------------------------------------------- mobile cards
    Below 700px the table stops being a table: each request becomes a card with the subject
    as its title, the status as a pill, and the rest as a compact label/value grid. */
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .filters {
     padding: var(--space-4);
   }
@@ -162,7 +162,7 @@ tbody tr {
 
   .statuses .chip {
     flex: 0 1 auto;
-    min-height: 36px;
+    min-height: 44px;
   }
 
   table.data,
