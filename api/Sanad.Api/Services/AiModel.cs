@@ -43,9 +43,17 @@ public sealed class GeminiModel : IAiModel
     /// </summary>
     private static readonly string[] DefaultCandidates =
     {
+        "gemini-3.5-flash",
+        "gemini-3-flash-preview",
         "gemini-3.8-flash",
         "gemini-flash-latest",
-        "gemini-2.5-flash",
+    };
+
+    /// <summary>Names that are not general text models; they reject a plain generateContent ask.</summary>
+    private static readonly string[] NonTextMarkers =
+    {
+        "tts", "image", "lyria", "robotics", "computer-use", "antigravity",
+        "deep-research", "embedding", "aqa", "nano-banana", "omni", "transcribe", "veo", "imagen",
     };
 
     private readonly IHttpClientFactory _factory;
@@ -183,8 +191,9 @@ public sealed class GeminiModel : IAiModel
                     "Assistant request to {Model} (json mode {JsonMode}) failed with status {Status}",
                     candidate, jsonMode, LastUpstreamStatus);
 
-                // A rejected key, disabled API or exhausted quota fails for every model.
-                if (LastUpstreamStatus is 401 or 403 or 429)
+                // A rejected key or a disabled API fails for every model. Quota (429), overload
+                // (503) and retired names (404) are per model, so the next candidate still runs.
+                if (LastUpstreamStatus is 401 or 403)
                     throw new AiUnavailableException(LastUpstreamStatus.Value);
 
                 if (LastUpstreamStatus is 400) rejectedShape = true;
@@ -224,8 +233,10 @@ public sealed class GeminiModel : IAiModel
         }
         foreach (var name in available)
         {
-            if (picked.Count >= 4) break;
-            if (name.Contains("flash", StringComparison.OrdinalIgnoreCase) && !picked.Contains(name)) picked.Add(name);
+            if (picked.Count >= 5) break;
+            if (!name.Contains("flash", StringComparison.OrdinalIgnoreCase)) continue;
+            if (IsNonText(name) || picked.Contains(name)) continue;
+            picked.Add(name);
         }
         return picked.Count > 4 ? picked.GetRange(0, 4) : picked;
     }
@@ -272,6 +283,15 @@ public sealed class GeminiModel : IAiModel
 
         if (message.Length > 300) message = message[..300];
         return (LastUpstreamStatus.Value, message);
+    }
+
+    private static bool IsNonText(string name)
+    {
+        foreach (var marker in NonTextMarkers)
+        {
+            if (name.Contains(marker, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
     }
 
     private static string ReadText(string text)
