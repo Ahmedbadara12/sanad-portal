@@ -6,6 +6,7 @@ import { FormatService } from '../../core/format/format.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { AppNotification, NotificationsApi } from './notifications.api';
+import { SanadIcon } from '../../shared/ui/icon';
 
 type Filter = 'all' | 'unread';
 
@@ -15,10 +16,9 @@ type Filter = 'all' | 'unread';
  */
 @Component({
   selector: 'app-notifications-page',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notifications.page.html',
-  styleUrl: './notifications.page.scss',
 })
 export class NotificationsPage {
   private readonly api = inject(NotificationsApi);
@@ -125,13 +125,13 @@ export class NotificationsPage {
   icon(type: string): string {
     switch (type) {
       case 'approved':
-        return '✓';
+        return 'check';
       case 'rejected':
-        return '✕';
+        return 'x';
       case 'in_review':
-        return '◔';
+        return 'eye';
       default:
-        return '↑';
+        return 'inbox';
     }
   }
 }

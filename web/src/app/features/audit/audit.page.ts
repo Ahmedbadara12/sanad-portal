@@ -9,6 +9,7 @@ import { FormatService } from '../../core/format/format.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { AuditApi, AuditPage as AuditPageResult, AuditRow } from './audit.api';
+import { SanadIcon } from '../../shared/ui/icon';
 
 const EVENT_TYPES = [
   'created',
@@ -26,10 +27,9 @@ const EVENT_TYPES = [
  */
 @Component({
   selector: 'app-audit-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './audit.page.html',
-  styleUrl: './audit.page.scss',
 })
 export class AuditPage {
   private readonly api = inject(AuditApi);

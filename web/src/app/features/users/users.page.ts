@@ -9,6 +9,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { UserCounts, UserRole, UsersApi, UsersPage as UsersPageResult, UserRow } from './users.api';
+import { SanadIcon } from '../../shared/ui/icon';
+import { FormatService } from '../../core/format/format.service';
 
 const EMPTY_COUNTS: UserCounts = { total: 0, active: 0, requesters: 0, officers: 0, admins: 0 };
 
@@ -18,10 +20,9 @@ const EMPTY_COUNTS: UserCounts = { total: 0, active: 0, requesters: 0, officers:
  */
 @Component({
   selector: 'app-users-page',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users.page.html',
-  styleUrl: './users.page.scss',
 })
 export class UsersPage {
   private readonly api = inject(UsersApi);
@@ -31,6 +32,7 @@ export class UsersPage {
   private readonly router = inject(Router);
 
   readonly i18n = inject(I18nService);
+  readonly format = inject(FormatService);
 
   readonly search = new FormControl('', { nonNullable: true });
   readonly rows = signal<UserRow[]>([]);

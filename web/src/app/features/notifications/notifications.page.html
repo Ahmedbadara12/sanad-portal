@@ -1,16 +1,21 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.notifications' | translate }}</p>
-      <h1>{{ 'notifications.title' | translate }}</h1>
-      <p class="lede">{{ 'notifications.subtitle' | translate }}</p>
+<section class="space-y-4 ui-enter">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.notifications' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'notifications.title' | translate }}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] text-ink-500">
+        {{ 'notifications.subtitle' | translate }}
+      </p>
     </div>
-    <div class="head-actions">
-      <div class="segmented" role="group" [attr.aria-label]="'notifications.filter' | translate">
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="ui-seg" role="group" [attr.aria-label]="'notifications.filter' | translate">
         <button
           type="button"
-          class="segment"
-          [class.is-active]="filter() === 'all'"
+          class="ui-seg-item"
           [attr.aria-pressed]="filter() === 'all'"
           (click)="setFilter('all')"
         >
@@ -18,20 +23,19 @@
         </button>
         <button
           type="button"
-          class="segment"
-          [class.is-active]="filter() === 'unread'"
+          class="ui-seg-item"
           [attr.aria-pressed]="filter() === 'unread'"
           (click)="setFilter('unread')"
         >
           {{ 'notifications.unread' | translate }}
           @if (unreadTotal() > 0) {
-            <span class="segment-count">{{ format.number(unreadTotal()) }}</span>
+            <span class="ui-chip-count">{{ format.number(unreadTotal()) }}</span>
           }
         </button>
       </div>
       <button
         type="button"
-        class="btn btn-ghost"
+        class="ui-btn ui-btn-ghost"
         [disabled]="unreadTotal() === 0"
         (click)="markAllRead()"
       >
@@ -41,80 +45,95 @@
   </header>
 
   @if (loadError()) {
-    <div class="card state" role="alert">
-      <span class="state-icon" aria-hidden="true">!</span>
-      <p class="state-title">{{ 'common.error' | translate }}</p>
-      <p>{{ message(loadError()) }}</p>
-      <button type="button" class="btn btn-primary" (click)="load(1)">
+    <div class="ui-card flex flex-col items-center gap-2 px-6 py-10 text-center" role="alert">
+      <sanad-icon name="circle-alert" [size]="24" class="text-danger" />
+      <p class="mt-1 text-[14px] font-semibold text-ink-900">{{ 'common.error' | translate }}</p>
+      <p class="text-[13px] text-ink-500">{{ message(loadError()) }}</p>
+      <button type="button" class="ui-btn ui-btn-primary mt-2" (click)="load(1)">
         {{ 'common.retry' | translate }}
       </button>
     </div>
   } @else {
-    <div class="card feed" [attr.aria-busy]="loading()">
+    <div class="ui-card overflow-hidden" [attr.aria-busy]="loading()">
       @if (loading()) {
-        <ul class="rows" [attr.aria-label]="'common.loading' | translate">
+        <ul class="divide-y divide-line" [attr.aria-label]="'common.loading' | translate">
           @for (row of [1, 2, 3, 4]; track row) {
-            <li class="row row-skeleton">
-              <span class="skeleton dot-skeleton"></span>
-              <div class="skeleton-lines">
-                <span class="skeleton line-lg"></span>
-                <span class="skeleton line-sm"></span>
+            <li class="flex items-start gap-3 px-4 py-3.5">
+              <span class="ui-skeleton size-8 shrink-0 rounded-full"></span>
+              <div class="min-w-0 flex-1 space-y-2">
+                <span class="ui-skeleton block h-3.5 w-2/3"></span>
+                <span class="ui-skeleton block h-3 w-1/3"></span>
               </div>
             </li>
           }
         </ul>
       } @else if (items().length === 0) {
-        <div class="state">
-          <span class="state-icon" aria-hidden="true">✓</span>
-          <p class="state-title">
+        <div class="flex flex-col items-center gap-2 px-6 py-12 text-center">
+          <sanad-icon name="inbox" [size]="26" class="text-ink-300" />
+          <p class="mt-1 text-[14px] font-semibold text-ink-900">
             {{
               (filteredEmpty() ? 'notifications.emptyUnread' : 'notifications.empty') | translate
             }}
           </p>
-          <p>
+          <p class="max-w-sm text-[13px] text-ink-500">
             {{
               (filteredEmpty() ? 'notifications.emptyUnreadHint' : 'notifications.emptyHint')
                 | translate
             }}
           </p>
           @if (filteredEmpty()) {
-            <button type="button" class="btn btn-ghost" (click)="setFilter('all')">
+            <button type="button" class="ui-btn ui-btn-ghost mt-2" (click)="setFilter('all')">
               {{ 'notifications.showAll' | translate }}
             </button>
           }
         </div>
       } @else {
-        <ul class="rows">
+        <ul class="divide-y divide-line">
           @for (item of items(); track item.key) {
-            <li class="row" [class.is-unread]="item.unread">
-              <span class="type-dot" [attr.data-type]="item.type" aria-hidden="true">{{
-                icon(item.type)
-              }}</span>
-              <div class="row-body">
-                <p class="row-title">
-                  <a [routerLink]="['/requests', item.requestId]">{{ title(item) }}</a>
-                  <span class="ref">{{ item.reference }}</span>
+            <li
+              class="ui-reveal flex flex-wrap items-start gap-3 px-4 py-3.5 sm:flex-nowrap"
+              [style.--i]="$index"
+              [class.bg-brand-50]="item.unread"
+            >
+              <span
+                class="grid size-8 shrink-0 place-items-center rounded-full"
+                [class.bg-brand]="item.unread"
+                [class.text-white]="item.unread"
+                [class.bg-canvas]="!item.unread"
+                [class.text-ink-400]="!item.unread"
+              >
+                <sanad-icon [name]="icon(item.type)" [size]="16" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
+                  <a
+                    class="text-ink-900 hover:text-brand-700 hover:underline"
+                    [routerLink]="['/requests', item.requestId]"
+                    >{{ title(item) }}</a
+                  >
+                  <span class="text-[11.5px] font-medium text-ink-400">{{ item.reference }}</span>
                   @if (item.unread) {
                     <span
-                      class="unread-dot"
+                      class="size-2 rounded-full bg-brand"
+                      role="img"
                       [attr.aria-label]="'notifications.unread' | translate"
                     ></span>
                   }
                 </p>
-                <p class="row-meta">
+                <p class="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-500">
                   <span>{{ 'notifications.type.' + item.type | translate }}</span>
-                  <span class="sep" aria-hidden="true">·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{{ actor(item) }}</span>
-                  <span class="sep" aria-hidden="true">·</span>
+                  <span aria-hidden="true">·</span>
                   <time [attr.datetime]="item.at">{{ format.relative(item.at) }}</time>
                 </p>
                 @if (note(item); as noteText) {
-                  <p class="row-note">{{ noteText }}</p>
+                  <p class="mt-1.5 text-[12.5px] text-ink-600">{{ noteText }}</p>
                 }
               </div>
               <button
                 type="button"
-                class="btn btn-ghost row-action"
+                class="ui-btn ui-btn-ghost ui-btn-sm ms-auto shrink-0"
                 [disabled]="busyKey() === item.key"
                 (click)="toggleRead(item)"
               >
@@ -127,8 +146,8 @@
         </ul>
 
         @if (page() < totalPages()) {
-          <div class="feed-more">
-            <button type="button" class="btn btn-ghost" (click)="load(page() + 1)">
+          <div class="border-t border-line px-4 py-3 text-center">
+            <button type="button" class="ui-btn ui-btn-ghost" (click)="load(page() + 1)">
               {{ 'common.loadMore' | translate }}
             </button>
           </div>

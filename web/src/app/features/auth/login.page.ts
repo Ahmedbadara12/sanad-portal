@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError, normalizeError } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { SanadIcon } from '../../shared/ui/icon';
 
 interface DemoAccount {
   email: string;
@@ -15,10 +16,9 @@ interface DemoAccount {
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.page.html',
-  styleUrl: './login.page.scss',
 })
 export class LoginPage {
   private readonly fb = inject(FormBuilder);

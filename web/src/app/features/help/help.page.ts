@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { FormatService } from '../../core/format/format.service';
+import { SanadIcon } from '../../shared/ui/icon';
 
 interface Shortcut {
   keys: string;
@@ -15,13 +17,13 @@ interface Shortcut {
  */
 @Component({
   selector: 'app-help-page',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './help.page.html',
-  styleUrl: './help.page.scss',
 })
 export class HelpPage {
   readonly i18n = inject(I18nService);
+  readonly format = inject(FormatService);
   readonly auth = inject(AuthService);
 
   readonly shortcuts: Shortcut[] = [

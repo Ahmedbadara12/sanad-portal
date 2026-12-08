@@ -1,79 +1,110 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.help' | translate }}</p>
-      <h1>{{ 'help.title' | translate }}</h1>
-      <p class="lede">{{ 'help.subtitle' | translate }}</p>
+<section class="space-y-4 ui-enter">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.help' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'help.title' | translate }}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] text-ink-500">{{ 'help.subtitle' | translate }}</p>
     </div>
   </header>
 
-  <div class="help-grid">
-    <section class="card">
-      <header class="card-head">
-        <h2>{{ 'help.path.title' | translate }}</h2>
-      </header>
-      <ol class="steps">
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="ui-card ui-card-pad">
+      <h2 class="text-[15px] font-bold text-ink-900">{{ 'help.path.title' | translate }}</h2>
+      <ol class="mt-4 space-y-4">
         @for (step of steps; track step; let i = $index) {
-          <li class="step">
-            <span class="step-index" aria-hidden="true">{{ i + 1 }}</span>
-            <div>
-              <p class="step-title">{{ 'help.path.' + step + '.title' | translate }}</p>
-              <p class="step-body">{{ 'help.path.' + step + '.body' | translate }}</p>
+          <li class="flex items-start gap-3">
+            <span
+              class="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700"
+              aria-hidden="true"
+              >{{ format.number(i + 1) }}</span
+            >
+            <div class="min-w-0">
+              <p class="text-[13.5px] font-semibold text-ink-900">
+                {{ 'help.path.' + step + '.title' | translate }}
+              </p>
+              <p class="mt-0.5 text-[12.5px] leading-relaxed text-ink-500">
+                {{ 'help.path.' + step + '.body' | translate }}
+              </p>
             </div>
           </li>
         }
       </ol>
     </section>
 
-    <section class="card">
-      <header class="card-head">
-        <h2>{{ 'help.shortcuts.title' | translate }}</h2>
-        <p class="card-sub">{{ 'help.shortcuts.subtitle' | translate }}</p>
-      </header>
-      <ul class="shortcuts">
+    <section class="ui-card ui-card-pad">
+      <h2 class="text-[15px] font-bold text-ink-900">{{ 'help.shortcuts.title' | translate }}</h2>
+      <p class="mt-1 text-[12.5px] text-ink-500">{{ 'help.shortcuts.subtitle' | translate }}</p>
+      <ul class="mt-4 divide-y divide-line">
         @for (shortcut of shortcuts; track shortcut.keys) {
-          <li class="shortcut">
-            <kbd>{{ shortcut.keys }}</kbd>
-            <span>{{ shortcut.labelKey | translate }}</span>
+          <li class="flex items-center justify-between gap-3 py-2.5">
+            <kbd
+              class="rounded-md border border-line bg-canvas px-2 py-0.5 font-mono text-[11.5px] text-ink-700"
+              >{{ shortcut.keys }}</kbd
+            >
+            <span class="text-end text-[12.5px] text-ink-600">{{
+              shortcut.labelKey | translate
+            }}</span>
           </li>
         }
       </ul>
     </section>
 
-    <section class="card">
-      <header class="card-head">
-        <h2>{{ 'help.roles.title' | translate }}</h2>
-      </header>
-      <dl class="roles">
-        <div class="role-row">
-          <dt>{{ 'role.Requester' | translate }}</dt>
-          <dd>{{ 'help.roles.requester' | translate }}</dd>
+    <section class="ui-card ui-card-pad">
+      <h2 class="text-[15px] font-bold text-ink-900">{{ 'help.roles.title' | translate }}</h2>
+      <dl class="mt-4 space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <dt class="text-[13px] font-semibold text-ink-900">{{ 'role.Requester' | translate }}</dt>
+          <dd class="max-w-[34ch] text-end text-[12.5px] text-ink-500">
+            {{ 'help.roles.requester' | translate }}
+          </dd>
         </div>
-        <div class="role-row">
-          <dt>{{ 'role.Officer' | translate }}</dt>
-          <dd>{{ 'help.roles.officer' | translate }}</dd>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <dt class="text-[13px] font-semibold text-ink-900">{{ 'role.Officer' | translate }}</dt>
+          <dd class="max-w-[34ch] text-end text-[12.5px] text-ink-500">
+            {{ 'help.roles.officer' | translate }}
+          </dd>
         </div>
-        <div class="role-row">
-          <dt>{{ 'role.Admin' | translate }}</dt>
-          <dd>{{ 'help.roles.admin' | translate }}</dd>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <dt class="text-[13px] font-semibold text-ink-900">{{ 'role.Admin' | translate }}</dt>
+          <dd class="max-w-[34ch] text-end text-[12.5px] text-ink-500">
+            {{ 'help.roles.admin' | translate }}
+          </dd>
         </div>
       </dl>
     </section>
 
-    <section class="card">
-      <header class="card-head">
-        <h2>{{ 'help.about.title' | translate }}</h2>
-      </header>
-      <ul class="facts">
-        <li>{{ 'help.about.stack' | translate }}</li>
-        <li>{{ 'help.about.hosting' | translate }}</li>
-        <li>{{ 'help.about.data' | translate }}</li>
-        <li>{{ 'help.about.language' | translate }}</li>
+    <section class="ui-card ui-card-pad">
+      <h2 class="text-[15px] font-bold text-ink-900">{{ 'help.about.title' | translate }}</h2>
+      <ul class="mt-4 space-y-2">
+        <li class="flex items-start gap-2 text-[12.5px] text-ink-600">
+          <sanad-icon name="check" [size]="15" class="mt-0.5 text-brand" />
+          <span>{{ 'help.about.stack' | translate }}</span>
+        </li>
+        <li class="flex items-start gap-2 text-[12.5px] text-ink-600">
+          <sanad-icon name="check" [size]="15" class="mt-0.5 text-brand" />
+          <span>{{ 'help.about.hosting' | translate }}</span>
+        </li>
+        <li class="flex items-start gap-2 text-[12.5px] text-ink-600">
+          <sanad-icon name="check" [size]="15" class="mt-0.5 text-brand" />
+          <span>{{ 'help.about.data' | translate }}</span>
+        </li>
+        <li class="flex items-start gap-2 text-[12.5px] text-ink-600">
+          <sanad-icon name="check" [size]="15" class="mt-0.5 text-brand" />
+          <span>{{ 'help.about.language' | translate }}</span>
+        </li>
       </ul>
-      <div class="about-actions">
-        <a class="btn btn-primary" routerLink="/requests">{{ 'help.about.cta' | translate }}</a>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a class="ui-btn ui-btn-primary" routerLink="/requests">{{
+          'help.about.cta' | translate
+        }}</a>
         @if (auth.role() === 'Requester' || auth.role() === 'Admin') {
-          <a class="btn btn-ghost" routerLink="/requests/new">{{ 'nav.newRequest' | translate }}</a>
+          <a class="ui-btn ui-btn-ghost" routerLink="/requests/new">{{
+            'nav.newRequest' | translate
+          }}</a>
         }
       </div>
     </section>

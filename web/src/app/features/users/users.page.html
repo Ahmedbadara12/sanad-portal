@@ -1,134 +1,229 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.users' | translate }}</p>
-      <h1>{{ 'users.title' | translate }}</h1>
-      <p class="lede">{{ 'users.subtitle' | translate }}</p>
+<section class="space-y-4 ui-enter">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.users' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'users.title' | translate }}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] text-ink-500">{{ 'users.subtitle' | translate }}</p>
     </div>
   </header>
 
-  <div class="stats" [attr.aria-label]="'users.summary' | translate">
-    <div class="stat">
-      <span class="stat-value">{{ counts().total }}</span>
-      <span class="stat-label">{{ 'users.stat.total' | translate }}</span>
+  <div
+    class="grid grid-cols-2 gap-2 sm:grid-cols-5"
+    [attr.aria-label]="'users.summary' | translate"
+  >
+    <div class="ui-card px-3 py-2.5">
+      <span class="block text-[20px] leading-none font-bold text-ink-900 num">{{
+        format.number(counts().total)
+      }}</span>
+      <span class="mt-1 block text-[11.5px] text-ink-500">{{
+        'users.stat.total' | translate
+      }}</span>
     </div>
-    <div class="stat">
-      <span class="stat-value">{{ counts().active }}</span>
-      <span class="stat-label">{{ 'users.stat.active' | translate }}</span>
+    <div class="ui-card px-3 py-2.5">
+      <span class="block text-[20px] leading-none font-bold text-ink-900 num">{{
+        format.number(counts().active)
+      }}</span>
+      <span class="mt-1 block text-[11.5px] text-ink-500">{{
+        'users.stat.active' | translate
+      }}</span>
     </div>
-    <div class="stat">
-      <span class="stat-value">{{ counts().requesters }}</span>
-      <span class="stat-label">{{ 'role.Requester' | translate }}</span>
+    <div class="ui-card px-3 py-2.5">
+      <span class="block text-[20px] leading-none font-bold text-ink-900 num">{{
+        format.number(counts().requesters)
+      }}</span>
+      <span class="mt-1 block text-[11.5px] text-ink-500">{{ 'role.Requester' | translate }}</span>
     </div>
-    <div class="stat">
-      <span class="stat-value">{{ counts().officers }}</span>
-      <span class="stat-label">{{ 'role.Officer' | translate }}</span>
+    <div class="ui-card px-3 py-2.5">
+      <span class="block text-[20px] leading-none font-bold text-ink-900 num">{{
+        format.number(counts().officers)
+      }}</span>
+      <span class="mt-1 block text-[11.5px] text-ink-500">{{ 'role.Officer' | translate }}</span>
     </div>
-    <div class="stat">
-      <span class="stat-value">{{ counts().admins }}</span>
-      <span class="stat-label">{{ 'role.Admin' | translate }}</span>
+    <div class="ui-card col-span-2 px-3 py-2.5 sm:col-span-1">
+      <span class="block text-[20px] leading-none font-bold text-ink-900 num">{{
+        format.number(counts().admins)
+      }}</span>
+      <span class="mt-1 block text-[11.5px] text-ink-500">{{ 'role.Admin' | translate }}</span>
     </div>
   </div>
 
-  <section class="card filters" [attr.aria-label]="'users.filters' | translate">
-    <div class="field search-field">
-      <label class="field-label" for="user-search">{{ 'common.search' | translate }}</label>
-      <input
-        id="user-search"
-        type="search"
-        [formControl]="search"
-        [placeholder]="'users.searchPlaceholder' | translate"
-        autocomplete="off"
-      />
+  <div class="ui-card ui-card-pad space-y-3" [attr.aria-label]="'users.filters' | translate">
+    <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <label class="ui-field">
+        <span class="ui-label" for="user-search">{{ 'common.search' | translate }}</span>
+        <input
+          id="user-search"
+          class="ui-input"
+          type="search"
+          [formControl]="search"
+          [placeholder]="'users.searchPlaceholder' | translate"
+          autocomplete="off"
+        />
+      </label>
+
+      <label class="ui-field sm:w-[180px]">
+        <span class="ui-label" for="user-status">{{ 'users.status' | translate }}</span>
+        <select
+          id="user-status"
+          class="ui-select"
+          [value]="statusFilter()"
+          (change)="setStatusFilter($any($event.target).value)"
+        >
+          <option value="">{{ 'common.all' | translate }}</option>
+          <option value="active">{{ 'users.active' | translate }}</option>
+          <option value="inactive">{{ 'users.inactive' | translate }}</option>
+        </select>
+      </label>
     </div>
 
-    <div class="field">
-      <span class="field-label">{{ 'users.role' | translate }}</span>
-      <div class="chips" role="group">
+    <div
+      class="flex flex-wrap items-center gap-1.5"
+      role="group"
+      [attr.aria-label]="'users.role' | translate"
+    >
+      <span class="me-1 text-[12px] font-semibold text-ink-500">{{
+        'users.role' | translate
+      }}</span>
+      <button
+        type="button"
+        class="ui-chip"
+        [attr.aria-pressed]="roleFilter() === ''"
+        (click)="setRoleFilter('')"
+      >
+        {{ 'common.all' | translate }}
+      </button>
+      @for (role of roles; track role) {
         <button
           type="button"
-          class="chip"
-          [class.is-active]="roleFilter() === ''"
-          [attr.aria-pressed]="roleFilter() === ''"
-          (click)="setRoleFilter('')"
+          class="ui-chip"
+          [attr.aria-pressed]="roleFilter() === role"
+          (click)="setRoleFilter(role)"
         >
-          {{ 'common.all' | translate }}
+          {{ 'role.' + role | translate }}
         </button>
-        @for (role of roles; track role) {
-          <button
-            type="button"
-            class="chip"
-            [class.is-active]="roleFilter() === role"
-            [attr.aria-pressed]="roleFilter() === role"
-            (click)="setRoleFilter(role)"
-          >
-            {{ 'role.' + role | translate }}
-          </button>
-        }
-      </div>
+      }
     </div>
-
-    <div class="field">
-      <label class="field-label" for="user-status">{{ 'users.status' | translate }}</label>
-      <select
-        id="user-status"
-        [value]="statusFilter()"
-        (change)="setStatusFilter($any($event.target).value)"
-      >
-        <option value="">{{ 'common.all' | translate }}</option>
-        <option value="active">{{ 'users.active' | translate }}</option>
-        <option value="inactive">{{ 'users.inactive' | translate }}</option>
-      </select>
-    </div>
-  </section>
+  </div>
 
   @if (loadError()) {
-    <div class="card state" role="alert">
-      <span class="state-icon" aria-hidden="true">!</span>
-      <p class="state-title">{{ 'common.error' | translate }}</p>
-      <p>{{ message(loadError()) }}</p>
-      <button type="button" class="btn btn-primary" (click)="goToPage(page())">
+    <div class="ui-card flex flex-col items-center gap-2 px-6 py-10 text-center" role="alert">
+      <sanad-icon name="circle-alert" [size]="24" class="text-danger" />
+      <p class="mt-1 text-[14px] font-semibold text-ink-900">{{ 'common.error' | translate }}</p>
+      <p class="text-[13px] text-ink-500">{{ message(loadError()) }}</p>
+      <button type="button" class="ui-btn ui-btn-primary mt-2" (click)="goToPage(page())">
         {{ 'common.retry' | translate }}
       </button>
     </div>
   } @else {
-    <div class="card table-card" [attr.aria-busy]="loading()">
+    <div class="ui-card overflow-hidden" [attr.aria-busy]="loading()">
       @if (loading()) {
-        <ul class="skeleton-rows">
+        <ul class="divide-y divide-line">
           @for (row of [1, 2, 3, 4, 5]; track row) {
-            <li class="skeleton-row">
-              <span class="skeleton avatar-skeleton"></span>
-              <span class="skeleton line-lg"></span>
-              <span class="skeleton line-sm"></span>
+            <li class="flex items-center gap-3 px-4 py-3.5">
+              <span class="ui-skeleton size-9 shrink-0 rounded-full"></span>
+              <span class="ui-skeleton h-3 flex-1"></span>
+              <span class="ui-skeleton h-3 w-16"></span>
             </li>
           }
         </ul>
       } @else if (rows().length === 0) {
-        <div class="state">
-          <span class="state-icon" aria-hidden="true">⌕</span>
-          <p class="state-title">{{ 'users.empty' | translate }}</p>
-          <p>{{ 'users.emptyHint' | translate }}</p>
+        <div class="flex flex-col items-center gap-2 px-6 py-12 text-center">
+          <sanad-icon name="users" [size]="26" class="text-ink-300" />
+          <p class="mt-1 text-[14px] font-semibold text-ink-900">{{ 'users.empty' | translate }}</p>
+          <p class="max-w-sm text-[13px] text-ink-500">{{ 'users.emptyHint' | translate }}</p>
           @if (filtered()) {
-            <button type="button" class="btn btn-ghost" (click)="clearFilters()">
+            <button type="button" class="ui-btn ui-btn-ghost mt-2" (click)="clearFilters()">
               {{ 'users.clearFilters' | translate }}
             </button>
           }
         </div>
       } @else {
-        <table class="data-table">
-          <caption class="visually-hidden">
-            {{
-              'users.tableCaption' | translate
-            }}
-          </caption>
+        <!-- Phones get cards; the table only appears where there is room for it. -->
+        <ul class="divide-y divide-line md:hidden">
+          @for (row of rows(); track row.id) {
+            <li
+              class="ui-reveal px-4 py-3.5"
+              [style.--i]="$index"
+              [class.opacity-60]="!row.isActive"
+            >
+              <div class="flex items-start gap-3">
+                <span
+                  class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700"
+                  aria-hidden="true"
+                  >{{ initials(row) }}</span
+                >
+                <div class="min-w-0 flex-1">
+                  <p
+                    class="flex flex-wrap items-center gap-1.5 text-[13.5px] font-semibold text-ink-900"
+                  >
+                    {{ name(row) }}
+                    @if (isMe(row)) {
+                      <span class="ui-badge bg-brand-50 text-brand-700">{{
+                        'users.you' | translate
+                      }}</span>
+                    }
+                  </p>
+                  <p class="truncate text-[12px] text-ink-500">{{ row.email }}</p>
+                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    @if (canEdit() && !isMe(row)) {
+                      <select
+                        class="ui-select w-auto py-1 text-[12px]"
+                        [value]="row.role"
+                        [attr.aria-label]="('users.roleFor' | translate) + ' ' + name(row)"
+                        (change)="changeRole(row, $any($event.target).value)"
+                      >
+                        @for (role of roles; track role) {
+                          <option [value]="role" [selected]="role === row.role">
+                            {{ 'role.' + role | translate }}
+                          </option>
+                        }
+                      </select>
+                      <button
+                        type="button"
+                        class="ui-chip"
+                        [attr.aria-pressed]="row.isActive"
+                        (click)="toggleStatus(row)"
+                      >
+                        <span
+                          class="size-1.5 rounded-full"
+                          [class.bg-white]="row.isActive"
+                          [class.bg-ink-400]="!row.isActive"
+                          aria-hidden="true"
+                        ></span>
+                        {{ (row.isActive ? 'users.active' : 'users.inactive') | translate }}
+                      </button>
+                    } @else {
+                      <span class="ui-badge bg-canvas text-ink-600">{{
+                        'role.' + row.role | translate
+                      }}</span>
+                      <span class="ui-badge bg-canvas text-ink-600">{{
+                        (row.isActive ? 'users.active' : 'users.inactive') | translate
+                      }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <table
+          class="ui-table hidden md:table"
+          [attr.aria-label]="'users.tableCaption' | translate"
+        >
           <thead>
             <tr>
               <th scope="col">
-                <button type="button" class="sort" (click)="toggleSort()">
+                <button type="button" class="ui-sort" (click)="toggleSort()">
                   {{ 'users.name' | translate }}
-                  <span class="sort-icon" aria-hidden="true">{{
-                    dir() === 'asc' ? '↑' : '↓'
-                  }}</span>
+                  <sanad-icon
+                    [name]="dir() === 'asc' ? 'chevron-up' : 'chevron-down'"
+                    [size]="14"
+                  />
                 </button>
               </th>
               <th scope="col">{{ 'users.email' | translate }}</th>
@@ -138,25 +233,27 @@
           </thead>
           <tbody>
             @for (row of rows(); track row.id) {
-              <tr [class.is-busy]="busyId() === row.id" [class.is-inactive]="!row.isActive">
-                <td [attr.data-label]="'users.name' | translate">
-                  <span class="person">
-                    <span class="avatar avatar-sm" aria-hidden="true">{{ initials(row) }}</span>
-                    <span class="person-text">
-                      <span class="person-name">
-                        {{ name(row) }}
-                        @if (isMe(row)) {
-                          <span class="you-chip">{{ 'users.you' | translate }}</span>
-                        }
-                      </span>
-                    </span>
+              <tr [class.opacity-60]="!row.isActive">
+                <td>
+                  <span class="flex items-center gap-2">
+                    <span
+                      class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-[11.5px] font-bold text-brand-700"
+                      aria-hidden="true"
+                      >{{ initials(row) }}</span
+                    >
+                    <span class="text-[13px] font-semibold text-ink-900">{{ name(row) }}</span>
+                    @if (isMe(row)) {
+                      <span class="ui-badge bg-brand-50 text-brand-700">{{
+                        'users.you' | translate
+                      }}</span>
+                    }
                   </span>
                 </td>
-                <td [attr.data-label]="'users.email' | translate" class="email">{{ row.email }}</td>
-                <td [attr.data-label]="'users.role' | translate">
+                <td class="text-ink-600">{{ row.email }}</td>
+                <td>
                   @if (canEdit() && !isMe(row)) {
                     <select
-                      class="role-select"
+                      class="ui-select w-auto py-1 text-[12px]"
                       [value]="row.role"
                       [attr.aria-label]="('users.roleFor' | translate) + ' ' + name(row)"
                       (change)="changeRole(row, $any($event.target).value)"
@@ -168,26 +265,31 @@
                       }
                     </select>
                   } @else {
-                    <span class="role-chip">{{ 'role.' + row.role | translate }}</span>
+                    <span class="ui-badge bg-canvas text-ink-600">{{
+                      'role.' + row.role | translate
+                    }}</span>
                   }
                 </td>
-                <td [attr.data-label]="'users.status' | translate">
+                <td>
                   @if (canEdit() && !isMe(row)) {
                     <button
                       type="button"
-                      class="status-toggle"
-                      [class.is-on]="row.isActive"
+                      class="ui-chip"
                       [attr.aria-pressed]="row.isActive"
                       (click)="toggleStatus(row)"
                     >
-                      <span class="status-dot" aria-hidden="true"></span>
+                      <span
+                        class="size-1.5 rounded-full"
+                        [class.bg-white]="row.isActive"
+                        [class.bg-ink-400]="!row.isActive"
+                        aria-hidden="true"
+                      ></span>
                       {{ (row.isActive ? 'users.active' : 'users.inactive') | translate }}
                     </button>
                   } @else {
-                    <span class="status-static" [class.is-off]="!row.isActive">
-                      <span class="status-dot" aria-hidden="true"></span>
-                      {{ (row.isActive ? 'users.active' : 'users.inactive') | translate }}
-                    </span>
+                    <span class="ui-badge bg-canvas text-ink-600">{{
+                      (row.isActive ? 'users.active' : 'users.inactive') | translate
+                    }}</span>
                   }
                 </td>
               </tr>
@@ -195,8 +297,10 @@
           </tbody>
         </table>
 
-        <footer class="pager">
-          <p class="pager-count">
+        <footer
+          class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3"
+        >
+          <p class="text-[12px] text-ink-500">
             {{
               'users.showing'
                 | translate
@@ -207,23 +311,27 @@
                     }
             }}
           </p>
-          <div class="pager-controls">
+          <div class="flex items-center gap-1.5">
             <button
               type="button"
-              class="btn btn-ghost"
+              class="ui-btn ui-btn-ghost ui-btn-sm"
               [disabled]="page() <= 1"
               (click)="goToPage(page() - 1)"
             >
+              <sanad-icon name="chevron-left" [size]="15" class="rtl:rotate-180" />
               {{ 'common.previous' | translate }}
             </button>
-            <span class="pager-page">{{ page() }} / {{ totalPages() }}</span>
+            <span class="px-1 text-[12px] font-semibold text-ink-600 num"
+              >{{ format.number(page()) }} / {{ format.number(totalPages()) }}</span
+            >
             <button
               type="button"
-              class="btn btn-ghost"
+              class="ui-btn ui-btn-ghost ui-btn-sm"
               [disabled]="page() >= totalPages()"
               (click)="goToPage(page() + 1)"
             >
               {{ 'common.next' | translate }}
+              <sanad-icon name="chevron-right" [size]="15" class="rtl:rotate-180" />
             </button>
           </div>
         </footer>

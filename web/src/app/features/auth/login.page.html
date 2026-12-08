@@ -1,41 +1,52 @@
-<div class="auth">
-  <section class="auth-brand">
-    <div class="brand-inner">
-      <span class="brand-mark">
-        <img src="brand/sanad-tile.svg" width="44" height="44" alt="" />
-      </span>
-      <p class="eyebrow">{{ 'app.tagline' | translate }}</p>
-      <h1>{{ 'app.brandLine' | translate }}</h1>
-      <p class="brand-body">{{ 'app.brandBody' | translate }}</p>
+<div class="grid min-h-screen bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+  <!-- Brand side: a dark field with the mark, the promise, and the demo note. -->
+  <section
+    class="hidden flex-col justify-between bg-brand-700 p-10 text-white lg:flex xl:p-14"
+    aria-labelledby="brand-line"
+  >
+    <div class="max-w-lg">
+      <div class="flex items-center gap-3">
+        <img src="brand/sanad-mark-white.svg" width="44" height="44" alt="" />
+        <span class="text-[11px] font-bold tracking-[0.18em] text-white/70 uppercase">
+          {{ 'app.tagline' | translate }}
+        </span>
+      </div>
+      <h1 id="brand-line" class="mt-10 text-[34px] leading-[1.15] font-bold xl:text-[40px]">
+        {{ 'app.brandLine' | translate }}
+      </h1>
+      <p class="mt-4 max-w-md text-[14px] leading-relaxed text-white/75">
+        {{ 'app.brandBody' | translate }}
+      </p>
 
-      <ul class="brand-points">
-        <li>
-          <span class="dot" aria-hidden="true"></span>
-          {{
+      <ul class="mt-8 space-y-3 text-[13.5px] text-white/85">
+        <li class="flex items-start gap-2.5">
+          <sanad-icon name="check" [size]="16" class="mt-0.5 text-white/70" />
+          <span>{{
             i18n.lang() === 'ar'
               ? 'مسار اعتماد موثّق لكل طلب'
               : 'A documented approval path for every request'
-          }}
+          }}</span>
         </li>
-        <li>
-          <span class="dot" aria-hidden="true"></span>
-          {{
+        <li class="flex items-start gap-2.5">
+          <sanad-icon name="check" [size]="16" class="mt-0.5 text-white/70" />
+          <span>{{
             i18n.lang() === 'ar'
               ? 'صلاحيات حسب الدور والجهة'
               : 'Role and organisation based permissions'
-          }}
+          }}</span>
         </li>
-        <li>
-          <span class="dot" aria-hidden="true"></span>
-          {{
+        <li class="flex items-start gap-2.5">
+          <sanad-icon name="check" [size]="16" class="mt-0.5 text-white/70" />
+          <span>{{
             i18n.lang() === 'ar'
               ? 'عربية أولًا، مع اتجاه كامل من اليمين إلى اليسار'
               : 'Arabic first, with true right-to-left layout'
-          }}
+          }}</span>
         </li>
       </ul>
     </div>
-    <p class="brand-foot">
+
+    <p class="mt-10 text-[11.5px] text-white/55">
       {{
         i18n.lang() === 'ar'
           ? 'نسخة تجريبية — البيانات وهمية والخدمة مجانية الاستضافة.'
@@ -44,80 +55,109 @@
     </p>
   </section>
 
-  <section class="auth-panel">
-    <div class="auth-card">
-      <div class="auth-head">
-        <h2>{{ 'auth.title' | translate }}</h2>
-        <p>{{ 'auth.subtitle' | translate }}</p>
+  <section class="flex items-center justify-center px-4 py-10 sm:px-8">
+    <div class="w-full max-w-[420px]">
+      <div class="mb-6 flex items-center gap-2.5 lg:hidden">
+        <img src="brand/sanad-tile.svg" width="34" height="34" alt="" class="rounded-lg" />
+        <span class="text-[15px] font-bold text-ink-900">{{ 'app.name' | translate }}</span>
       </div>
 
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div class="field">
-          <label class="field-label" for="email">{{ 'auth.email' | translate }}</label>
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            autocomplete="username"
-            [placeholder]="'auth.emailPlaceholder' | translate"
-            [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
-            [attr.aria-describedby]="
-              form.controls.email.invalid && form.controls.email.touched ? 'email-error' : null
-            "
-          />
-          @if (form.controls.email.invalid && form.controls.email.touched) {
-            <p class="field-error" id="email-error">{{ 'auth.invalidEmail' | translate }}</p>
-          }
-        </div>
+      <div class="ui-card ui-card-pad">
+        <h2 class="text-[20px] font-bold text-ink-900">{{ 'auth.title' | translate }}</h2>
+        <p class="mt-1 text-[13px] text-ink-500">{{ 'auth.subtitle' | translate }}</p>
 
-        <div class="field">
-          <label class="field-label" for="password">{{ 'auth.password' | translate }}</label>
-          <div class="password-row">
+        <form class="mt-5 space-y-3.5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label class="ui-field">
+            <span class="ui-label" for="email">{{ 'auth.email' | translate }}</span>
             <input
-              id="password"
-              [type]="showPassword() ? 'text' : 'password'"
-              formControlName="password"
-              autocomplete="current-password"
-              [placeholder]="'auth.passwordPlaceholder' | translate"
-              [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+              id="email"
+              class="ui-input"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              [placeholder]="'auth.emailPlaceholder' | translate"
+              [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+              [attr.aria-describedby]="
+                form.controls.email.invalid && form.controls.email.touched ? 'email-error' : null
+              "
             />
+            @if (form.controls.email.invalid && form.controls.email.touched) {
+              <p class="text-[12px] text-danger" id="email-error">
+                {{ 'auth.invalidEmail' | translate }}
+              </p>
+            }
+          </label>
+
+          <div class="ui-field">
+            <label class="ui-label" for="password">{{ 'auth.password' | translate }}</label>
+            <div class="flex items-center gap-2">
+              <input
+                id="password"
+                class="ui-input"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                [placeholder]="'auth.passwordPlaceholder' | translate"
+                [attr.aria-invalid]="
+                  form.controls.password.invalid && form.controls.password.touched
+                "
+              />
+              <button
+                type="button"
+                class="ui-btn ui-btn-ghost ui-btn-sm shrink-0"
+                (click)="showPassword.set(!showPassword())"
+                [attr.aria-pressed]="showPassword()"
+              >
+                {{ (showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | translate }}
+              </button>
+            </div>
+            @if (form.controls.password.invalid && form.controls.password.touched) {
+              <p class="text-[12px] text-danger">{{ 'auth.passwordRequired' | translate }}</p>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <p
+              class="flex items-start gap-2 rounded-lg bg-danger-50 px-3 py-2 text-[12.5px] text-danger"
+              role="alert"
+            >
+              <sanad-icon name="circle-alert" [size]="15" class="mt-0.5" />
+              <span>{{ errorMessage() }}</span>
+            </p>
+          }
+
+          @if (slow()) {
+            <p class="text-[12px] text-ink-500" role="status">
+              {{ 'common.coldStart' | translate }}
+            </p>
+          }
+
+          <button class="ui-btn ui-btn-primary w-full" type="submit" [disabled]="submitting()">
+            {{ (submitting() ? 'auth.signingIn' : 'auth.signIn') | translate }}
+          </button>
+        </form>
+      </div>
+
+      <div class="ui-card ui-card-pad mt-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-1">
+          <strong class="text-[13px] font-semibold text-ink-900">{{
+            'auth.demoTitle' | translate
+          }}</strong>
+          <span class="text-[11.5px] text-ink-500">{{ 'auth.demoBody' | translate }}</span>
+        </div>
+        <div class="mt-2.5 grid gap-1.5 sm:grid-cols-3">
+          @for (account of demoAccounts; track account.email) {
             <button
               type="button"
-              class="btn btn-ghost btn-sm"
-              (click)="showPassword.set(!showPassword())"
-              [attr.aria-pressed]="showPassword()"
+              class="ui-btn ui-btn-ghost h-auto flex-col items-start gap-0.5 py-2 text-start"
+              (click)="useDemo(account)"
             >
-              {{ (showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | translate }}
-            </button>
-          </div>
-          @if (form.controls.password.invalid && form.controls.password.touched) {
-            <p class="field-error">{{ 'auth.passwordRequired' | translate }}</p>
-          }
-        </div>
-
-        @if (errorMessage()) {
-          <p class="auth-error" role="alert">{{ errorMessage() }}</p>
-        }
-
-        @if (slow()) {
-          <p class="auth-slow" role="status">{{ 'common.coldStart' | translate }}</p>
-        }
-
-        <button class="btn btn-primary auth-submit" type="submit" [disabled]="submitting()">
-          {{ (submitting() ? 'auth.signingIn' : 'auth.signIn') | translate }}
-        </button>
-      </form>
-
-      <div class="demo">
-        <div class="demo-head">
-          <strong>{{ 'auth.demoTitle' | translate }}</strong>
-          <span>{{ 'auth.demoBody' | translate }}</span>
-        </div>
-        <div class="demo-list">
-          @for (account of demoAccounts; track account.email) {
-            <button type="button" class="demo-item" (click)="useDemo(account)">
-              <span class="demo-role">{{ account.labelKey | translate }}</span>
-              <span class="demo-email">{{ account.email }}</span>
+              <span class="text-[12.5px] font-semibold text-ink-900">{{
+                account.labelKey | translate
+              }}</span>
+              <span class="text-[11px] font-normal text-ink-500" dir="ltr">{{
+                account.email
+              }}</span>
             </button>
           }
         </div>

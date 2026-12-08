@@ -8,6 +8,7 @@ import { FormatService } from '../../core/format/format.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { fieldsMatch, passwordStrength } from '../../shared/ui/validators';
+import { SanadIcon } from '../../shared/ui/icon';
 
 /**
  * Account settings: the facts the server owns (identity, role, tenant), the two things the
@@ -15,10 +16,9 @@ import { fieldsMatch, passwordStrength } from '../../shared/ui/validators';
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile.page.html',
-  styleUrl: './profile.page.scss',
 })
 export class ProfilePage {
   private readonly authApi = inject(AuthApi);

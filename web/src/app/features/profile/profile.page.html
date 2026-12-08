@@ -1,170 +1,194 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.profile' | translate }}</p>
-      <h1>{{ 'profile.title' | translate }}</h1>
-      <p class="lede">{{ 'profile.subtitle' | translate }}</p>
+<section class="space-y-4 ui-enter">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.profile' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'profile.title' | translate }}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] text-ink-500">{{ 'profile.subtitle' | translate }}</p>
     </div>
   </header>
 
   @if (loadError()) {
-    <div class="card state" role="alert">
-      <span class="state-icon" aria-hidden="true">!</span>
-      <p class="state-title">{{ 'common.error' | translate }}</p>
-      <p>{{ message(loadError()) }}</p>
-      <button type="button" class="btn btn-primary" (click)="refresh()">
+    <div class="ui-card flex flex-col items-center gap-2 px-6 py-10 text-center" role="alert">
+      <sanad-icon name="circle-alert" [size]="24" class="text-danger" />
+      <p class="mt-1 text-[14px] font-semibold text-ink-900">{{ 'common.error' | translate }}</p>
+      <p class="text-[13px] text-ink-500">{{ message(loadError()) }}</p>
+      <button type="button" class="ui-btn ui-btn-primary mt-2" (click)="refresh()">
         {{ 'common.retry' | translate }}
       </button>
     </div>
   } @else {
-    <div class="profile-grid">
-      <section class="card identity" [attr.aria-busy]="loading()">
-        <header class="card-head">
-          <h2>{{ 'profile.account' | translate }}</h2>
-        </header>
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+      <section class="ui-card ui-card-pad h-fit" [attr.aria-busy]="loading()">
+        <h2 class="text-[15px] font-bold text-ink-900">{{ 'profile.account' | translate }}</h2>
 
         @if (loading()) {
-          <div class="identity-body">
-            <span class="skeleton avatar-skeleton"></span>
-            <div class="skeleton-lines">
-              <span class="skeleton line-lg"></span>
-              <span class="skeleton line-sm"></span>
+          <div class="mt-4 flex items-center gap-3">
+            <span class="ui-skeleton size-12 shrink-0 rounded-full"></span>
+            <div class="min-w-0 flex-1 space-y-2">
+              <span class="ui-skeleton block h-3.5 w-2/3"></span>
+              <span class="ui-skeleton block h-3 w-1/2"></span>
             </div>
           </div>
         } @else {
-          <div class="identity-body">
-            <span class="avatar avatar-lg" aria-hidden="true">{{ initials() }}</span>
-            <div class="identity-text">
-              <p class="identity-name">{{ displayName() }}</p>
-              <p class="identity-email">{{ user()?.email }}</p>
+          <div class="mt-4 flex items-center gap-3">
+            <span
+              class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-[15px] font-bold text-white"
+              aria-hidden="true"
+              >{{ initials() }}</span
+            >
+            <div class="min-w-0">
+              <p class="truncate text-[14px] font-semibold text-ink-900">{{ displayName() }}</p>
+              <p class="truncate text-[12.5px] text-ink-500">{{ user()?.email }}</p>
             </div>
           </div>
 
-          <dl class="facts">
-            <div class="fact">
-              <dt>{{ 'profile.role' | translate }}</dt>
+          <dl class="mt-4 divide-y divide-line border-t border-line">
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <dt class="text-[12.5px] text-ink-500">{{ 'profile.role' | translate }}</dt>
               <dd>
-                <span class="role-chip">{{ 'role.' + user()?.role | translate }}</span>
+                <span class="ui-badge bg-brand-50 text-brand-700">{{
+                  'role.' + user()?.role | translate
+                }}</span>
               </dd>
             </div>
-            <div class="fact">
-              <dt>{{ 'profile.tenant' | translate }}</dt>
-              <dd>{{ tenantName() }}</dd>
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <dt class="text-[12.5px] text-ink-500">{{ 'profile.tenant' | translate }}</dt>
+              <dd class="text-end text-[12.5px] font-medium text-ink-800">{{ tenantName() }}</dd>
             </div>
-            <div class="fact">
-              <dt>{{ 'profile.session' | translate }}</dt>
-              <dd>{{ format.date(sessionExpiry(), 'long') }}</dd>
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <dt class="text-[12.5px] text-ink-500">{{ 'profile.session' | translate }}</dt>
+              <dd class="text-end text-[12.5px] font-medium text-ink-800 num">
+                {{ format.date(sessionExpiry(), 'long') }}
+              </dd>
             </div>
           </dl>
 
-          <button type="button" class="btn btn-ghost sign-out" (click)="signOut()">
+          <button type="button" class="ui-btn ui-btn-ghost mt-4 w-full" (click)="signOut()">
+            <sanad-icon name="arrow-right" [size]="16" class="rtl:rotate-180" />
             {{ 'common.signOut' | translate }}
           </button>
         }
       </section>
 
-      <div class="forms">
-        <section class="card">
-          <header class="card-head">
-            <h2>{{ 'profile.editName' | translate }}</h2>
-            <p class="card-hint">{{ 'profile.editNameHint' | translate }}</p>
-          </header>
+      <div class="space-y-4">
+        <section class="ui-card ui-card-pad">
+          <h2 class="text-[15px] font-bold text-ink-900">{{ 'profile.editName' | translate }}</h2>
+          <p class="mt-1 text-[12.5px] text-ink-500">{{ 'profile.editNameHint' | translate }}</p>
 
-          <form class="form" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
-            <label class="field">
-              <span class="field-label">{{ 'profile.nameAr' | translate }}</span>
-              <input type="text" formControlName="fullNameAr" dir="rtl" />
+          <form
+            class="mt-4 space-y-3"
+            [formGroup]="profileForm"
+            (ngSubmit)="saveProfile()"
+            novalidate
+          >
+            <label class="ui-field">
+              <span class="ui-label">{{ 'profile.nameAr' | translate }}</span>
+              <input class="ui-input" type="text" formControlName="fullNameAr" dir="rtl" />
               @if (showError('fullNameAr', 'required')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.nameRequired' | translate
                 }}</span>
               } @else if (showError('fullNameAr', 'minlength')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.nameTooShort' | translate
                 }}</span>
               }
             </label>
 
-            <label class="field">
-              <span class="field-label">{{ 'profile.nameEn' | translate }}</span>
-              <input type="text" formControlName="fullNameEn" dir="ltr" />
+            <label class="ui-field">
+              <span class="ui-label">{{ 'profile.nameEn' | translate }}</span>
+              <input class="ui-input" type="text" formControlName="fullNameEn" dir="ltr" />
               @if (showError('fullNameEn', 'required')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.nameRequired' | translate
                 }}</span>
               } @else if (showError('fullNameEn', 'minlength')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.nameTooShort' | translate
                 }}</span>
               }
             </label>
 
             @if (profileError()) {
-              <p class="field-error-text" role="alert">{{ message(profileError()) }}</p>
+              <p class="text-[12px] text-danger" role="alert">{{ message(profileError()) }}</p>
             }
 
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary" [disabled]="savingProfile()">
+            <div class="flex justify-end">
+              <button type="submit" class="ui-btn ui-btn-primary" [disabled]="savingProfile()">
                 {{ savingProfile() ? ('common.saving' | translate) : ('common.save' | translate) }}
               </button>
             </div>
           </form>
         </section>
 
-        <section class="card">
-          <header class="card-head">
-            <h2>{{ 'profile.password' | translate }}</h2>
-            <p class="card-hint">{{ 'profile.passwordHint' | translate }}</p>
-          </header>
+        <section class="ui-card ui-card-pad">
+          <h2 class="text-[15px] font-bold text-ink-900">{{ 'profile.password' | translate }}</h2>
+          <p class="mt-1 text-[12.5px] text-ink-500">{{ 'profile.passwordHint' | translate }}</p>
 
-          <form class="form" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
-            <label class="field">
-              <span class="field-label">{{ 'profile.currentPassword' | translate }}</span>
+          <form
+            class="mt-4 space-y-3"
+            [formGroup]="passwordForm"
+            (ngSubmit)="changePassword()"
+            novalidate
+          >
+            <label class="ui-field">
+              <span class="ui-label">{{ 'profile.currentPassword' | translate }}</span>
               <input
+                class="ui-input"
                 type="password"
                 formControlName="currentPassword"
                 autocomplete="current-password"
               />
             </label>
 
-            <label class="field">
-              <span class="field-label">{{ 'profile.newPassword' | translate }}</span>
-              <input type="password" formControlName="newPassword" autocomplete="new-password" />
+            <label class="ui-field">
+              <span class="ui-label">{{ 'profile.newPassword' | translate }}</span>
+              <input
+                class="ui-input"
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+              />
               @if (showPasswordError('newPassword', 'passwordLength')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.passwordLength' | translate
                 }}</span>
               } @else if (showPasswordError('newPassword', 'passwordLetter')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.passwordLetter' | translate
                 }}</span>
               } @else if (showPasswordError('newPassword', 'passwordDigit')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.passwordDigit' | translate
                 }}</span>
               }
             </label>
 
-            <label class="field">
-              <span class="field-label">{{ 'profile.confirmPassword' | translate }}</span>
+            <label class="ui-field">
+              <span class="ui-label">{{ 'profile.confirmPassword' | translate }}</span>
               <input
+                class="ui-input"
                 type="password"
                 formControlName="confirmPassword"
                 autocomplete="new-password"
               />
               @if (showPasswordError('confirmPassword', 'mismatch')) {
-                <span class="field-error-text" role="alert">{{
+                <span class="text-[12px] text-danger" role="alert">{{
                   'profile.passwordMismatch' | translate
                 }}</span>
               }
             </label>
 
             @if (passwordError()) {
-              <p class="field-error-text" role="alert">{{ message(passwordError()) }}</p>
+              <p class="text-[12px] text-danger" role="alert">{{ message(passwordError()) }}</p>
             }
 
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary" [disabled]="savingPassword()">
+            <div class="flex justify-end">
+              <button type="submit" class="ui-btn ui-btn-primary" [disabled]="savingPassword()">
                 {{
                   savingPassword()
                     ? ('common.saving' | translate)
@@ -175,29 +199,25 @@
           </form>
         </section>
 
-        <section class="card">
-          <header class="card-head">
-            <h2>{{ 'profile.language' | translate }}</h2>
-            <p class="card-hint">{{ 'profile.languageHint' | translate }}</p>
-          </header>
-          <div class="lang-choices" role="group" [attr.aria-label]="'profile.language' | translate">
+        <section class="ui-card ui-card-pad">
+          <h2 class="text-[15px] font-bold text-ink-900">{{ 'profile.language' | translate }}</h2>
+          <p class="mt-1 text-[12.5px] text-ink-500">{{ 'profile.languageHint' | translate }}</p>
+          <div class="ui-seg mt-3" role="group" [attr.aria-label]="'profile.language' | translate">
             <button
               type="button"
-              class="lang-choice"
+              class="ui-seg-item"
               [attr.aria-pressed]="i18n.lang() === 'ar'"
               (click)="setLang('ar')"
             >
-              <span class="lang-native">العربية</span>
-              <span class="lang-note">{{ 'profile.languageAr' | translate }}</span>
+              العربية
             </button>
             <button
               type="button"
-              class="lang-choice"
+              class="ui-seg-item"
               [attr.aria-pressed]="i18n.lang() === 'en'"
               (click)="setLang('en')"
             >
-              <span class="lang-native">English</span>
-              <span class="lang-note">{{ 'profile.languageEn' | translate }}</span>
+              English
             </button>
           </div>
         </section>

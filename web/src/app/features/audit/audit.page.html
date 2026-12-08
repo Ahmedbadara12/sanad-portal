@@ -1,117 +1,148 @@
-<section class="page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">{{ 'nav.audit' | translate }}</p>
-      <h1>{{ 'audit.title' | translate }}</h1>
-      <p class="lede">{{ 'audit.subtitle' | translate }}</p>
+<section class="space-y-4 ui-enter">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
+        {{ 'nav.audit' | translate }}
+      </p>
+      <h1 class="mt-1 text-[22px] leading-tight font-bold text-ink-900 sm:text-[26px]">
+        {{ 'audit.title' | translate }}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] text-ink-500">{{ 'audit.subtitle' | translate }}</p>
     </div>
-    <div class="head-actions">
-      <button
-        type="button"
-        class="btn btn-primary"
-        [disabled]="exporting() || loading()"
-        (click)="export()"
-      >
-        {{ (exporting() ? 'audit.exporting' : 'audit.export') | translate }}
-      </button>
-    </div>
-  </header>
-
-  <section class="card filters" [attr.aria-label]="'audit.filters' | translate">
-    <div class="field">
-      <label class="field-label" for="audit-actor">{{ 'audit.actor' | translate }}</label>
-      <input
-        id="audit-actor"
-        type="search"
-        [formControl]="actor"
-        [placeholder]="'audit.actorPlaceholder' | translate"
-        autocomplete="off"
-      />
-    </div>
-
-    <div class="field">
-      <label class="field-label" for="audit-from">{{ 'audit.from' | translate }}</label>
-      <input
-        id="audit-from"
-        type="date"
-        [value]="fromFilter()"
-        (change)="setDate('from', $any($event.target).value)"
-      />
-    </div>
-
-    <div class="field">
-      <label class="field-label" for="audit-to">{{ 'audit.to' | translate }}</label>
-      <input
-        id="audit-to"
-        type="date"
-        [value]="toFilter()"
-        (change)="setDate('to', $any($event.target).value)"
-      />
-    </div>
-  </section>
-
-  <div class="chips" role="group" [attr.aria-label]="'audit.type' | translate">
     <button
       type="button"
-      class="chip"
-      [class.is-active]="typeFilter() === ''"
-      [attr.aria-pressed]="typeFilter() === ''"
-      (click)="setType('')"
+      class="ui-btn ui-btn-primary"
+      [disabled]="exporting() || loading()"
+      (click)="export()"
     >
-      {{ 'common.all' | translate }}
+      <sanad-icon name="download" [size]="16" />
+      {{ (exporting() ? 'audit.exporting' : 'audit.export') | translate }}
     </button>
-    @for (type of types; track type) {
+  </header>
+
+  <div class="ui-card ui-card-pad space-y-3" [attr.aria-label]="'audit.filters' | translate">
+    <div class="grid gap-3 sm:grid-cols-3">
+      <label class="ui-field">
+        <span class="ui-label" for="audit-actor">{{ 'audit.actor' | translate }}</span>
+        <input
+          id="audit-actor"
+          class="ui-input"
+          type="search"
+          [formControl]="actor"
+          [placeholder]="'audit.actorPlaceholder' | translate"
+          autocomplete="off"
+        />
+      </label>
+
+      <label class="ui-field">
+        <span class="ui-label" for="audit-from">{{ 'audit.from' | translate }}</span>
+        <input
+          id="audit-from"
+          class="ui-input"
+          type="date"
+          [value]="fromFilter()"
+          (change)="setDate('from', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="ui-field">
+        <span class="ui-label" for="audit-to">{{ 'audit.to' | translate }}</span>
+        <input
+          id="audit-to"
+          class="ui-input"
+          type="date"
+          [value]="toFilter()"
+          (change)="setDate('to', $any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5" role="group" [attr.aria-label]="'audit.type' | translate">
       <button
         type="button"
-        class="chip"
-        [class.is-active]="typeFilter() === type"
-        [attr.aria-pressed]="typeFilter() === type"
-        (click)="setType(type)"
+        class="ui-chip"
+        [attr.aria-pressed]="typeFilter() === ''"
+        (click)="setType('')"
       >
-        {{ 'audit.event.' + type | translate }}
+        {{ 'common.all' | translate }}
       </button>
-    }
+      @for (type of types; track type) {
+        <button
+          type="button"
+          class="ui-chip"
+          [attr.aria-pressed]="typeFilter() === type"
+          (click)="setType(type)"
+        >
+          {{ 'audit.event.' + type | translate }}
+        </button>
+      }
+    </div>
   </div>
 
   @if (loadError()) {
-    <div class="card state" role="alert">
-      <span class="state-icon" aria-hidden="true">!</span>
-      <p class="state-title">{{ 'common.error' | translate }}</p>
-      <p>{{ message(loadError()) }}</p>
-      <button type="button" class="btn btn-primary" (click)="goToPage(page())">
+    <div class="ui-card flex flex-col items-center gap-2 px-6 py-10 text-center" role="alert">
+      <sanad-icon name="circle-alert" [size]="24" class="text-danger" />
+      <p class="mt-1 text-[14px] font-semibold text-ink-900">{{ 'common.error' | translate }}</p>
+      <p class="text-[13px] text-ink-500">{{ message(loadError()) }}</p>
+      <button type="button" class="ui-btn ui-btn-primary mt-2" (click)="goToPage(page())">
         {{ 'common.retry' | translate }}
       </button>
     </div>
   } @else {
-    <div class="card table-card" [attr.aria-busy]="loading()">
+    <div class="ui-card overflow-hidden" [attr.aria-busy]="loading()">
       @if (loading()) {
-        <ul class="skeleton-rows">
+        <ul class="divide-y divide-line">
           @for (row of [1, 2, 3, 4, 5]; track row) {
-            <li class="skeleton-row">
-              <span class="skeleton line-sm"></span>
-              <span class="skeleton line-lg"></span>
-              <span class="skeleton line-sm"></span>
+            <li class="flex items-center gap-3 px-4 py-3.5">
+              <span class="ui-skeleton h-3 w-24"></span>
+              <span class="ui-skeleton h-3 flex-1"></span>
+              <span class="ui-skeleton h-3 w-16"></span>
             </li>
           }
         </ul>
       } @else if (rows().length === 0) {
-        <div class="state">
-          <span class="state-icon" aria-hidden="true">⌕</span>
-          <p class="state-title">{{ 'audit.empty' | translate }}</p>
-          <p>{{ 'audit.emptyHint' | translate }}</p>
+        <div class="flex flex-col items-center gap-2 px-6 py-12 text-center">
+          <sanad-icon name="search" [size]="26" class="text-ink-300" />
+          <p class="mt-1 text-[14px] font-semibold text-ink-900">{{ 'audit.empty' | translate }}</p>
+          <p class="max-w-sm text-[13px] text-ink-500">{{ 'audit.emptyHint' | translate }}</p>
           @if (filtered()) {
-            <button type="button" class="btn btn-ghost" (click)="clearFilters()">
+            <button type="button" class="ui-btn ui-btn-ghost mt-2" (click)="clearFilters()">
               {{ 'users.clearFilters' | translate }}
             </button>
           }
         </div>
       } @else {
-        <table class="data-table">
-          <caption class="visually-hidden">
-            {{
-              'audit.tableCaption' | translate
-            }}
-          </caption>
+        <!-- Phones get cards; the table only appears where there is room for it. -->
+        <ul class="divide-y divide-line md:hidden">
+          @for (row of rows(); track row.id) {
+            <li class="ui-reveal px-4 py-3.5" [style.--i]="$index">
+              <div class="flex items-start justify-between gap-2">
+                <a
+                  class="text-[13px] font-semibold text-brand-700 hover:underline"
+                  [routerLink]="['/requests', row.requestId]"
+                  >{{ row.reference }}</a
+                >
+                <span class="ui-badge bg-canvas text-ink-600">{{
+                  'audit.event.' + row.type | translate
+                }}</span>
+              </div>
+              <p class="mt-1 text-[13px] text-ink-700">{{ title(row) }}</p>
+              <p class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-ink-500">
+                <time [attr.datetime]="row.at">{{ format.date(row.at) }}</time>
+                <span aria-hidden="true">·</span>
+                <span>{{ actorName(row) }}</span>
+              </p>
+              @if (note(row); as noteText) {
+                <p class="mt-1.5 text-[12px] text-ink-500">{{ noteText }}</p>
+              }
+            </li>
+          }
+        </ul>
+
+        <table
+          class="ui-table hidden md:table"
+          [attr.aria-label]="'audit.tableCaption' | translate"
+        >
           <thead>
             <tr>
               <th scope="col">{{ 'audit.when' | translate }}</th>
@@ -124,29 +155,35 @@
           <tbody>
             @for (row of rows(); track row.id) {
               <tr>
-                <td [attr.data-label]="'audit.when' | translate" class="when">
+                <td class="whitespace-nowrap text-ink-600">
                   <time [attr.datetime]="row.at">{{ format.date(row.at) }}</time>
                 </td>
-                <td [attr.data-label]="'audit.event' | translate">
-                  <span class="event-chip" [attr.data-type]="row.type">{{
+                <td>
+                  <span class="ui-badge bg-canvas text-ink-600">{{
                     'audit.event.' + row.type | translate
                   }}</span>
                 </td>
-                <td [attr.data-label]="'audit.request' | translate" class="request-cell">
-                  <a [routerLink]="['/requests', row.requestId]" class="ref">{{ row.reference }}</a>
-                  <span class="request-title">{{ title(row) }}</span>
+                <td>
+                  <a
+                    class="block text-[12.5px] font-semibold text-brand-700 hover:underline"
+                    [routerLink]="['/requests', row.requestId]"
+                    >{{ row.reference }}</a
+                  >
+                  <span class="block max-w-[42ch] truncate text-[12px] text-ink-500">{{
+                    title(row)
+                  }}</span>
                 </td>
-                <td [attr.data-label]="'audit.actor' | translate">{{ actorName(row) }}</td>
-                <td [attr.data-label]="'audit.note' | translate" class="note">
-                  {{ note(row) || '—' }}
-                </td>
+                <td class="text-ink-700">{{ actorName(row) }}</td>
+                <td class="max-w-[38ch] text-ink-500">{{ note(row) || '—' }}</td>
               </tr>
             }
           </tbody>
         </table>
 
-        <footer class="pager">
-          <p class="pager-count">
+        <footer
+          class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3"
+        >
+          <p class="text-[12px] text-ink-500">
             {{
               'audit.showing'
                 | translate
@@ -157,23 +194,27 @@
                     }
             }}
           </p>
-          <div class="pager-controls">
+          <div class="flex items-center gap-1.5">
             <button
               type="button"
-              class="btn btn-ghost"
+              class="ui-btn ui-btn-ghost ui-btn-sm"
               [disabled]="page() <= 1"
               (click)="goToPage(page() - 1)"
             >
+              <sanad-icon name="chevron-left" [size]="15" class="rtl:rotate-180" />
               {{ 'common.previous' | translate }}
             </button>
-            <span class="pager-page">{{ page() }} / {{ totalPages() }}</span>
+            <span class="px-1 text-[12px] font-semibold text-ink-600 num"
+              >{{ format.number(page()) }} / {{ format.number(totalPages()) }}</span
+            >
             <button
               type="button"
-              class="btn btn-ghost"
+              class="ui-btn ui-btn-ghost ui-btn-sm"
               [disabled]="page() >= totalPages()"
               (click)="goToPage(page() + 1)"
             >
               {{ 'common.next' | translate }}
+              <sanad-icon name="chevron-right" [size]="15" class="rtl:rotate-180" />
             </button>
           </div>
         </footer>
