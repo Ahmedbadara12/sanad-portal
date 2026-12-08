@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Sanad.Api.Common;
 using Sanad.Api.Contracts;
 using Sanad.Api.Data;
+using Sanad.Api.Services;
 using Sanad.Api.Domain;
 
 namespace Sanad.Api.Endpoints;
@@ -293,6 +294,44 @@ public static class RequestsEndpoints
 
             return Results.NoContent();
         });
+
+        group.MapGet("/{id:int}/decision-letter", async (
+            int id, ClaimsPrincipal p, AppDbContext db, DecisionLetter letter) =>
+        {
+            if (!p.IsOfficer())
+                return ApiResults.Problem(403, "forbidden", "لا تملك صلاحية إصدار الخطاب.", "You cannot issue this letter.");
+
+            var request = await db.Requests.AsNoTracking()
+                .Include(r => r.Tenant)
+                .Include(r => r.Assignee)
+                .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == p.TenantId());
+            if (request is null) return ApiResults.Problem(404, "not_found", "الطلب غير موجود.", "Request not found.");
+            if (!letter.CanRender(request))
+                return ApiResults.Problem(409, "not_decided", "الخطاب يُصدر بعد القرار فقط.", "The letter is issued after a decision.");
+
+            var officer = request.Assignee
+                          ?? await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == p.UserId());
+            if (officer is null) return ApiResults.Problem(404, "not_found", "الموظف غير موجود.", "Officer not found.");
+
+            var pdf = letter.Render(request, officer);
+            return Results.File(pdf, "application/pdf", $"{request.Reference}.pdf");
+        });
+
+        // Public verification: the reference, the decision and the date, and nothing else.
+        app.MapGet("/api/verify/{reference}", async (string reference, AppDbContext db) =>
+        {
+            var request = await db.Requests.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Reference == reference);
+            if (request is null || request.Status is not (RequestStatus.Approved or RequestStatus.Rejected))
+                return ApiResults.Problem(404, "not_found", "لا يوجد خطاب بهذا المرجع.", "No letter with that reference.");
+
+            return Results.Ok(new
+            {
+                reference = request.Reference,
+                decision = request.Status == RequestStatus.Approved ? "approved" : "rejected",
+                decidedAt = (request.DecidedAt ?? request.UpdatedAt).ToString("yyyy-MM-dd"),
+            });
+        }).AllowAnonymous().WithTags("Requests");
 
         app.MapGet("/api/attachments/{id:int}", async (int id, ClaimsPrincipal p, AppDbContext db) =>
         {
