@@ -103,7 +103,7 @@ public static class AiEndpoints
         });
 
         group.MapPost("/assist/stream", async (
-            AssistBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, HttpContext http, CancellationToken ct) =>
+            AssistBody body, string? model, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, HttpContext http, CancellationToken ct) =>
         {
             if (!p.IsOfficer()) return Results.Forbid();
 
@@ -122,7 +122,7 @@ public static class AiEndpoints
 
             try
             {
-                await foreach (var piece in assistant.StreamAssistAsync(request, body.Language ?? "ar", ct))
+                await foreach (var piece in assistant.StreamAssistAsync(request, body.Language ?? "ar", ct, p.Role() is "Admin" ? model : null))
                 {
                     await http.Response.WriteAsync(
                         "data: " + JsonSerializer.Serialize(new { delta = piece }) + "\n\n", ct);

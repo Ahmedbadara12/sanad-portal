@@ -26,7 +26,7 @@ public class AiAssistantTests
         public Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct) =>
             Task.FromResult((200, string.Empty));
 
-        public async IAsyncEnumerable<string> StreamAsync(string instruction, string payload, CancellationToken ct)
+        public async IAsyncEnumerable<string> StreamAsync(string instruction, string payload, CancellationToken ct, string? model = null)
         {
             yield return string.Empty;
             await Task.CompletedTask;

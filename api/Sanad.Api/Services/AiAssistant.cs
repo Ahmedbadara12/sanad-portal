@@ -90,7 +90,8 @@ public sealed class AiAssistant
         };
     }
 
-    public IAsyncEnumerable<string> StreamAssistAsync(ServiceRequest request, string language, CancellationToken ct)
+    public IAsyncEnumerable<string> StreamAssistAsync(
+        ServiceRequest request, string language, CancellationToken ct, string? model = null)
     {
         var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
         var instruction = arabic
@@ -108,11 +109,23 @@ public sealed class AiAssistant
               missingDocuments (array of document names that are missing, empty when nothing is missing).
               Put draftReply first so the reply can be shown while it is still being written, and output nothing outside the JSON.
               """;
-        return _model.StreamAsync(instruction, Payload(request, arabic), ct);
+        return _model.StreamAsync(instruction, Payload(request, arabic), ct, model);
     }
 
+    /// <summary>The fields a draft actually needs. The full timeline made the model read for
+    /// twenty seconds before its first word, so only the last two entries go in.</summary>
     private static string Payload(ServiceRequest request, bool arabic)
     {
+        static string Clip(string? value, int max) =>
+            string.IsNullOrWhiteSpace(value) ? "none"
+            : value.Length <= max ? value : value[..max] + "…";
+
+        var items = request.Items.Count == 0
+            ? "none"
+            : string.Join("; ", request.Items.Select(i =>
+                $"{i.DescriptionAr} x{i.Quantity} = {(i.Quantity * i.UnitPrice).ToString(CultureInfo.InvariantCulture)}"));
+        var itemTotal = request.Items.Sum(i => i.Quantity * i.UnitPrice);
+
         var lines = new List<string>
         {
             $"reference: {request.Reference}",
@@ -121,35 +134,32 @@ public sealed class AiAssistant
             $"current_priority: {request.Priority}",
             $"title_ar: {request.TitleAr}",
             $"title_en: {request.TitleEn}",
-            $"description_ar: {request.DescriptionAr}",
-            $"description_en: {request.DescriptionEn}",
+            $"description_ar: {Clip(request.DescriptionAr, 500)}",
+            $"description_en: {Clip(request.DescriptionEn, 500)}",
             $"amount: {(request.Amount.HasValue ? request.Amount.Value.ToString(CultureInfo.InvariantCulture) : "none")}",
-            $"submitted_at: {request.SubmittedAt?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "not submitted"}",
             $"due_at: {request.DueAt?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "none"}",
-            $"requester: {(arabic ? request.Requester?.FullNameAr : request.Requester?.FullNameEn) ?? "unknown"}",
             "attachments: " + (request.Attachments.Count == 0
                 ? "none"
-                : string.Join("; ", request.Attachments.Select(a => $"{a.FileName} ({a.ContentType}, {a.SizeBytes} bytes)"))),
-            "line_items: " + (request.Items.Count == 0
-                ? "none"
-                : string.Join("; ", request.Items.Select(i => $"{i.DescriptionAr} x{i.Quantity}"))),
+                : string.Join("; ", request.Attachments.Select(a => a.FileName))),
+            $"line_items: {items}",
+            $"line_items_total: {itemTotal.ToString(CultureInfo.InvariantCulture)}",
         };
 
-        var conversation = request.Events
+        var recent = request.Events
             .OrderBy(e => e.CreatedAt)
-            .TakeLast(10)
-            .Select(e => $"- {e.CreatedAt:yyyy-MM-dd HH:mm} {e.Type} ({(arabic ? e.ActorNameAr : e.ActorNameEn)}): {(arabic ? e.NoteAr : e.NoteEn)}")
+            .TakeLast(2)
+            .Select(e => $"- {e.CreatedAt:yyyy-MM-dd HH:mm} {e.Type}: {Clip(arabic ? e.NoteAr : e.NoteEn, 160)}")
             .ToList();
-        var comments = request.Comments
+        var recentComments = request.Comments
             .OrderBy(c => c.CreatedAt)
-            .TakeLast(10)
-            .Select(c => $"- {c.CreatedAt:yyyy-MM-dd HH:mm} {c.AuthorRole} ({(arabic ? c.AuthorNameAr : c.AuthorNameEn)}): {c.Body}")
+            .TakeLast(2)
+            .Select(c => $"- {c.CreatedAt:yyyy-MM-dd HH:mm} {c.AuthorRole}: {Clip(c.Body, 160)}")
             .ToList();
 
-        lines.Add("timeline:");
-        lines.AddRange(conversation.Count == 0 ? ["- none"] : conversation);
-        lines.Add("comments:");
-        lines.AddRange(comments.Count == 0 ? ["- none"] : comments);
+        lines.Add("recent_timeline:");
+        lines.AddRange(recent.Count == 0 ? ["- none"] : recent);
+        lines.Add("recent_comments:");
+        lines.AddRange(recentComments.Count == 0 ? ["- none"] : recentComments);
         lines.Add($"ui_language: {(arabic ? "ar" : "en")}");
         return string.Join('\n', lines);
     }

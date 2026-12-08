@@ -16,7 +16,7 @@ public interface IAiModel
     Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct);
 
     /// <summary>Same prompt as CompleteJsonAsync, streamed: yields text pieces as they arrive.</summary>
-    IAsyncEnumerable<string> StreamAsync(string instruction, string payload, CancellationToken ct);
+    IAsyncEnumerable<string> StreamAsync(string instruction, string payload, CancellationToken ct, string? model = null);
     Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct);
 }
 
@@ -157,7 +157,8 @@ public sealed class GeminiModel : IAiModel
 
         var client = _factory.CreateClient("gemini");
         var order = new List<string>();
-        if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
+        if (!string.IsNullOrWhiteSpace(model)) order.Add(model.Trim());
+        else if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
         foreach (var name in _candidates)
         {
             if (!order.Contains(name, StringComparer.OrdinalIgnoreCase)) order.Add(name);
@@ -300,13 +301,15 @@ public sealed class GeminiModel : IAiModel
     }
 
     public async IAsyncEnumerable<string> StreamAsync(
-        string instruction, string payload, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+        string instruction, string payload, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct,
+        string? model = null)
     {
         if (!IsConfigured) throw new AiNotConfiguredException();
 
         var client = _factory.CreateClient("gemini");
         var order = new List<string>();
-        if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
+        if (!string.IsNullOrWhiteSpace(model)) order.Add(model.Trim());
+        else if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
         foreach (var name in _candidates)
         {
             if (!order.Contains(name, StringComparer.OrdinalIgnoreCase)) order.Add(name);
