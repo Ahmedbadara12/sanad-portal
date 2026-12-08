@@ -25,6 +25,7 @@ jobs:
           dotnet-version: '8.0.x'
       - run: dotnet restore Sanad.Api/Sanad.Api.csproj
       - run: dotnet build Sanad.Api/Sanad.Api.csproj --no-restore -c Release
+      - run: dotnet test Sanad.Api.Tests/Sanad.Api.Tests.csproj -c Release --nologo
 
   web:
     name: Web lint, typecheck, unit, build
