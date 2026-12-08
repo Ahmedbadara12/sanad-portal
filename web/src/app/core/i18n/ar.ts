@@ -482,4 +482,19 @@ export const ar: Record<string, string> = {
   'detail.commentHint': 'كل من يرى هذا الطلب يمكنه قراءة المحادثة.',
   'detail.addComment': 'تعليق',
   'common.delete': 'حذف',
+
+  'verify.title': 'التحقق من خطاب قرار',
+  'verify.subtitle':
+    'أدخل رقم المرجع المطبوع على الخطاب، أو امسح رمز الاستجابة السريعة الموجود عليه.',
+  'verify.reference': 'رقم المرجع',
+  'verify.placeholder': 'SND-2026-0021',
+  'verify.check': 'تحقق',
+  'verify.checking': 'جارٍ التحقق…',
+  'verify.approved': 'قرار: قبول الطلب',
+  'verify.rejected': 'قرار: رفض الطلب',
+  'verify.issuedOn': 'تاريخ الإصدار:',
+  'verify.matches':
+    'هذا المرجع مطابق لخطاب صادر من المنصة. الصفحة تعرض المرجع والقرار وتاريخه فقط.',
+  'verify.missing': 'لا يوجد خطاب بهذا المرجع. تحقق من الرقم ثم أعد المحاولة.',
+  'verify.error': 'تعذّر التحقق الآن. أعد المحاولة بعد لحظات.',
 };

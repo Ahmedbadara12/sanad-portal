@@ -135,6 +135,8 @@ public sealed class DecisionLetter
 
     private void EnsureFonts()
     {
+        QuestPDF.Settings.License = LicenseType.Community;
+
         if (_fontsReady) return;
         lock (FontGate)
         {

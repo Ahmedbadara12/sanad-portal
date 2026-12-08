@@ -487,4 +487,18 @@ export const en: Record<string, string> = {
   'detail.commentHint': 'Everyone on this request can read the thread.',
   'detail.addComment': 'Comment',
   'common.delete': 'Delete',
+
+  'verify.title': 'Verify a decision letter',
+  'verify.subtitle': 'Enter the reference printed on the letter, or scan the QR code on it.',
+  'verify.reference': 'Reference',
+  'verify.placeholder': 'SND-2026-0021',
+  'verify.check': 'Verify',
+  'verify.checking': 'Checking…',
+  'verify.approved': 'Decision: approved',
+  'verify.rejected': 'Decision: rejected',
+  'verify.issuedOn': 'Issued on:',
+  'verify.matches':
+    'This reference matches a letter issued by the platform. The page shows the reference, the decision and its date only.',
+  'verify.missing': 'No letter has this reference. Check the number and try again.',
+  'verify.error': 'Verification is unavailable right now. Try again in a moment.',
 };

@@ -1,0 +1,42 @@
+<main class="verify" id="main">
+  <section class="card" aria-labelledby="verify-title">
+    <div class="head">
+      <div>
+        <h1 id="verify-title">{{ 'verify.title' | translate }}</h1>
+        <p class="sub">{{ 'verify.subtitle' | translate }}</p>
+      </div>
+    </div>
+
+    <form class="row" (ngSubmit)="check()">
+      <label for="verify-ref" class="sr-only">{{ 'verify.reference' | translate }}</label>
+      <input
+        id="verify-ref"
+        name="reference"
+        class="input"
+        [placeholder]="'verify.placeholder' | translate"
+        [ngModel]="reference()"
+        (ngModelChange)="reference.set($event)"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="btn" type="submit" [disabled]="state() === 'loading'">
+        {{ (state() === 'loading' ? 'verify.checking' : 'verify.check') | translate }}
+      </button>
+    </form>
+
+    @if (state() === 'found' && result(); as found) {
+      <div class="result" role="status">
+        <p class="ref">{{ found.reference }}</p>
+        <p class="decision" [class.approved]="approved()" [class.rejected]="!approved()">
+          {{ (approved() ? 'verify.approved' : 'verify.rejected') | translate }}
+        </p>
+        <p class="date">{{ 'verify.issuedOn' | translate }} {{ found.decidedAt }}</p>
+        <p class="note">{{ 'verify.matches' | translate }}</p>
+      </div>
+    } @else if (state() === 'missing') {
+      <p class="empty" role="status">{{ 'verify.missing' | translate }}</p>
+    } @else if (state() === 'error') {
+      <p class="empty" role="alert">{{ 'verify.error' | translate }}</p>
+    }
+  </section>
+</main>

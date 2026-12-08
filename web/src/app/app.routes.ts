@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'verify',
+    title: 'التحقق من خطاب · سند',
+    loadComponent: () => import('./features/verify/verify.page').then((m) => m.VerifyPage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./features/shell/app-shell').then((m) => m.AppShell),

@@ -25,6 +25,7 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<IAiModel, GeminiModel>();
 builder.Services.AddScoped<AiAssistant>();
+builder.Services.AddSingleton<DecisionLetter>();
 
 // ---------- data ----------
 var dbPath = Environment.GetEnvironmentVariable("DB_PATH");
