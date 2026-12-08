@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Sanad.Api.Common;
 using Sanad.Api.Data;
+using Sanad.Api.Domain;
 using Sanad.Api.Services;
 
 namespace Sanad.Api.Endpoints;
