@@ -112,7 +112,7 @@ public static class AiEndpoints
                             && (r.Status == RequestStatus.Submitted || r.Status == RequestStatus.InReview))
                 .OrderBy(r => r.DueAt ?? DateTimeOffset.MaxValue)
                 .ThenBy(r => r.SubmittedAt ?? r.CreatedAt)
-                .Take(15)
+                .Take(8)
                 .ToListAsync(ct);
 
             if (queue.Count == 0) return Results.Ok(new TriageResult([]));

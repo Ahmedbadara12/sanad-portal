@@ -87,14 +87,14 @@ public sealed class AiAssistant
         var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
         var instruction = arabic
             ? """
-              أنت تساعد موظف اعتماد على ترتيب قائمة انتظاره. لكل طلب، اذكر في سطر واحد سبب أهميته الآن، مستنداً فقط إلى البيانات المعطاة.
-              أعد JSON فقط بالمفاتيح: items (مصفوفة من {reference, reason, urgency}) حيث reason سطر عربي واحد لا يتجاوز 14 كلمة،
-              وurgency واحدة من high أو normal أو low. لا تخترع أرقاماً ولا مواعيد غير موجودة. إن لم يكن هناك سبب واضح فاكتب ذلك بصراحة.
+              رتّب قائمة انتظار موظف اعتماد. لكل طلب سطر واحد يشرح أهميته الآن من البيانات المعطاة فقط.
+              أعد JSON فقط: {"items":[{"reference":"...","reason":"سطر عربي قصير","urgency":"high|normal|low"}]}.
+              لا تخترع أرقاماً أو مواعيد.
               """
             : """
-              You help an approvals officer order their queue. For each request, give one line on why it needs attention now, using only the data given.
-              Answer with JSON only, keys: items (array of {reference, reason, urgency}) where reason is one English line of at most 14 words,
-              and urgency is high, normal or low. Never invent numbers or dates. If there is no clear reason, say so plainly.
+              Order an approvals officer's queue. For each request give one short line on why it needs attention now, from the data given only.
+              Answer with JSON only: {"items":[{"reference":"...","reason":"one short line","urgency":"high|normal|low"}]}.
+              Never invent numbers or dates.
               """;
 
         var lines = new List<string> { "queue:" };
