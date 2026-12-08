@@ -157,8 +157,7 @@ public sealed class GeminiModel : IAiModel
 
         var client = _factory.CreateClient("gemini");
         var order = new List<string>();
-        if (!string.IsNullOrWhiteSpace(model)) order.Add(model.Trim());
-        else if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
+        if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
         foreach (var name in _candidates)
         {
             if (!order.Contains(name, StringComparer.OrdinalIgnoreCase)) order.Add(name);
