@@ -24,6 +24,7 @@ public static class AiEndpoints
         {
             configured = assistant.IsConfigured,
             model = assistant.IsConfigured ? assistant.ModelName : null,
+            lastUpstreamStatus = assistant.IsConfigured ? assistant.LastUpstreamStatus : null,
         }));
 
         group.MapPost("/assist", async (

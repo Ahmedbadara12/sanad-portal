@@ -18,6 +18,7 @@ public class AiAssistantTests
 
         public bool IsConfigured { get; }
         public string Model => "test-model";
+        public int? LastUpstreamStatus => null;
         public string LastInstruction { get; private set; } = "";
         public string LastPayload { get; private set; } = "";
 
