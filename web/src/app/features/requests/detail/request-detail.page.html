@@ -403,6 +403,31 @@
                 }
                 @if (assist(); as result) {
                   <div class="mt-2 space-y-1.5">
+                    @if (amountCheck(); as check) {
+                      <div class="rounded-md border border-line bg-surface px-2 py-1.5">
+                        <p class="m-0 text-[11px] font-medium uppercase tracking-wide text-ink-500">
+                          {{ 'ai.checks' | translate }}
+                        </p>
+                        <p class="m-0 mt-1 flex items-start gap-1.5 text-[12px] leading-5">
+                          <span
+                            class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
+                            [style.background]="check.matches ? 'var(--color-success)' : 'var(--color-warning)'"
+                            [attr.aria-hidden]="true"
+                          ></span>
+                          <span [class]="check.matches ? 'text-ink-700' : 'text-ink-700'">
+                            {{ 'ai.checkAmount' | translate }}:
+                            @if (check.matches) {
+                              {{ 'ai.checkAgree' | translate }} — {{ check.amount | number: '1.2-2' }}
+                            } @else {
+                              {{ 'ai.checkMismatch' | translate }} — {{ 'ai.claimed' | translate }}
+                              {{ check.amount | number: '1.2-2' }},
+                              {{ 'ai.lineItems' | translate }}
+                              {{ check.total | number: '1.2-2' }}
+                            }
+                          </span>
+                        </p>
+                      </div>
+                    }
                     <div class="flex flex-wrap gap-1.5">
                       <span class="chip"
                         >{{ 'ai.type' | translate }}: {{ result.suggestedType }}</span

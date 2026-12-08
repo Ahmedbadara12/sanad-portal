@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,7 +37,7 @@ import { PriorityBadge, StatusBadge } from '../../../shared/ui/status-badge';
 
 @Component({
   selector: 'app-request-detail-page',
-  imports: [TranslatePipe, StatusBadge, PriorityBadge, ReactiveFormsModule, SanadIcon],
+  imports: [TranslatePipe, StatusBadge, PriorityBadge, ReactiveFormsModule, SanadIcon, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './request-detail.page.html',
   styleUrl: './request-detail.page.scss',
@@ -228,6 +229,14 @@ export class RequestDetailPage {
   readonly itemsTotal = computed(() =>
     (this.detail()?.items ?? []).reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
   );
+
+  /** The claimed value against the line items: computed here, never asked of the model. */
+  readonly amountCheck = computed(() => {
+    const amount = this.detail()?.amount ?? null;
+    if (amount === null) return null;
+    const total = this.itemsTotal();
+    return { amount, total, matches: Math.abs(amount - total) < 0.01 };
+  });
 
   constructor() {
     this.ai.loadStatus();

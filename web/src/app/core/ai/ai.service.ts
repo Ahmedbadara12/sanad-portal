@@ -56,10 +56,16 @@ export class AiService {
 
   loadStatus(): void {
     if (this.status()) return;
-    this.api.get<AiStatus>('/api/ai/status').subscribe({
-      next: (status) => this.status.set(status),
-      error: () => this.status.set({ configured: false, model: null }),
-    });
+    // Free hosting cold-starts: one failed probe must not hide the assistant for the whole visit.
+    const probe = (attempt: number) =>
+      this.api.get<AiStatus>('/api/ai/status').subscribe({
+        next: (status) => this.status.set(status),
+        error: () => {
+          if (attempt < 2) setTimeout(() => probe(attempt + 1), 1500);
+          else this.status.set({ configured: false, model: null });
+        },
+      });
+    probe(1);
   }
 
   assist(requestId: number, language: string): Observable<AssistResult> {
