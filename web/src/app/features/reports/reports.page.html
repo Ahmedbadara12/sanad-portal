@@ -36,22 +36,20 @@
     <div class="grid gap-3 sm:grid-cols-2 sm:max-w-md">
       <div class="ui-field">
         <label class="ui-label" for="report-from">{{ 'audit.from' | translate }}</label>
-        <input
-          class="ui-input"
-          id="report-from"
-          type="date"
+        <sanad-date-field
+          fieldId="report-from"
           [value]="from()"
-          (change)="setDate('from', $any($event.target).value)"
+          [ariaLabel]="'audit.from' | translate"
+          (valueChange)="setDate('from', $event)"
         />
       </div>
       <div class="ui-field">
         <label class="ui-label" for="report-to">{{ 'audit.to' | translate }}</label>
-        <input
-          class="ui-input"
-          id="report-to"
-          type="date"
+        <sanad-date-field
+          fieldId="report-to"
           [value]="to()"
-          (change)="setDate('to', $any($event.target).value)"
+          [ariaLabel]="'audit.to' | translate"
+          (valueChange)="setDate('to', $event)"
         />
       </div>
     </div>
@@ -136,6 +134,35 @@
         }}</span>
       </div>
     </div>
+
+    <section class="ui-card">
+      <header
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
+      >
+        <h2 class="text-[13px] font-semibold text-ink-900">{{ 'reports.volume' | translate }}</h2>
+        <div class="flex flex-wrap items-center gap-3 text-[11.5px] text-ink-600">
+          @for (item of volumeSeries(); track item.label) {
+            <span class="inline-flex items-center gap-1.5">
+              <span
+                class="size-2 rounded-full"
+                [style.background-color]="item.color"
+                aria-hidden="true"
+              ></span>
+              {{ item.label }}
+            </span>
+          }
+        </div>
+      </header>
+      <div class="px-3 py-3 sm:px-4">
+        <sanad-chart
+          kind="line"
+          [labels]="volumeLabels()"
+          [series]="volumeSeries()"
+          [label]="'reports.volume' | translate"
+          [height]="230"
+        />
+      </div>
+    </section>
 
     <div class="grid gap-3 lg:grid-cols-2">
       <section class="ui-card">

@@ -4,13 +4,14 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  computed,
   effect,
   inject,
   input,
   viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Chart, ChartConfiguration, ChartData, registerables } from 'chart.js';
+import { Chart, ChartConfiguration, ChartData, ChartDataset, registerables } from 'chart.js';
 import { FormatService } from '../../core/format/format.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 
@@ -19,6 +20,12 @@ Chart.register(...registerables);
 export interface ChartPoint {
   label: string;
   value: number;
+}
+
+export interface ChartSeries {
+  label: string;
+  values: number[];
+  color: string;
 }
 
 const PALETTES: Record<string, string[]> = {
@@ -40,6 +47,16 @@ const PALETTES: Record<string, string[]> = {
   template: `
     <div class="relative w-full" [style.height.px]="height()">
       <canvas #canvas role="img" [attr.aria-label]="label()"></canvas>
+      @if (isEmpty()) {
+        <div
+          class="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-lg bg-canvas/70 px-3 text-center"
+        >
+          <span class="text-[12.5px] font-medium text-ink-600">{{
+            'charts.empty' | translate
+          }}</span>
+          <span class="text-[11.5px] text-ink-500">{{ 'charts.emptyHint' | translate }}</span>
+        </div>
+      }
     </div>
     <details class="mt-1.5">
       <summary class="cursor-pointer text-[11.5px] text-ink-500">
@@ -53,10 +70,10 @@ const PALETTES: Record<string, string[]> = {
           </tr>
         </thead>
         <tbody>
-          @for (point of points(); track point.label) {
+          @for (row of tableRows(); track row.label) {
             <tr>
-              <td>{{ point.label }}</td>
-              <td class="num text-end">{{ format.number(point.value) }}</td>
+              <td>{{ row.label }}</td>
+              <td class="num text-end">{{ format.number(row.value) }}</td>
             </tr>
           }
         </tbody>
@@ -65,8 +82,10 @@ const PALETTES: Record<string, string[]> = {
   `,
 })
 export class SanadChart implements AfterViewInit, OnDestroy {
-  readonly kind = input.required<'doughnut' | 'bar'>();
-  readonly points = input.required<ChartPoint[]>();
+  readonly kind = input.required<'doughnut' | 'bar' | 'line'>();
+  readonly points = input<ChartPoint[]>([]);
+  readonly labels = input<string[]>([]);
+  readonly series = input<ChartSeries[]>([]);
   readonly label = input.required<string>();
   readonly height = input(220);
   readonly palette = input<'brand' | 'status' | 'priority'>('brand');
@@ -77,10 +96,33 @@ export class SanadChart implements AfterViewInit, OnDestroy {
   private chart?: Chart;
   private ready = false;
 
+  /** A window with nothing in it gets a written empty state, never an invented line. */
+  readonly isEmpty = computed(() => {
+    if (this.kind() === 'line') {
+      return this.series().every((item) => item.values.every((value) => value === 0));
+    }
+    return this.points().length === 0;
+  });
+
+  readonly tableRows = computed<ChartPoint[]>(() => {
+    if (this.kind() === 'line') {
+      const labels = this.labels();
+      return this.series().flatMap((item) =>
+        item.values.map((value, index) => ({
+          label: `${labels[index] ?? ''} · ${item.label}`,
+          value,
+        })),
+      );
+    }
+    return this.points();
+  });
+
   constructor() {
     // Redraw when the numbers or the language change; Chart.js animates the change.
     effect(() => {
       this.points();
+      this.series();
+      this.labels();
       this.i18n.lang();
       if (this.ready) this.draw();
     });
@@ -99,6 +141,12 @@ export class SanadChart implements AfterViewInit, OnDestroy {
     const element = this.canvas()?.nativeElement;
     if (!element) return;
 
+    if (this.isEmpty()) {
+      this.chart?.destroy();
+      this.chart = undefined;
+      return;
+    }
+
     const rtl = document.documentElement.dir === 'rtl';
     const lang = this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-US';
     const numbers = new Intl.NumberFormat(lang);
@@ -108,27 +156,8 @@ export class SanadChart implements AfterViewInit, OnDestroy {
     const family =
       getComputedStyle(document.body).fontFamily || 'IBM Plex Sans Arabic, system-ui, sans-serif';
 
-    const data: ChartData = {
-      labels: points.map((point) => point.label),
-      datasets: [
-        {
-          data: points.map((point) => point.value),
-          backgroundColor:
-            this.kind() === 'doughnut'
-              ? points.map((_, index) => colours[index % colours.length])
-              : colours[0],
-          hoverBackgroundColor:
-            this.kind() === 'doughnut'
-              ? points.map((_, index) => colours[index % colours.length])
-              : (colours[1] ?? colours[0]),
-          borderWidth: 0,
-          borderRadius: this.kind() === 'bar' ? 8 : 0,
-          barThickness: this.kind() === 'bar' ? 14 : undefined,
-          spacing: this.kind() === 'doughnut' ? 2 : 0,
-          hoverOffset: this.kind() === 'doughnut' ? 6 : 0,
-        },
-      ],
-    };
+    const data: ChartData = this.buildData(colours, points, element);
+    const total = points.reduce((sum, point) => sum + point.value, 0);
 
     const config = {
       type: this.kind(),
@@ -139,7 +168,10 @@ export class SanadChart implements AfterViewInit, OnDestroy {
         maintainAspectRatio: false,
         animation: reduceMotion ? false : { duration: 650, easing: 'easeOutQuart' },
         layout: { padding: 4 },
-        interaction: { mode: 'nearest', intersect: false },
+        interaction: {
+          mode: this.kind() === 'line' ? 'index' : 'nearest',
+          intersect: false,
+        },
         cutout: this.kind() === 'doughnut' ? '70%' : undefined,
         plugins: {
           legend: { display: false },
@@ -154,12 +186,12 @@ export class SanadChart implements AfterViewInit, OnDestroy {
             titleFont: { family, size: 12, weight: 600 },
             bodyFont: { family, size: 12 },
             callbacks: {
-              label: (item: { raw: unknown }) =>
-                `${numbers.format(Number(item.raw))} · ${
-                  Math.round(
-                    (Number(item.raw) / points.reduce((sum, p) => sum + p.value, 0)) * 100,
-                  ) || 0
-                }%`,
+              label: (item: { raw: unknown }) => {
+                const value = Number(item.raw);
+                if (this.kind() !== 'doughnut') return numbers.format(value);
+                const share = total === 0 ? 0 : Math.round((value / total) * 100);
+                return `${numbers.format(value)} · ${numbers.format(share)}%`;
+              },
             },
           },
         },
@@ -183,7 +215,34 @@ export class SanadChart implements AfterViewInit, OnDestroy {
                   },
                 },
               }
-            : {},
+            : this.kind() === 'line'
+              ? {
+                  x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: {
+                      color: '#43554e',
+                      font: { family, size: 11 },
+                      maxRotation: 0,
+                      autoSkip: true,
+                      maxTicksLimit: 6,
+                    },
+                  },
+                  y: {
+                    beginAtZero: true,
+                    position: rtl ? 'right' : 'left',
+                    grid: { color: 'rgba(15, 107, 87, 0.08)' },
+                    border: { display: false },
+                    ticks: {
+                      color: '#43554e',
+                      font: { family, size: 11 },
+                      precision: 0,
+                      maxTicksLimit: 5,
+                      callback: (value: string | number) => numbers.format(Number(value)),
+                    },
+                  },
+                }
+              : {},
       },
     } as unknown as ChartConfiguration;
 
@@ -196,5 +255,72 @@ export class SanadChart implements AfterViewInit, OnDestroy {
       return;
     }
     this.chart = new Chart(element, config);
+  }
+
+  private buildData(
+    colours: string[],
+    points: ChartPoint[],
+    element: HTMLCanvasElement,
+  ): ChartData {
+    if (this.kind() === 'line') {
+      const area = element.clientHeight || this.height();
+      return {
+        labels: this.labels(),
+        datasets: this.series().map((item) => ({
+          label: item.label,
+          data: item.values,
+          borderColor: item.color,
+          backgroundColor: this.areaFill(element, item.color, area),
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: item.color,
+          pointHoverBorderColor: '#ffffff',
+          pointHoverBorderWidth: 2,
+        })) as ChartDataset[],
+      };
+    }
+
+    return {
+      labels: points.map((point) => point.label),
+      datasets: [
+        {
+          data: points.map((point) => point.value),
+          backgroundColor:
+            this.kind() === 'doughnut'
+              ? points.map((_, index) => colours[index % colours.length])
+              : colours[0],
+          hoverBackgroundColor:
+            this.kind() === 'doughnut'
+              ? points.map((_, index) => colours[index % colours.length])
+              : (colours[1] ?? colours[0]),
+          borderWidth: 0,
+          borderRadius: this.kind() === 'bar' ? 8 : 0,
+          barThickness: this.kind() === 'bar' ? 14 : undefined,
+          spacing: this.kind() === 'doughnut' ? 2 : 0,
+          hoverOffset: this.kind() === 'doughnut' ? 6 : 0,
+        },
+      ],
+    };
+  }
+
+  /** Soft area fill under a line: the series colour fading out by the baseline. */
+  private areaFill(element: HTMLCanvasElement, colour: string, height: number): CanvasGradient {
+    const context = element.getContext('2d');
+    if (!context) return colour as unknown as CanvasGradient;
+    const gradient = context.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, this.withAlpha(colour, 0.24));
+    gradient.addColorStop(1, this.withAlpha(colour, 0.02));
+    return gradient;
+  }
+
+  private withAlpha(hex: string, alpha: number): string {
+    const value = hex.replace('#', '');
+    const red = parseInt(value.slice(0, 2), 16);
+    const green = parseInt(value.slice(2, 4), 16);
+    const blue = parseInt(value.slice(4, 6), 16);
+    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
   }
 }

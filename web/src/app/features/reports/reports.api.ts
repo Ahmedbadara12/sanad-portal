@@ -22,6 +22,7 @@ export interface Report {
   byPriority: CountRow[];
   byType: CountRow[];
   topRequesters: { nameAr: string; nameEn: string; count: number }[];
+  dailyVolume: { date: string; submitted: number; decided: number }[];
 }
 
 @Injectable({ providedIn: 'root' })

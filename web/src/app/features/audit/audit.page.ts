@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { SanadDateField } from '../../shared/ui/date-field';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import { FormatService } from '../../core/format/format.service';
@@ -27,7 +28,7 @@ const EVENT_TYPES = [
  */
 @Component({
   selector: 'app-audit-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, SanadIcon],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, SanadIcon, SanadDateField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './audit.page.html',
 })

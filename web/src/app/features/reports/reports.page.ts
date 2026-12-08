@@ -5,7 +5,8 @@ import { SanadIcon } from '../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '../../core/api/api-error';
 import { FormatService } from '../../core/format/format.service';
-import { ChartPoint, SanadChart } from '../../shared/ui/chart';
+import { ChartPoint, ChartSeries, SanadChart } from '../../shared/ui/chart';
+import { SanadDateField } from '../../shared/ui/date-field';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { CountRow, Report, ReportsApi } from './reports.api';
@@ -18,7 +19,7 @@ type Preset = '30' | '90' | '365';
  */
 @Component({
   selector: 'app-reports-page',
-  imports: [TranslatePipe, SanadIcon, SanadChart],
+  imports: [TranslatePipe, SanadIcon, SanadChart, SanadDateField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reports.page.html',
   styleUrl: './reports.page.scss',
@@ -65,6 +66,26 @@ export class ReportsPage {
       value: row.count,
     })),
   );
+
+  readonly volumeLabels = computed<string[]>(() =>
+    (this.report()?.dailyVolume ?? []).map((point) => this.dayLabel(point.date)),
+  );
+
+  readonly volumeSeries = computed<ChartSeries[]>(() => {
+    const rows = this.report()?.dailyVolume ?? [];
+    return [
+      {
+        label: this.i18n.t('charts.submitted'),
+        values: rows.map((point) => point.submitted),
+        color: '#0f6b57',
+      },
+      {
+        label: this.i18n.t('charts.decided'),
+        values: rows.map((point) => point.decided),
+        color: '#b9762f',
+      },
+    ];
+  });
 
   readonly empty = computed(() => !this.loading() && (this.report()?.total ?? 0) === 0);
 
@@ -149,6 +170,16 @@ export class ReportsPage {
         this.toast.error('تعذر تصدير التقرير', 'Could not export the report');
       },
     });
+  }
+
+  private dayLabel(iso: string): string {
+    const date = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) return iso;
+    return new Intl.DateTimeFormat(this.i18n.lang() === 'ar' ? 'ar-EG' : 'en-GB', {
+      day: '2-digit',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(date);
   }
 
   private daysAgo(from: Date, days: number): string {

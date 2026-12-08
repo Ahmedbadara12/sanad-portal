@@ -36,23 +36,21 @@
 
       <label class="ui-field">
         <span class="ui-label" for="audit-from">{{ 'audit.from' | translate }}</span>
-        <input
-          id="audit-from"
-          class="ui-input"
-          type="date"
+        <sanad-date-field
+          fieldId="audit-from"
           [value]="fromFilter()"
-          (change)="setDate('from', $any($event.target).value)"
+          [ariaLabel]="'audit.from' | translate"
+          (valueChange)="setDate('from', $event)"
         />
       </label>
 
       <label class="ui-field">
         <span class="ui-label" for="audit-to">{{ 'audit.to' | translate }}</span>
-        <input
-          id="audit-to"
-          class="ui-input"
-          type="date"
+        <sanad-date-field
+          fieldId="audit-to"
           [value]="toFilter()"
-          (change)="setDate('to', $any($event.target).value)"
+          [ariaLabel]="'audit.to' | translate"
+          (valueChange)="setDate('to', $event)"
         />
       </label>
     </div>

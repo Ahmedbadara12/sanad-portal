@@ -61,6 +61,23 @@ public static class ReportsEndpoints
 
             var amount = rows.Where(r => r.Amount is not null).Sum(r => r.Amount ?? 0);
 
+            // One point per day of the requested window, gaps filled with zero so the line is
+            // continuous and an empty window reads as a flat line rather than a missing chart.
+            var submittedByDay = rows.Where(r => r.SubmittedAt is not null)
+                .GroupBy(r => r.SubmittedAt!.Value.Date)
+                .ToDictionary(g => g.Key, g => g.Count());
+            var decidedByDay = rows.Where(r => r.DecidedAt is not null)
+                .GroupBy(r => r.DecidedAt!.Value.Date)
+                .ToDictionary(g => g.Key, g => g.Count());
+            var dayCount = Math.Clamp((end - start).Days + 1, 1, 400);
+            var dailyVolume = Enumerable.Range(0, dayCount)
+                .Select(offset => start.AddDays(offset))
+                .Select(day => new DailyVolumeDto(
+                    day.ToString("yyyy-MM-dd"),
+                    submittedByDay.GetValueOrDefault(day, 0),
+                    decidedByDay.GetValueOrDefault(day, 0)))
+                .ToList();
+
             return Results.Ok(new ReportDto(
                 start.ToString("yyyy-MM-dd"), end.ToString("yyyy-MM-dd"),
                 Total: rows.Count,
@@ -74,7 +91,8 @@ public static class ReportsEndpoints
                 ByStatus: byStatus,
                 ByPriority: byPriority,
                 ByType: byType,
-                TopRequesters: topRequesters));
+                TopRequesters: topRequesters,
+                DailyVolume: dailyVolume));
         });
 
         group.MapGet("/export.csv", async (ClaimsPrincipal p, AppDbContext db, string? from, string? to) =>

@@ -72,7 +72,10 @@ public record ReportDto(
     string From, string To, int Total, int Decided, int Approved, int Rejected, double ApprovalRate,
     double AvgDecisionHours, double MedianDecisionHours, decimal Amount,
     List<StatusCountDto> ByStatus, List<StatusCountDto> ByPriority, List<StatusCountDto> ByType,
-    List<RequesterCountDto> TopRequesters);
+    List<RequesterCountDto> TopRequesters, List<DailyVolumeDto> DailyVolume);
+
+/// <summary>One day of the window: how many requests came in, and how many decisions landed.</summary>
+public record DailyVolumeDto(string Date, int Submitted, int Decided);
 
 public record BulkSkipDto(int Id, string Reason);
 public record BulkResultDto(List<int> Applied, List<BulkSkipDto> Skipped);
