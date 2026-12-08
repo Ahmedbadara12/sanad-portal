@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Sanad.Api.Common;
 using Sanad.Api.Data;
@@ -99,6 +100,51 @@ public static class AiEndpoints
             {
                 return Unavailable(error);
             }
+        });
+
+        group.MapPost("/assist/stream", async (
+            AssistBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, HttpContext http, CancellationToken ct) =>
+        {
+            if (!p.IsOfficer()) return Results.Forbid();
+
+            var request = await db.Requests.AsNoTracking()
+                .Include(r => r.Requester)
+                .Include(r => r.Items)
+                .Include(r => r.Attachments)
+                .Include(r => r.Events)
+                .Include(r => r.Comments)
+                .FirstOrDefaultAsync(r => r.Id == body.RequestId && r.TenantId == p.TenantId(), ct);
+            if (request is null) return Results.NotFound();
+
+            http.Response.ContentType = "text/event-stream; charset=utf-8";
+            http.Response.Headers.CacheControl = "no-cache";
+            http.Response.Headers["X-Accel-Buffering"] = "no";
+
+            try
+            {
+                await foreach (var piece in assistant.StreamAssistAsync(request, body.Language ?? "ar", ct))
+                {
+                    await http.Response.WriteAsync(
+                        "data: " + JsonSerializer.Serialize(new { delta = piece }) + "\n\n", ct);
+                    await http.Response.Body.FlushAsync(ct);
+                }
+                await http.Response.WriteAsync("data: {\"done\":true}\n\n", ct);
+            }
+            catch (AiNotConfiguredException)
+            {
+                await http.Response.WriteAsync("data: {\"error\":\"not_configured\"}\n\n", ct);
+            }
+            catch (AiUnavailableException error)
+            {
+                await http.Response.WriteAsync(
+                    "data: " + JsonSerializer.Serialize(new { error = "upstream", status = error.StatusCode }) + "\n\n", ct);
+            }
+            catch (OperationCanceledException)
+            {
+                // The officer pressed stop; the upstream call is cancelled with the request.
+            }
+
+            return Results.Empty;
         });
 
         group.MapPost("/reports-qa", async (

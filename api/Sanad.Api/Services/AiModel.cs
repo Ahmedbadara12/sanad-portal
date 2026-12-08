@@ -14,6 +14,9 @@ public interface IAiModel
 
     /// <summary>Diagnostic: one call with a fixed prompt, returning the upstream status and message.</summary>
     Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct);
+
+    /// <summary>Same prompt as CompleteJsonAsync, streamed: yields text pieces as they arrive.</summary>
+    IAsyncEnumerable<string> StreamAsync(string instruction, string payload, CancellationToken ct);
     Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct);
 }
 
@@ -294,6 +297,90 @@ public sealed class GeminiModel : IAiModel
 
         if (message.Length > 300) message = message[..300];
         return (LastUpstreamStatus.Value, message);
+    }
+
+    public async IAsyncEnumerable<string> StreamAsync(
+        string instruction, string payload, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+    {
+        if (!IsConfigured) throw new AiNotConfiguredException();
+
+        var client = _factory.CreateClient("gemini");
+        var order = new List<string>();
+        if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
+        foreach (var name in _candidates)
+        {
+            if (!order.Contains(name, StringComparer.OrdinalIgnoreCase)) order.Add(name);
+        }
+
+        var body = new
+        {
+            systemInstruction = new { parts = new[] { new { text = instruction } } },
+            contents = new[] { new { role = "user", parts = new[] { new { text = payload } } } },
+            generationConfig = new { temperature = 0.2, maxOutputTokens = 2048, responseMimeType = "application/json" },
+        };
+
+        foreach (var candidate in order)
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"https://generativelanguage.googleapis.com/v1beta/models/{candidate}:streamGenerateContent?alt=sse");
+            request.Headers.Add("x-goog-api-key", _apiKey);
+            request.Content = JsonContent.Create(body);
+
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            LastUpstreamStatus = (int)response.StatusCode;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Stream to {Model} failed with status {Status}", candidate, LastUpstreamStatus);
+                if (LastUpstreamStatus is 401 or 403) throw new AiUnavailableException(LastUpstreamStatus.Value);
+                continue;
+            }
+
+            Model = candidate;
+            _lastGoodModel = candidate;
+
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var reader = new StreamReader(stream);
+            while (!reader.EndOfStream)
+            {
+                var line = await reader.ReadLineAsync(ct);
+                if (line is null) break;
+                if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
+
+                var json = line[5..].Trim();
+                if (json.Length == 0 || json == "[DONE]") continue;
+
+                var piece = ExtractText(json);
+                if (piece.Length > 0) yield return piece;
+            }
+
+            yield break;
+        }
+
+        throw new AiUnavailableException(LastUpstreamStatus ?? 502);
+    }
+
+    private static string ExtractText(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (!document.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+                return string.Empty;
+            if (!candidates[0].TryGetProperty("content", out var content) ||
+                !content.TryGetProperty("parts", out var parts)) return string.Empty;
+
+            var builder = new StringBuilder();
+            foreach (var part in parts.EnumerateArray())
+            {
+                if (part.TryGetProperty("text", out var piece)) builder.Append(piece.GetString());
+            }
+            return builder.ToString();
+        }
+        catch (JsonException)
+        {
+            return string.Empty;
+        }
     }
 
     private static bool IsNonText(string name)

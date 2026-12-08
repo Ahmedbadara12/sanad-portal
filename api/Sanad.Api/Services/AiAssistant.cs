@@ -90,6 +90,27 @@ public sealed class AiAssistant
         };
     }
 
+    public IAsyncEnumerable<string> StreamAssistAsync(ServiceRequest request, string language, CancellationToken ct)
+    {
+        var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+        var instruction = arabic
+            ? """
+              أنت مساعد لموظف اعتماد في منصة طلبات حكومية. اقرأ الطلب والمرفقات وسجل المحادثة، ثم أعد رداً رسمياً موجزاً بصيغة JSON فقط بالمفاتيح:
+              draftReply (نص الرد بالعربية بأسلوب الموظف، بدون توقيع)، suggestedType (رمز النوع الأنسب)،
+              suggestedPriority (Low أو Normal أو High أو Urgent)، reason (سطر واحد يشرح اقتراح النوع والأولوية)،
+              missingDocuments (مصفوفة بأسماء المستندات الناقصة، فارغة إن لم ينقص شيء).
+              ابدأ بالرد نفسه في أول المفاتيح حتى يظهر للمستخدم أثناء الكتابة، ولا تخرج أي نص خارج JSON.
+              """
+            : """
+              You assist an approvals officer in a government requests portal. Read the request, its attachments and the conversation, then answer with JSON only, keys:
+              draftReply (a concise formal reply in the officer's voice, no signature), suggestedType (the best fitting type code),
+              suggestedPriority (Low, Normal, High or Urgent), reason (one line explaining the type and priority suggestion),
+              missingDocuments (array of document names that are missing, empty when nothing is missing).
+              Put draftReply first so the reply can be shown while it is still being written, and output nothing outside the JSON.
+              """;
+        return _model.StreamAsync(instruction, Payload(request, arabic), ct);
+    }
+
     private static string Payload(ServiceRequest request, bool arabic)
     {
         var lines = new List<string>
