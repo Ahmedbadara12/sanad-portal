@@ -262,6 +262,38 @@ public static class RequestsEndpoints
             return Results.Ok(new AttachmentDto(attachment.Id, attachment.FileName, attachment.ContentType, attachment.SizeBytes, attachment.UploadedAt));
         }).DisableAntiforgery();
 
+        group.MapDelete("/{id:int}/attachments/{attachmentId:int}", async (int id, int attachmentId, ClaimsPrincipal p, AppDbContext db) =>
+        {
+            var entity = await db.Requests.FirstOrDefaultAsync(r => r.Id == id && r.TenantId == p.TenantId());
+            if (entity is null) return ApiResults.Problem(404, "not_found", "الطلب غير موجود.", "Request not found.");
+            if (!p.IsOfficer() && entity.RequesterId != p.UserId())
+                return ApiResults.Problem(403, "forbidden", "لا تملك صلاحية حذف هذا الملف.", "You cannot remove this attachment.");
+
+            var attachment = await db.RequestAttachments.FirstOrDefaultAsync(a => a.Id == attachmentId && a.RequestId == id);
+            if (attachment is null) return ApiResults.Problem(404, "not_found", "الملف غير موجود.", "File not found.");
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(attachment.StoragePath) && File.Exists(attachment.StoragePath))
+                    File.Delete(attachment.StoragePath);
+            }
+            catch (IOException)
+            {
+                // A locked file must not block the record removal; the orphan is harmless.
+            }
+
+            db.RequestAttachments.Remove(attachment);
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.Events.Add(new RequestEvent
+            {
+                RequestId = id, Type = "attachment_removed", ActorNameAr = "مقدم الطلب", ActorNameEn = "Requester",
+                NoteAr = attachment.FileName, NoteEn = attachment.FileName, CreatedAt = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
+
         app.MapGet("/api/attachments/{id:int}", async (int id, ClaimsPrincipal p, AppDbContext db) =>
         {
             var attachment = await db.RequestAttachments.FirstOrDefaultAsync(a => a.Id == id);
