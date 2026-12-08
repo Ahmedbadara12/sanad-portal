@@ -398,7 +398,12 @@
                 @if (assistLoading() && assistPartial()) {
                   <div class="mt-2 space-y-1.5" aria-live="polite">
                     <p class="m-0 text-[12px] text-ink-500">{{ 'ai.writing' | translate }}</p>
-                    <textarea class="ui-input" rows="4" readonly [value]="assistPartial()"></textarea>
+                    <textarea
+                      class="ui-input"
+                      rows="4"
+                      readonly
+                      [value]="assistPartial()"
+                    ></textarea>
                   </div>
                 }
                 @if (assist(); as result) {
@@ -411,13 +416,16 @@
                         <p class="m-0 mt-1 flex items-start gap-1.5 text-[12px] leading-5">
                           <span
                             class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
-                            [style.background]="check.matches ? 'var(--color-success)' : 'var(--color-warning)'"
+                            [style.background]="
+                              check.matches ? 'var(--color-success)' : 'var(--color-warning)'
+                            "
                             [attr.aria-hidden]="true"
                           ></span>
                           <span [class]="check.matches ? 'text-ink-700' : 'text-ink-700'">
                             {{ 'ai.checkAmount' | translate }}:
                             @if (check.matches) {
-                              {{ 'ai.checkAgree' | translate }} — {{ check.amount | number: '1.2-2' }}
+                              {{ 'ai.checkAgree' | translate }} —
+                              {{ check.amount | number: '1.2-2' }}
                             } @else {
                               {{ 'ai.checkMismatch' | translate }} — {{ 'ai.claimed' | translate }}
                               {{ check.amount | number: '1.2-2' }},

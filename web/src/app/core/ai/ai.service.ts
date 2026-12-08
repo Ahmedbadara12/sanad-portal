@@ -90,7 +90,11 @@ export class AiService {
    * The same draft, streamed. The panel can show text as it arrives and stop the call, which
    * also cancels the upstream request instead of leaving it running in the background.
    */
-  assistStream(requestId: number, language: string, onDraft: (draft: string) => void): AssistStream {
+  assistStream(
+    requestId: number,
+    language: string,
+    onDraft: (draft: string) => void,
+  ): AssistStream {
     const controller = new AbortController();
     const token = this.auth.accessToken();
 
@@ -160,8 +164,16 @@ export class AiService {
   }
 
   /** One attachment, read by the model because an officer asked for it on this request. */
-  checkDocument(requestId: number, attachmentId: number, language: string): Observable<DocumentCheck> {
-    return this.api.post<DocumentCheck>('/api/ai/check-documents', { requestId, attachmentId, language });
+  checkDocument(
+    requestId: number,
+    attachmentId: number,
+    language: string,
+  ): Observable<DocumentCheck> {
+    return this.api.post<DocumentCheck>('/api/ai/check-documents', {
+      requestId,
+      attachmentId,
+      language,
+    });
   }
 
   ask(from: string, to: string, question: string, language: string): Observable<ReportsAnswer> {
