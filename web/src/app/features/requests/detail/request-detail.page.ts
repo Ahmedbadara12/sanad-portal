@@ -75,6 +75,9 @@ export class RequestDetailPage {
   readonly assist = signal<AssistResult | null>(null);
   readonly assistLoading = signal(false);
   readonly assistError = signal('');
+  /** Text the model has written so far, shown while the reply is still arriving. */
+  readonly assistPartial = signal('');
+  private assistCancel: (() => void) | null = null;
 
   /** Asks the server for a draft; nothing is posted until the officer presses the normal button. */
   draftWithAssistant(): void {
@@ -82,16 +85,34 @@ export class RequestDetailPage {
     if (!id || this.assistLoading()) return;
     this.assistLoading.set(true);
     this.assistError.set('');
-    this.ai.assist(id, this.i18n.lang()).subscribe({
-      next: (result) => {
-        this.assist.set(result);
-        this.assistLoading.set(false);
-      },
-      error: () => {
-        this.assistError.set(this.i18n.t('ai.error'));
-        this.assistLoading.set(false);
-      },
+    this.assist.set(null);
+    this.assistPartial.set('');
+
+    const stream = this.ai.assistStream(id, this.i18n.lang(), (draft) => {
+      this.assistPartial.set(draft);
     });
+    this.assistCancel = stream.cancel;
+
+    stream.done
+      .then((result) => {
+        if (result) this.assist.set(result);
+        else if (!this.assistPartial()) this.assistError.set(this.i18n.t('ai.error'));
+        this.assistLoading.set(false);
+        this.assistCancel = null;
+      })
+      .catch((error: unknown) => {
+        this.assistLoading.set(false);
+        this.assistCancel = null;
+        if ((error as Error)?.name === 'AbortError') return;
+        this.assistError.set(this.i18n.t('ai.error'));
+      });
+  }
+
+  /** Stops the draft and the upstream call behind it, keeping whatever text already arrived. */
+  stopAssistant(): void {
+    this.assistCancel?.();
+    this.assistCancel = null;
+    this.assistLoading.set(false);
   }
 
   useDraft(): void {

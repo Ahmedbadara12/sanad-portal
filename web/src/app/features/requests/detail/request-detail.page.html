@@ -372,6 +372,15 @@
                         {{ 'ai.dismiss' | translate }}
                       </button>
                     }
+                    @if (assistLoading()) {
+                      <button
+                        type="button"
+                        class="ui-btn ui-btn-ghost ui-btn-sm"
+                        (click)="stopAssistant()"
+                      >
+                        {{ 'ai.stop' | translate }}
+                      </button>
+                    }
                     <button
                       type="button"
                       class="ui-btn ui-btn-secondary ui-btn-sm"
@@ -385,6 +394,12 @@
                 </div>
                 @if (assistError()) {
                   <p class="mt-1.5 text-[12px] text-danger" role="alert">{{ assistError() }}</p>
+                }
+                @if (assistLoading() && assistPartial()) {
+                  <div class="mt-2 space-y-1.5" aria-live="polite">
+                    <p class="m-0 text-[12px] text-ink-500">{{ 'ai.writing' | translate }}</p>
+                    <textarea class="ui-input" rows="4" readonly [value]="assistPartial()"></textarea>
+                  </div>
                 }
                 @if (assist(); as result) {
                   <div class="mt-2 space-y-1.5">
