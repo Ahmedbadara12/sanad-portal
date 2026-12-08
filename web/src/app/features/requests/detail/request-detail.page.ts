@@ -14,6 +14,7 @@ import {
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ApiClient } from '../../../core/api/api-client';
+import { AiService, AssistResult } from '../../../core/ai/ai.service';
 import { Store } from '@ngrx/store';
 import { SanadIcon } from '../../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -56,6 +57,7 @@ export class RequestDetailPage {
   readonly decidingId = this.store.selectSignal(selectDecidingId);
   readonly uploadProgress = this.store.selectSignal(selectUploadProgress);
 
+  readonly ai = inject(AiService);
   private readonly toast = inject(ToastService);
   private readonly sanitizer = inject(DomSanitizer);
 
@@ -68,6 +70,39 @@ export class RequestDetailPage {
   readonly replyBody = new FormControl('', { nonNullable: true });
 
   readonly roots = computed(() => this.comments().filter((comment) => comment.parentId === null));
+
+  // ---------- assistant draft ----------
+  readonly assist = signal<AssistResult | null>(null);
+  readonly assistLoading = signal(false);
+  readonly assistError = signal('');
+
+  /** Asks the server for a draft; nothing is posted until the officer presses the normal button. */
+  draftWithAssistant(): void {
+    const id = Number(this.id());
+    if (!id || this.assistLoading()) return;
+    this.assistLoading.set(true);
+    this.assistError.set('');
+    this.ai.assist(id, this.i18n.lang()).subscribe({
+      next: (result) => {
+        this.assist.set(result);
+        this.assistLoading.set(false);
+      },
+      error: () => {
+        this.assistError.set(this.i18n.t('ai.error'));
+        this.assistLoading.set(false);
+      },
+    });
+  }
+
+  useDraft(): void {
+    const draft = this.assist()?.draftReply ?? '';
+    if (draft) this.newComment.setValue(draft);
+  }
+
+  dismissAssist(): void {
+    this.assist.set(null);
+    this.assistError.set('');
+  }
 
   repliesOf(parentId: number): RequestComment[] {
     return this.comments().filter((comment) => comment.parentId === parentId);
@@ -174,6 +209,7 @@ export class RequestDetailPage {
   );
 
   constructor() {
+    this.ai.loadStatus();
     effect(() => {
       const id = Number(this.id());
       if (Number.isFinite(id) && id > 0) {

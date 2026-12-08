@@ -13,6 +13,9 @@ namespace Sanad.Api.Endpoints;
 /// </summary>
 public static class NotificationsEndpoints
 {
+    /// <summary>How far back the feed reaches, newest first.</summary>
+    private const int RecentLimit = 25;
+
     public static void MapNotificationsEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/notifications").WithTags("Notifications").RequireAuthorization();
@@ -31,6 +34,8 @@ public static class NotificationsEndpoints
                 .Select(n => n with { Unread = !read.Contains(n.Key) })
                 .Where(n => !unreadOnly || n.Unread)
                 .OrderByDescending(n => n.At)
+                // The feed is recent activity, not an archive: a demo should not open on 92 badges.
+                .Take(RecentLimit)
                 .ToList();
 
             var total = withState.Count;
@@ -43,7 +48,11 @@ public static class NotificationsEndpoints
         {
             var items = await BuildFeed(db, p);
             var read = await ReadKeys(db, p);
-            var unread = items.Count(n => !read.Contains(n.Key));
+            var unread = items
+                .Select(n => n with { Unread = !read.Contains(n.Key) })
+                .OrderByDescending(n => n.At)
+                .Take(RecentLimit)
+                .Count(n => n.Unread);
             return Results.Ok(new { unread, total = items.Count });
         });
 

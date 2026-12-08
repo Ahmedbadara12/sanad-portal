@@ -228,7 +228,7 @@ export class SanadChart implements AfterViewInit, OnDestroy {
                       font: { family, size: 11 },
                       maxRotation: 0,
                       autoSkip: true,
-                      maxTicksLimit: 6,
+                      maxTicksLimit: this.tickLimit(element),
                     },
                   },
                   y: {
@@ -352,6 +352,14 @@ export class SanadChart implements AfterViewInit, OnDestroy {
     gradient.addColorStop(0, this.withAlpha(colour, 0.24));
     gradient.addColorStop(1, this.withAlpha(colour, 0.02));
     return gradient;
+  }
+
+  /** Fewer date labels on a narrow card so they never collide. */
+  private tickLimit(element: HTMLCanvasElement): number {
+    const width = element.clientWidth || 600;
+    if (width < 420) return 4;
+    if (width < 700) return 5;
+    return 7;
   }
 
   /** Whole-number axis: the peak rounded up with a little headroom, never a stray 2.5. */

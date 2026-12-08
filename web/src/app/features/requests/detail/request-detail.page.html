@@ -356,6 +356,70 @@
               </ol>
             }
 
+            @if (ai.configured() && auth.isOfficer()) {
+              <div class="mb-3 rounded-lg border border-line bg-canvas p-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[12px] font-medium text-ink-700">{{
+                    'ai.officerTitle' | translate
+                  }}</span>
+                  <div class="flex items-center gap-1.5">
+                    @if (assist()) {
+                      <button
+                        type="button"
+                        class="ui-btn ui-btn-ghost ui-btn-sm"
+                        (click)="dismissAssist()"
+                      >
+                        {{ 'ai.dismiss' | translate }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="ui-btn ui-btn-secondary ui-btn-sm"
+                      [disabled]="assistLoading()"
+                      (click)="draftWithAssistant()"
+                    >
+                      <sanad-icon name="sparkles" />
+                      {{ (assistLoading() ? 'ai.thinking' : 'ai.draft') | translate }}
+                    </button>
+                  </div>
+                </div>
+                @if (assistError()) {
+                  <p class="mt-1.5 text-[12px] text-danger" role="alert">{{ assistError() }}</p>
+                }
+                @if (assist(); as result) {
+                  <div class="mt-2 space-y-1.5">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span class="chip"
+                        >{{ 'ai.type' | translate }}: {{ result.suggestedType }}</span
+                      >
+                      <span class="chip"
+                        >{{ 'ai.priority' | translate }}: {{ result.suggestedPriority }}</span
+                      >
+                    </div>
+                    <p class="m-0 text-[12px] leading-5 text-ink-600">{{ result.reason }}</p>
+                    @if (result.missingDocuments.length) {
+                      <p class="m-0 text-[12px] leading-5 text-ink-600">
+                        {{ 'ai.missing' | translate }}: {{ result.missingDocuments.join(' · ') }}
+                      </p>
+                    }
+                    <textarea
+                      class="ui-input"
+                      rows="4"
+                      readonly
+                      [value]="result.draftReply"
+                    ></textarea>
+                    <button
+                      type="button"
+                      class="ui-btn ui-btn-primary ui-btn-sm"
+                      (click)="useDraft()"
+                    >
+                      {{ 'ai.useDraft' | translate }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+
             <div class="space-y-2 border-t border-line pt-3">
               <textarea
                 class="ui-input"
