@@ -5,6 +5,13 @@ namespace Sanad.Api.Data;
 
 public static class Seed
 {
+    /// <summary>
+    /// Bumped whenever the demo content changes shape. A database seeded by an older version is
+    /// rebuilt on boot, so the append-only timeline and audit log never carry a previous seed's
+    /// entries. Raising this number is the whole reset procedure.
+    /// </summary>
+    public const int Version = 2;
+
     private static readonly (string Code, string[] Ar, string[] En)[] Catalog =
     [
         ("LICENSE_RENEWAL",

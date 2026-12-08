@@ -121,6 +121,23 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    // Demo content is versioned: when the seed version moves on, the database is rebuilt so no
+    // stale seeded rows survive in the audit log or a request timeline.
+    const string seedState =
+        "CREATE TABLE IF NOT EXISTS \"SeedState\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_SeedState\" PRIMARY KEY, \"Version\" INTEGER NOT NULL, \"AppliedAt\" TEXT NOT NULL);";
+    db.Database.ExecuteSqlRaw(seedState);
+    var seededVersion = db.Database
+        .SqlQueryRaw<int>("SELECT COALESCE(MAX(\"Version\"), 0) AS \"Value\" FROM \"SeedState\"")
+        .FirstOrDefault();
+    if (seededVersion < Seed.Version)
+    {
+        db.Database.EnsureDeleted();
+        db.Database.EnsureCreated();
+        db.Database.ExecuteSqlRaw(seedState);
+        db.Database.ExecuteSqlRaw(
+            "INSERT INTO \"SeedState\" (\"Id\", \"Version\", \"AppliedAt\") VALUES (1, {0}, {1});",
+            Seed.Version, DateTime.UtcNow.ToString("o"));
+    }
     // EnsureCreated only builds missing tables on a fresh database; add later tables explicitly.
     db.Database.ExecuteSqlRaw(
         "CREATE TABLE IF NOT EXISTS \"NotificationReads\" (\"Id\" INTEGER NOT NULL CONSTRAINT \"PK_NotificationReads\" PRIMARY KEY AUTOINCREMENT, \"UserId\" INTEGER NOT NULL, \"NotificationKey\" TEXT NOT NULL, \"ReadAt\" TEXT NOT NULL);");
