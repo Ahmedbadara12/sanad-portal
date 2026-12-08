@@ -27,6 +27,12 @@ public static class AiEndpoints
             lastUpstreamStatus = assistant.IsConfigured ? assistant.LastUpstreamStatus : null,
         }));
 
+        // Diagnostics are off unless AI_DIAGNOSTICS=1 is set on the server.
+        var diagnosticsEnabled =
+            (Environment.GetEnvironmentVariable("AI_DIAGNOSTICS") ?? string.Empty).Trim() is "1" or "true";
+
+        if (diagnosticsEnabled)
+        {
         // Diagnostic: one constant-prompt call per named model, returning Google's own message.
         group.MapGet("/diag", async (string? model, ClaimsPrincipal p, AiAssistant assistant, CancellationToken ct) =>
         {
@@ -65,6 +71,7 @@ public static class AiEndpoints
                 return Unavailable(error);
             }
         });
+        }
 
         group.MapPost("/assist", async (
             AssistBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>

@@ -141,6 +141,8 @@ public sealed class AiAssistant
             $"window_to: {report.To}",
             $"total_requests: {report.Total}",
             $"decided: {report.Decided}",
+            $"open_requests: {report.Total - report.Decided}",
+            $"average_completion_hours: {report.AvgDecisionHours.ToString(CultureInfo.InvariantCulture)}",
             $"approved: {report.Approved}",
             $"rejected: {report.Rejected}",
             $"approval_rate_percent: {report.ApprovalRate.ToString(CultureInfo.InvariantCulture)}",
