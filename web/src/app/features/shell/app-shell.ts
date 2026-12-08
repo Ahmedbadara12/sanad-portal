@@ -9,10 +9,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
+import { Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
 import { SanadIcon } from '../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
@@ -20,7 +21,7 @@ import { NotificationsApi } from '../notifications/notifications.api';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SanadIcon, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, SanadIcon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
@@ -83,6 +84,15 @@ export class AppShell {
 
   readonly unread = this.notifications.unread;
 
+  /** The current URL, tracked so the rail can mark exactly one entry. */
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
   readonly navItems = computed(() => {
     const items = [
       { path: '/dashboard', labelKey: 'nav.dashboard', icon: 'grid', roles: null },
@@ -117,6 +127,18 @@ export class AppShell {
     ];
     const role = this.auth.role();
     return items.filter((item) => !item.roles || (role && item.roles.includes(role)));
+  });
+
+  /**
+   * One entry is current, even when two paths could match: the wizard lives under
+   * /requests/new, so the longest matching path wins instead of both lighting up.
+   */
+  readonly activePath = computed(() => {
+    const url = this.currentUrl().split('?')[0].split('#')[0];
+    const matches = this.navItems()
+      .map((item) => item.path)
+      .filter((path) => url === path || url.startsWith(path + '/'));
+    return matches.sort((a, b) => b.length - a.length)[0] ?? null;
   });
 
   constructor() {

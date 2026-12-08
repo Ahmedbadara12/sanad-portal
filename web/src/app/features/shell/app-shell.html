@@ -47,8 +47,8 @@
         <a
           class="ui-nav-item mb-0.5 flex items-center gap-3 rounded-full px-3 py-2.5 text-[13.5px] font-medium text-ink-600 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           [routerLink]="item.path"
-          routerLinkActive="is-active"
-          ariaCurrentWhenActive="page"
+          [class.is-active]="activePath() === item.path"
+          [attr.aria-current]="activePath() === item.path ? 'page' : null"
         >
           <span class="nav-icon shrink-0 text-ink-400" aria-hidden="true">
             <sanad-icon [name]="iconName(item.icon)" [size]="18" />
