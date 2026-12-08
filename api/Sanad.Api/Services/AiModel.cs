@@ -46,8 +46,11 @@ public sealed class GeminiModel : IAiModel
     /// </summary>
     private static readonly string[] DefaultCandidates =
     {
-        "gemini-3.5-flash",
+        // Measured on the same request: preview answered in 8.4s while the other three sat at
+        // 32-35s under load; warm, both preview and 3.5-flash land at 4-5s.
         "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
         "gemini-3.8-flash",
         "gemini-flash-latest",
     };
