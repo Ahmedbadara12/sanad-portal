@@ -110,8 +110,35 @@ public sealed class AiAssistant
         lines.Add($"ui_language: {(arabic ? "ar" : "en")}");
 
         var text = await _model.CompleteJsonAsync(instruction, string.Join('\n', lines), ct);
-        var parsed = Parse<TriageResult>(text);
-        return parsed with { Items = parsed.Items ?? [] };
+
+        // The object shape is what the prompt asks for, but models sometimes answer with the
+        // bare array of items; accept that instead of failing the whole feature.
+        try
+        {
+            var parsed = Parse<TriageResult>(text);
+            if (parsed.Items is { Count: > 0 }) return parsed with { Items = parsed.Items };
+        }
+        catch (AiUnavailableException)
+        {
+            // fall through to the array shape
+        }
+
+        var start = text.IndexOf('[');
+        var end = text.LastIndexOf(']');
+        if (start >= 0 && end > start)
+        {
+            try
+            {
+                var list = JsonSerializer.Deserialize<List<TriageItem>>(text[start..(end + 1)], JsonOptions);
+                if (list is { Count: > 0 }) return new TriageResult(list);
+            }
+            catch (JsonException)
+            {
+                // reported as unavailable below
+            }
+        }
+
+        throw new AiUnavailableException(502);
     }
 
     /// <summary>
