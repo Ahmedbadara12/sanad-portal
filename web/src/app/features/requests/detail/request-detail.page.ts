@@ -249,6 +249,19 @@ export class RequestDetailPage {
     );
   });
 
+  readonly letterBusy = signal(false);
+
+  readonly canDownloadLetter = computed(() => {
+    const status = this.detail()?.status;
+    return this.auth.isOfficer() && (status === 'Approved' || status === 'Rejected');
+  });
+
+  /** The letter needs a written reason; the API refuses without one, so the button says why. */
+  readonly letterBlocked = computed(() => {
+    const detail = this.detail();
+    return this.canDownloadLetter() && !(detail?.decisionComment ?? '').trim();
+  });
+
   readonly canCancel = computed(() => {
     const detail = this.detail();
     if (!detail || !this.auth.user()) return false;
@@ -443,6 +456,28 @@ export class RequestDetailPage {
   private revokePreview(): void {
     const current = this.preview();
     if (current?.url) URL.revokeObjectURL(current.url);
+  }
+
+  /** The official decision letter: a PDF the API generates from the request itself. */
+  downloadLetter(): void {
+    const detail = this.detail();
+    if (!detail || this.letterBusy()) return;
+    this.letterBusy.set(true);
+    this.api.download(`/api/requests/${detail.id}/decision-letter`).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${detail.reference}.pdf`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.letterBusy.set(false);
+      },
+      error: () => {
+        this.letterBusy.set(false);
+        this.toast.error('تعذر إصدار الخطاب', 'Could not issue the letter');
+      },
+    });
   }
 
   download(attachment: Attachment): void {

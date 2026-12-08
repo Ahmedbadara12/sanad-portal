@@ -553,6 +553,34 @@
           </div>
         }
 
+        @if (canDownloadLetter()) {
+          <div class="ui-card ui-card-pad">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[12.5px] font-semibold text-ink-900">
+                  {{ 'detail.letterTitle' | translate }}
+                </p>
+                <p class="mt-1 text-[11.5px] leading-relaxed text-ink-500">
+                  {{ 'detail.letterBody' | translate }}
+                </p>
+                @if (letterBlocked()) {
+                  <p class="mt-1 text-[11.5px] font-semibold text-amber-700" role="status">
+                    {{ 'detail.letterNeedsReason' | translate }}
+                  </p>
+                }
+              </div>
+              <button
+                type="button"
+                class="ui-btn ui-btn-primary"
+                [disabled]="letterBusy() || letterBlocked()"
+                (click)="downloadLetter()"
+              >
+                {{ (letterBusy() ? 'detail.letterBusy' : 'detail.letterDownload') | translate }}
+              </button>
+            </div>
+          </div>
+        }
+
         <div class="ui-card">
           <div
             class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"

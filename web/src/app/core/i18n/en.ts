@@ -501,4 +501,13 @@ export const en: Record<string, string> = {
     'This reference matches a letter issued by the platform. The page shows the reference, the decision and its date only.',
   'verify.missing': 'No letter has this reference. Check the number and try again.',
   'verify.error': 'Verification is unavailable right now. Try again in a moment.',
+
+  'detail.letterTitle': 'Decision letter',
+  'detail.letterBody':
+    'An official PDF with the organisation letterhead and a verification QR. Issued only after a decision.',
+  'detail.letterDownload': 'Download the letter',
+  'detail.letterBusy': 'Issuing…',
+
+  'detail.letterNeedsReason':
+    'The officer must write the decision reason before the letter can be issued.',
 };

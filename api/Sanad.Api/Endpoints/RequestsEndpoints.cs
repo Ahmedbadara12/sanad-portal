@@ -306,8 +306,14 @@ public static class RequestsEndpoints
                 .Include(r => r.Assignee)
                 .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == p.TenantId());
             if (request is null) return ApiResults.Problem(404, "not_found", "الطلب غير موجود.", "Request not found.");
-            if (!letter.CanRender(request))
+            if (!letter.IsDecided(request))
                 return ApiResults.Problem(409, "not_decided", "الخطاب يُصدر بعد القرار فقط.", "The letter is issued after a decision.");
+            if (!letter.CanRender(request))
+                return ApiResults.Problem(
+                    409,
+                    "no_reason",
+                    "لا يمكن إصدار الخطاب قبل كتابة أسباب القرار.",
+                    "The officer must write the reason before the letter can be issued.");
 
             var officer = request.Assignee
                           ?? await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == p.UserId());

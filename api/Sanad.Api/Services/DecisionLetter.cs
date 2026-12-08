@@ -26,8 +26,15 @@ public sealed class DecisionLetter
         _configuration = configuration;
     }
 
-    public bool CanRender(ServiceRequest request) =>
+    public bool IsDecided(ServiceRequest request) =>
         request.Status is RequestStatus.Approved or RequestStatus.Rejected;
+
+    /// <summary>
+    /// A letter prints the officer's written reason. Without one there is no letter: a generic
+    /// sentence in the place of the reason is the sentence people quote back at you in a dispute.
+    /// </summary>
+    public bool CanRender(ServiceRequest request) =>
+        IsDecided(request) && !string.IsNullOrWhiteSpace(request.DecisionComment);
 
     public byte[] Render(ServiceRequest request, User officer)
     {
