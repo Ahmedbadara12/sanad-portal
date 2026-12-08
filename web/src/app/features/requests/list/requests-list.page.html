@@ -317,7 +317,13 @@
   } @else {
     <!-- Table from 640px up. Below that the same rows render as cards, so nothing
          ever needs a horizontal scrollbar on a phone. -->
-    <div class="ui-card hidden overflow-x-auto sm:block" [attr.aria-busy]="loading()">
+    <div
+      class="ui-card hidden overflow-x-auto sm:block"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'requests.tableRegion' | translate"
+      [attr.aria-busy]="loading()"
+    >
       <table class="ui-table" [attr.aria-label]="'requests.tableLabel' | translate">
         <caption class="sr-only">
           {{

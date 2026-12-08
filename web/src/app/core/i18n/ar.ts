@@ -504,4 +504,6 @@ export const ar: Record<string, string> = {
   'detail.letterBusy': 'جارٍ الإصدار…',
 
   'detail.letterNeedsReason': 'يجب أن يكتب الموظف أسباب القرار أولاً قبل إصدار الخطاب.',
+
+  'requests.tableRegion': 'جدول الطلبات - مرّر أفقيًا لرؤية بقية الأعمدة',
 };

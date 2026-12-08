@@ -510,4 +510,6 @@ export const en: Record<string, string> = {
 
   'detail.letterNeedsReason':
     'The officer must write the decision reason before the letter can be issued.',
+
+  'requests.tableRegion': 'Requests table - scroll sideways to see the remaining columns',
 };
