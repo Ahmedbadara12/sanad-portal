@@ -10,6 +10,7 @@ public interface IAiModel
     bool IsConfigured { get; }
     string Model { get; }
     int? LastUpstreamStatus { get; }
+    Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct);
     Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct);
 }
 
@@ -34,8 +35,8 @@ public sealed class AiUnavailableException : Exception
 public sealed class GeminiModel : IAiModel
 {
     /// <summary>
-    /// Tried in order when GEMINI_MODEL is not set. Google retires Flash model names, so the
-    /// newest name goes first and the older ones stay as fallbacks.
+    /// Tried in order when GEMINI_MODEL is not set. Google retires Flash names, so if every
+    /// one of these is refused the class asks the API what the key can actually call.
     /// </summary>
     private static readonly string[] DefaultCandidates =
     {
@@ -71,14 +72,65 @@ public sealed class GeminiModel : IAiModel
     /// <summary>Status of the most recent upstream call. Status only, never a body.</summary>
     public int? LastUpstreamStatus { get; private set; }
 
+    /// <summary>Model names this key can call with generateContent. Names only, never the key.</summary>
+    public async Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct)
+    {
+        if (!IsConfigured) throw new AiNotConfiguredException();
+
+        var client = _factory.CreateClient("gemini");
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get, "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200");
+        request.Headers.Add("x-goog-api-key", _apiKey);
+
+        using var response = await client.SendAsync(request, ct);
+        LastUpstreamStatus = (int)response.StatusCode;
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogWarning("Model list request failed with status {Status}", LastUpstreamStatus);
+            throw new AiUnavailableException(LastUpstreamStatus.Value);
+        }
+
+        var text = await response.Content.ReadAsStringAsync(ct);
+        using var document = JsonDocument.Parse(text);
+        var names = new List<string>();
+        if (!document.RootElement.TryGetProperty("models", out var models)) return names;
+
+        foreach (var model in models.EnumerateArray())
+        {
+            if (!model.TryGetProperty("supportedGenerationMethods", out var methods)) continue;
+            var supportsGenerate = false;
+            foreach (var method in methods.EnumerateArray())
+            {
+                if (string.Equals(method.GetString(), "generateContent", StringComparison.OrdinalIgnoreCase))
+                {
+                    supportsGenerate = true;
+                    break;
+                }
+            }
+            if (!supportsGenerate) continue;
+            if (!model.TryGetProperty("name", out var nameElement)) continue;
+
+            var name = nameElement.GetString() ?? string.Empty;
+            if (name.StartsWith("models/", StringComparison.Ordinal)) name = name[7..];
+            if (name.Length > 0) names.Add(name);
+        }
+
+        return names;
+    }
+
     public async Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct)
     {
         if (!IsConfigured) throw new AiNotConfiguredException();
 
         var client = _factory.CreateClient("gemini");
+        var pending = new Queue<string>(_candidates);
+        var askedForModels = false;
 
-        foreach (var candidate in _candidates)
+        while (pending.Count > 0)
         {
+            var candidate = pending.Dequeue();
+            var rejectedShape = false;
+
             // JSON response mode first; some model versions reject generationConfig, so a 400
             // falls back to plain text and the caller parses defensively.
             foreach (var jsonMode in new[] { true, false })
@@ -113,15 +165,51 @@ public sealed class GeminiModel : IAiModel
                     "Assistant request to {Model} (json mode {JsonMode}) failed with status {Status}",
                     candidate, jsonMode, LastUpstreamStatus);
 
-                // A rejected key or exhausted quota fails for every model; stop early.
-                if (LastUpstreamStatus is 401 or 403 or 429) throw new AiUnavailableException(LastUpstreamStatus.Value);
+                // A rejected key, disabled API or exhausted quota fails for every model.
+                if (LastUpstreamStatus is 401 or 403 or 429)
+                    throw new AiUnavailableException(LastUpstreamStatus.Value);
 
-                // Only a request-shape rejection is worth retrying without JSON mode.
-                if (LastUpstreamStatus is not 400) break;
+                if (LastUpstreamStatus is 400) rejectedShape = true;
+                else break;
+            }
+
+            // The name itself is not served: ask the API once what this key can call.
+            if (!askedForModels && (LastUpstreamStatus is 404 || rejectedShape))
+            {
+                askedForModels = true;
+                try
+                {
+                    var available = await ListModelsAsync(ct);
+                    foreach (var name in Rank(available)) pending.Enqueue(name);
+                }
+                catch (AiUnavailableException)
+                {
+                    // Keep the original failure; the status is already recorded.
+                }
             }
         }
 
         throw new AiUnavailableException(LastUpstreamStatus ?? 502);
+    }
+
+    /// <summary>Preferred names first, then other Flash models, then the rest. Small cap.</summary>
+    private static IEnumerable<string> Rank(IReadOnlyList<string> available)
+    {
+        var picked = new List<string>();
+        foreach (var preferred in DefaultCandidates)
+        {
+            foreach (var name in available)
+            {
+                if (string.Equals(name, preferred, StringComparison.OrdinalIgnoreCase) && !picked.Contains(name))
+                    picked.Add(name);
+            }
+        }
+        foreach (var name in available)
+        {
+            if (picked.Count >= 4) break;
+            if (name.Contains("flash", StringComparison.OrdinalIgnoreCase) && !picked.Contains(name)) picked.Add(name);
+        }
+        return picked.Count > 4 ? picked.GetRange(0, 4) : picked;
     }
 
     private static string ReadText(string text)

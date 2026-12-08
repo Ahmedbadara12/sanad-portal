@@ -27,6 +27,25 @@ public static class AiEndpoints
             lastUpstreamStatus = assistant.IsConfigured ? assistant.LastUpstreamStatus : null,
         }));
 
+        // Diagnostic: which model names this key can actually call. Names only, admin only.
+        group.MapGet("/models", async (ClaimsPrincipal p, AiAssistant assistant, CancellationToken ct) =>
+        {
+            if (p.Role() != "Admin") return Results.Forbid();
+            try
+            {
+                var models = await assistant.ListModelsAsync(ct);
+                return Results.Ok(new { models, lastUpstreamStatus = assistant.LastUpstreamStatus });
+            }
+            catch (AiNotConfiguredException)
+            {
+                return NotConfigured();
+            }
+            catch (AiUnavailableException error)
+            {
+                return Unavailable(error);
+            }
+        });
+
         group.MapPost("/assist", async (
             AssistBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>
         {

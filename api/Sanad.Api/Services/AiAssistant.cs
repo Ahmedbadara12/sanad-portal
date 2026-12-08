@@ -33,6 +33,8 @@ public sealed class AiAssistant
 
     public int? LastUpstreamStatus => _model.LastUpstreamStatus;
 
+    public Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct) => _model.ListModelsAsync(ct);
+
     public async Task<AssistResult> AssistAsync(ServiceRequest request, string language, CancellationToken ct)
     {
         var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
