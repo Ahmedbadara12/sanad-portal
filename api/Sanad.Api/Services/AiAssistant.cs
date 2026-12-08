@@ -174,6 +174,13 @@ public sealed class AiAssistant
         }
         catch (JsonException)
         {
+            // A truncated or malformed object still carries usable text. Hand the raw answer
+            // back instead of failing the whole request; nothing is invented on our side.
+            var prose = cleaned.Trim();
+            if (typeof(T) == typeof(ReportsAnswer))
+                return (T)(object)new ReportsAnswer(prose, string.Empty, new List<string>());
+            if (typeof(T) == typeof(AssistResult))
+                return (T)(object)new AssistResult(prose, string.Empty, string.Empty, string.Empty, new List<string>());
             throw new AiUnavailableException(502);
         }
     }

@@ -56,6 +56,10 @@ public sealed class GeminiModel : IAiModel
         "deep-research", "embedding", "aqa", "nano-banana", "omni", "transcribe", "veo", "imagen",
     };
 
+    /// <summary>The model that last answered, kept for the life of the process so a normal call
+    /// goes straight to a name we know works instead of walking the whole chain again.</summary>
+    private static string? _lastGoodModel;
+
     private readonly IHttpClientFactory _factory;
     private readonly ILogger<GeminiModel> _logger;
     private readonly string _apiKey;
@@ -149,7 +153,13 @@ public sealed class GeminiModel : IAiModel
         if (!IsConfigured) throw new AiNotConfiguredException();
 
         var client = _factory.CreateClient("gemini");
-        var pending = new Queue<string>(_candidates);
+        var order = new List<string>();
+        if (!string.IsNullOrEmpty(_lastGoodModel)) order.Add(_lastGoodModel);
+        foreach (var name in _candidates)
+        {
+            if (!order.Contains(name, StringComparer.OrdinalIgnoreCase)) order.Add(name);
+        }
+        var pending = new Queue<string>(order);
         var askedForModels = false;
 
         while (pending.Count > 0)
@@ -166,8 +176,8 @@ public sealed class GeminiModel : IAiModel
                     systemInstruction = new { parts = new[] { new { text = instruction } } },
                     contents = new[] { new { role = "user", parts = new[] { new { text = payload } } } },
                     generationConfig = jsonMode
-                        ? (object)new { temperature = 0.2, responseMimeType = "application/json" }
-                        : new { temperature = 0.2 },
+                        ? (object)new { temperature = 0.2, maxOutputTokens = 2048, responseMimeType = "application/json" }
+                        : new { temperature = 0.2, maxOutputTokens = 2048 },
                 };
 
                 using var request = new HttpRequestMessage(
@@ -183,6 +193,7 @@ public sealed class GeminiModel : IAiModel
                 if (response.IsSuccessStatusCode)
                 {
                     Model = candidate;
+                    _lastGoodModel = candidate;
                     return ReadText(text);
                 }
 
