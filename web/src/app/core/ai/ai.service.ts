@@ -17,6 +17,20 @@ export interface AssistResult {
   missingDocuments: string[];
 }
 
+export interface DocumentFinding {
+  item: string;
+  status: string;
+  note: string;
+}
+
+export interface DocumentCheck {
+  readable: boolean;
+  summary: string;
+  findings: DocumentFinding[];
+  documentTotal: number | null;
+  matchesClaimed: boolean | null;
+}
+
 export interface ReportsAnswer {
   answer: string;
   window: string;
@@ -143,6 +157,11 @@ export class AiService {
     })();
 
     return { done, cancel: () => controller.abort() };
+  }
+
+  /** One attachment, read by the model because an officer asked for it on this request. */
+  checkDocument(requestId: number, attachmentId: number, language: string): Observable<DocumentCheck> {
+    return this.api.post<DocumentCheck>('/api/ai/check-documents', { requestId, attachmentId, language });
   }
 
   ask(from: string, to: string, question: string, language: string): Observable<ReportsAnswer> {

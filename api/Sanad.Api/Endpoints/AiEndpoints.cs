@@ -102,6 +102,43 @@ public static class AiEndpoints
             }
         });
 
+        group.MapPost("/check-documents", async (
+            CheckBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>
+        {
+            if (!p.IsOfficer()) return Results.Forbid();
+
+            var request = await db.Requests.AsNoTracking()
+                .Include(r => r.Items)
+                .FirstOrDefaultAsync(r => r.Id == body.RequestId && r.TenantId == p.TenantId(), ct);
+            if (request is null) return ApiResults.Problem(404, "not_found", "الطلب غير موجود.", "Request not found.");
+
+            var attachment = await db.RequestAttachments.AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Id == body.AttachmentId && a.RequestId == request.Id, ct);
+            if (attachment is null)
+                return ApiResults.Problem(404, "not_found", "الملف غير موجود.", "File not found.");
+            if (!File.Exists(attachment.StoragePath))
+                return ApiResults.Problem(410, "gone", "الملف لم يعد متوفرًا.", "The file is no longer available.");
+
+            var bytes = await File.ReadAllBytesAsync(attachment.StoragePath, ct);
+            if (bytes.Length > 6 * 1024 * 1024)
+                return ApiResults.Problem(413, "file_too_large", "الملف أكبر من أن يُقرأ.", "The file is too large to read.");
+
+            try
+            {
+                var check = await assistant.CheckDocumentAsync(
+                    request, attachment.FileName, bytes, attachment.ContentType, body.Language ?? "ar", ct);
+                return Results.Ok(check);
+            }
+            catch (AiNotConfiguredException)
+            {
+                return ApiResults.Problem(503, "ai_not_configured", "المساعد غير مهيأ.", "The assistant is not configured.");
+            }
+            catch (AiUnavailableException)
+            {
+                return ApiResults.Problem(502, "ai_unavailable", "تعذر الوصول للنموذج.", "The model service did not answer.");
+            }
+        });
+
         group.MapPost("/assist/stream", async (
             AssistBody body, string? model, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, HttpContext http, CancellationToken ct) =>
         {
@@ -180,3 +217,5 @@ public static class AiEndpoints
         Results.Json(new { message = "The assistant could not answer right now." },
             statusCode: error.StatusCode == 429 ? StatusCodes.Status429TooManyRequests : StatusCodes.Status502BadGateway);
 }
+
+internal sealed record CheckBody(int RequestId, int AttachmentId, string? Language);

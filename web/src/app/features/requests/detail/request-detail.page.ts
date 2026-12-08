@@ -15,7 +15,7 @@ import {
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ApiClient } from '../../../core/api/api-client';
-import { AiService, AssistResult } from '../../../core/ai/ai.service';
+import { AiService, AssistResult, DocumentCheck } from '../../../core/ai/ai.service';
 import { Store } from '@ngrx/store';
 import { SanadIcon } from '../../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -107,6 +107,38 @@ export class RequestDetailPage {
         if ((error as Error)?.name === 'AbortError') return;
         this.assistError.set(this.i18n.t('ai.error'));
       });
+  }
+
+  // ---------- document check ----------
+  readonly docCheckBusy = signal<number | null>(null);
+  readonly docCheck = signal<{ id: number; result: DocumentCheck } | null>(null);
+  readonly docCheckError = signal('');
+
+  /** Sends one attachment to be read. Opt-in per file, and nothing on the request changes. */
+  checkDocument(attachment: { id: number }): void {
+    const id = Number(this.id());
+    if (!id || this.docCheckBusy() !== null) return;
+    this.docCheckBusy.set(attachment.id);
+    this.docCheckError.set('');
+    this.docCheck.set(null);
+    this.ai.checkDocument(id, attachment.id, this.i18n.lang()).subscribe({
+      next: (result) => {
+        this.docCheck.set({ id: attachment.id, result });
+        this.docCheckBusy.set(null);
+      },
+      error: () => {
+        this.docCheckError.set(this.i18n.t('ai.docError'));
+        this.docCheckBusy.set(null);
+      },
+    });
+  }
+
+  findingTone(status: string): string {
+    return status === 'ok'
+      ? 'var(--color-success)'
+      : status === 'missing'
+        ? 'var(--color-warning)'
+        : 'var(--color-ink-400)';
   }
 
   /** Stops the draft and the upstream call behind it, keeping whatever text already arrived. */

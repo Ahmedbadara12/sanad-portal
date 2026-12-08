@@ -34,7 +34,7 @@ public class AiAssistantTests
         public string LastInstruction { get; private set; } = "";
         public string LastPayload { get; private set; } = "";
 
-        public Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct)
+        public Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct, byte[]? fileBytes = null, string? fileMime = null)
         {
             if (!IsConfigured) throw new AiNotConfiguredException();
             LastInstruction = instruction;

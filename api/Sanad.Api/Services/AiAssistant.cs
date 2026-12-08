@@ -15,6 +15,15 @@ public sealed record AssistResult(
 
 public sealed record ReportsAnswer(string Answer, string Window, List<string> Figures);
 
+public sealed record DocumentFinding(string Item, string Status, string Note);
+
+public sealed record DocumentCheck(
+    bool Readable,
+    string Summary,
+    List<DocumentFinding> Findings,
+    decimal? DocumentTotal,
+    bool? MatchesClaimed);
+
 /// <summary>
 /// Builds the prompts and reads the model's JSON back. Kept apart from the endpoints so the
 /// prompt shape and the parsing are testable without a web host.
@@ -62,6 +71,54 @@ public sealed class AiAssistant
         return parsed with
         {
             MissingDocuments = parsed.MissingDocuments ?? [],
+        };
+    }
+
+    /// <summary>
+    /// Reads one attachment the officer explicitly asked to check, and compares what it says
+    /// with the request's own line items. The file goes to the model only on this call.
+    /// </summary>
+    public async Task<DocumentCheck> CheckDocumentAsync(
+        ServiceRequest request, string fileName, byte[] bytes, string contentType, string language, CancellationToken ct)
+    {
+        var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+        var instruction = arabic
+            ? """
+              أنت تقرأ مستنداً واحداً أرفقه مقدم الطلب، لمساعدة موظف الاعتماد. قارن ما في المستند ببنود الطلب والمبلغ المطالب به.
+              أعد JSON فقط بالمفاتيح: readable (صحيح أو خطأ)، summary (جملة أو جملتان تصفان المستند)،
+              findings (مصفوفة من {item, status, note} حيث status واحدة من ok أو missing أو unclear و item اسم البند أو المبلغ)،
+              documentTotal (الإجمالي المطبوع في المستند كرقم، أو null إن لم يظهر)،
+              matchesClaimed (صحيح إن طابق إجمالي المستند المبلغ المطالب به، وخطأ إن اختلف، وnull إن لم يظهر إجمالي).
+              لا تخترع أرقاماً ولا بنوداً. إن تعذّر قراءة المستند فاجعل readable خطأ واشرح ذلك في summary.
+              """
+            : """
+              You read one document a requester attached, to help an approvals officer. Compare what the document says with the request's line items and claimed amount.
+              Answer with JSON only, keys: readable (true or false), summary (one or two sentences describing the document),
+              findings (array of {item, status, note} where status is ok, missing or unclear and item names the line item or amount),
+              documentTotal (the total printed on the document as a number, or null when none is printed),
+              matchesClaimed (true when the document total equals the claimed amount, false when it differs, null when no total is printed).
+              Never invent figures or line items. If the document cannot be read, set readable false and say so in summary.
+              """;
+
+        var lines = new List<string>
+        {
+            $"reference: {request.Reference}",
+            $"claimed_amount: {(request.Amount.HasValue ? request.Amount.Value.ToString(CultureInfo.InvariantCulture) : "none")}",
+            $"document_file: {fileName} ({contentType})",
+            "line_items: " + (request.Items.Count == 0
+                ? "none"
+                : string.Join("; ", request.Items.Select(i =>
+                    $"{i.DescriptionAr} x{i.Quantity} = {(i.Quantity * i.UnitPrice).ToString(CultureInfo.InvariantCulture)}"))),
+            $"line_items_total: {request.Items.Sum(i => i.Quantity * i.UnitPrice).ToString(CultureInfo.InvariantCulture)}",
+            $"ui_language: {(arabic ? "ar" : "en")}",
+        };
+
+        var text = await _model.CompleteJsonAsync(instruction, string.Join('\n', lines), ct, bytes, contentType);
+        var parsed = Parse<DocumentCheck>(text);
+        return parsed with
+        {
+            Summary = parsed.Summary ?? string.Empty,
+            Findings = parsed.Findings ?? [],
         };
     }
 

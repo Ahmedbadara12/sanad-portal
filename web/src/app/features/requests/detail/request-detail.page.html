@@ -632,6 +632,74 @@
                         }}
                       </button>
                     </div>
+                    @if (ai.configured() && auth.isOfficer()) {
+                      <div class="mt-1.5">
+                        <button
+                          type="button"
+                          class="ui-btn ui-btn-ghost ui-btn-sm"
+                          [disabled]="docCheckBusy() !== null"
+                          (click)="checkDocument(attachment)"
+                        >
+                          <sanad-icon name="sparkles" [size]="14" />
+                          {{
+                            (docCheckBusy() === attachment.id ? 'ai.checking' : 'ai.checkDoc')
+                              | translate
+                          }}
+                        </button>
+                        <p class="mt-1 text-[11px] text-ink-400">
+                          {{ 'ai.checkDocNote' | translate }}
+                        </p>
+                        @if (docCheckError() && docCheckBusy() === null) {
+                          <p class="mt-1 text-[11.5px] text-danger" role="alert">
+                            {{ docCheckError() }}
+                          </p>
+                        }
+                        @if (docCheck(); as check) {
+                          @if (check.id === attachment.id) {
+                            <div
+                              class="mt-1.5 rounded-md border border-line bg-surface px-2 py-1.5"
+                              aria-live="polite"
+                            >
+                              @if (!check.result.readable) {
+                                <p class="m-0 text-[12px] text-ink-700">
+                                  {{ 'ai.docUnreadable' | translate }}
+                                </p>
+                              }
+                              <p class="m-0 text-[12px] leading-5 text-ink-700">
+                                {{ check.result.summary }}
+                              </p>
+                              @if (check.result.findings.length) {
+                                <ul class="mt-1 list-none space-y-1 p-0">
+                                  @for (finding of check.result.findings; track $index) {
+                                    <li class="flex items-start gap-1.5 text-[12px] leading-5">
+                                      <span
+                                        class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
+                                        [style.background]="findingTone(finding.status)"
+                                        aria-hidden="true"
+                                      ></span>
+                                      <span class="text-ink-700">
+                                        {{ finding.item }}: {{ finding.note }}
+                                      </span>
+                                    </li>
+                                  }
+                                </ul>
+                              }
+                              @if (check.result.documentTotal !== null) {
+                                <p class="m-0 mt-1 text-[12px] text-ink-700">
+                                  {{ 'ai.docTotal' | translate }}:
+                                  {{ check.result.documentTotal | number: '1.2-2' }}
+                                  @if (check.result.matchesClaimed === true) {
+                                    · {{ 'ai.docMatches' | translate }}
+                                  } @else if (check.result.matchesClaimed === false) {
+                                    · {{ 'ai.docDiffers' | translate }}
+                                  }
+                                </p>
+                              }
+                            </div>
+                          }
+                        }
+                      </div>
+                    }
                   </li>
                 }
               </ul>

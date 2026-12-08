@@ -17,7 +17,8 @@ public interface IAiModel
 
     /// <summary>Same prompt as CompleteJsonAsync, streamed: yields text pieces as they arrive.</summary>
     IAsyncEnumerable<string> StreamAsync(string instruction, string payload, CancellationToken ct, string? model = null);
-    Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct);
+    Task<string> CompleteJsonAsync(
+        string instruction, string payload, CancellationToken ct, byte[]? fileBytes = null, string? fileMime = null);
 }
 
 public sealed class AiNotConfiguredException : Exception
@@ -154,9 +155,19 @@ public sealed class GeminiModel : IAiModel
         return names;
     }
 
-    public async Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct)
+    public async Task<string> CompleteJsonAsync(
+        string instruction, string payload, CancellationToken ct, byte[]? fileBytes = null, string? fileMime = null)
     {
         if (!IsConfigured) throw new AiNotConfiguredException();
+
+        // The officer asked for this file to be read, so it goes inline with the prompt.
+        object[] parts = fileBytes is { Length: > 0 }
+            ? new object[]
+            {
+                new { text = payload },
+                new { inlineData = new { mimeType = fileMime ?? "application/octet-stream", data = Convert.ToBase64String(fileBytes) } },
+            }
+            : new object[] { new { text = payload } };
 
         var client = _factory.CreateClient("gemini");
         var order = new List<string>();
@@ -180,7 +191,7 @@ public sealed class GeminiModel : IAiModel
                 var body = new
                 {
                     systemInstruction = new { parts = new[] { new { text = instruction } } },
-                    contents = new[] { new { role = "user", parts = new[] { new { text = payload } } } },
+                    contents = new[] { new { role = "user", parts } },
                     generationConfig = jsonMode
                         ? (object)new { temperature = 0.2, maxOutputTokens = 2048, responseMimeType = "application/json" }
                         : new { temperature = 0.2, maxOutputTokens = 2048 },
