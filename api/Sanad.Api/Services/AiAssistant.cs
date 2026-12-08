@@ -35,6 +35,9 @@ public sealed class AiAssistant
 
     public Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct) => _model.ListModelsAsync(ct);
 
+    public Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct) =>
+        _model.ProbeAsync(model, ct);
+
     public async Task<AssistResult> AssistAsync(ServiceRequest request, string language, CancellationToken ct)
     {
         var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);

@@ -22,6 +22,9 @@ public class AiAssistantTests
 
         public Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<string>>(new List<string>());
+
+        public Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct) =>
+            Task.FromResult((200, string.Empty));
         public string LastInstruction { get; private set; } = "";
         public string LastPayload { get; private set; } = "";
 

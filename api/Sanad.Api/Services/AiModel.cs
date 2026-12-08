@@ -11,6 +11,9 @@ public interface IAiModel
     string Model { get; }
     int? LastUpstreamStatus { get; }
     Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct);
+
+    /// <summary>Diagnostic: one call with a fixed prompt, returning the upstream status and message.</summary>
+    Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct);
     Task<string> CompleteJsonAsync(string instruction, string payload, CancellationToken ct);
 }
 
@@ -225,6 +228,50 @@ public sealed class GeminiModel : IAiModel
             if (name.Contains("flash", StringComparison.OrdinalIgnoreCase) && !picked.Contains(name)) picked.Add(name);
         }
         return picked.Count > 4 ? picked.GetRange(0, 4) : picked;
+    }
+
+    /// <summary>
+    /// One call with a constant prompt, so the upstream error message can be read without any
+    /// tenant data leaving the server. Used by the admin diagnostic only.
+    /// </summary>
+    public async Task<(int Status, string Message)> ProbeAsync(string model, CancellationToken ct)
+    {
+        if (!IsConfigured) throw new AiNotConfiguredException();
+
+        var client = _factory.CreateClient("gemini");
+        var body = new
+        {
+            contents = new[] { new { role = "user", parts = new[] { new { text = "ping" } } } },
+            generationConfig = new { temperature = 0.0, responseMimeType = "application/json" },
+        };
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
+        request.Headers.Add("x-goog-api-key", _apiKey);
+        request.Content = JsonContent.Create(body);
+
+        using var response = await client.SendAsync(request, ct);
+        var text = await response.Content.ReadAsStringAsync(ct);
+        LastUpstreamStatus = (int)response.StatusCode;
+
+        var message = string.Empty;
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            if (document.RootElement.TryGetProperty("error", out var error) &&
+                error.TryGetProperty("message", out var messageElement))
+            {
+                message = messageElement.GetString() ?? string.Empty;
+            }
+        }
+        catch (JsonException)
+        {
+            // Non-JSON error body: the status is enough.
+        }
+
+        if (message.Length > 300) message = message[..300];
+        return (LastUpstreamStatus.Value, message);
     }
 
     private static string ReadText(string text)

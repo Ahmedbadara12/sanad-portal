@@ -27,6 +27,26 @@ public static class AiEndpoints
             lastUpstreamStatus = assistant.IsConfigured ? assistant.LastUpstreamStatus : null,
         }));
 
+        // Diagnostic: one constant-prompt call per named model, returning Google's own message.
+        group.MapGet("/diag", async (string? model, ClaimsPrincipal p, AiAssistant assistant, CancellationToken ct) =>
+        {
+            if (p.Role() != "Admin") return Results.Forbid();
+            var target = string.IsNullOrWhiteSpace(model) ? assistant.ModelName : model.Trim();
+            try
+            {
+                var (status, message) = await assistant.ProbeAsync(target, ct);
+                return Results.Ok(new { model = target, status, message });
+            }
+            catch (AiNotConfiguredException)
+            {
+                return NotConfigured();
+            }
+            catch (AiUnavailableException error)
+            {
+                return Unavailable(error);
+            }
+        });
+
         // Diagnostic: which model names this key can actually call. Names only, admin only.
         group.MapGet("/models", async (ClaimsPrincipal p, AiAssistant assistant, CancellationToken ct) =>
         {
