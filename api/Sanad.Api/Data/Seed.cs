@@ -182,6 +182,36 @@ public static class Seed
                         NoteAr = "تم إلغاء الطلب من مقدمه.", NoteEn = "Cancelled by the requester.", CreatedAt = submittedAt.AddHours(6)
                     });
 
+                // A short, realistic conversation so the detail page reads like a working desk.
+                var thread = new List<(string Body, bool FromOfficer, int HoursLater)>();
+                if (status == RequestStatus.InReview)
+                    thread.Add(("تم استلام الطلب، وسيتم التحقق من المستندات المرفقة وإفادتكم خلال يومي عمل.", true, 5));
+                if (status == RequestStatus.Approved)
+                {
+                    thread.Add(("تم التحقق من المستندات وتطابقها مع المتطلبات، والطلب في طور الاعتماد النهائي.", true, 6));
+                    thread.Add(("مرفق ما يثبت سداد الرسوم المقررة، وأي مستند إضافي تحتاجونه أرسله فورًا.", false, 9));
+                    thread.Add(("شكرًا لسرعة الاستجابة، وسننتظر إشعار الاعتماد.", false, 13));
+                }
+                if (status == RequestStatus.Rejected)
+                {
+                    thread.Add(("المستندات المرفقة غير مكتملة، يرجى إعادة الإرسال مع صورة واضحة للهوية.", true, 7));
+                    thread.Add(("تم إعادة إرسال المستندات المطلوبة بصورة أوضح.", false, 11));
+                }
+                foreach (var (body, fromOfficer, hoursLater) in thread)
+                {
+                    var author = fromOfficer ? officer : requester;
+                    entity.Comments.Add(new RequestComment
+                    {
+                        TenantId = tenant.Id,
+                        AuthorId = author.Id,
+                        AuthorNameAr = author.FullNameAr,
+                        AuthorNameEn = author.FullNameEn,
+                        AuthorRole = fromOfficer ? "Officer" : "Requester",
+                        Body = body,
+                        CreatedAt = (entity.SubmittedAt ?? entity.CreatedAt).AddHours(hoursLater)
+                    });
+                }
+
                 db.Requests.Add(entity);
             }
         }
