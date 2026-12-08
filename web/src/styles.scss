@@ -727,6 +727,7 @@
 }
 .ui-btn-sm {
   @apply px-3 py-1.5 text-[12.5px];
+  min-height: 32px;
 }
 .ui-btn-icon {
   @apply rounded-lg p-2;
@@ -769,6 +770,7 @@
 
 /* chips, badges, tabs ---------------------------------------------------- */
 .ui-chip {
+  min-height: 32px;
   @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5
       text-[12.5px] font-medium text-ink-600 transition-colors hover:border-line-strong
       hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
@@ -790,7 +792,8 @@
   @apply inline-flex items-center gap-0.5 rounded-full bg-canvas p-1;
 }
 .ui-seg-item {
-  @apply rounded-full border-0 px-3 py-1 text-[12.5px] font-semibold text-ink-500
+  min-height: 32px;
+  @apply inline-flex items-center rounded-full border-0 px-3 py-1 text-[12.5px] font-semibold text-ink-500
       focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
 }
 
