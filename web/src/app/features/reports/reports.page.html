@@ -135,6 +135,52 @@
       </div>
     </div>
 
+    @if (ai.configured()) {
+      <section class="ui-card">
+        <header class="border-b border-line px-3 py-2.5 sm:px-4">
+          <h2 class="text-[13px] font-semibold text-ink-900">{{ 'ai.title' | translate }}</h2>
+        </header>
+        <div class="flex flex-col gap-2 p-3 sm:p-4">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              class="ui-input flex-1"
+              type="text"
+              maxlength="200"
+              autocomplete="off"
+              [value]="question()"
+              [placeholder]="'ai.placeholder' | translate"
+              [attr.aria-label]="'ai.placeholder' | translate"
+              (input)="setQuestion($any($event.target).value)"
+              (keydown.enter)="ask()"
+            />
+            <button
+              type="button"
+              class="ui-btn ui-btn-primary"
+              [disabled]="asking() || question().trim().length < 3"
+              (click)="ask()"
+            >
+              <sanad-icon name="sparkles" />
+              {{ (asking() ? 'ai.asking' : 'ai.ask') | translate }}
+            </button>
+          </div>
+          @if (askError()) {
+            <p class="ui-hint text-danger" role="alert">{{ askError() }}</p>
+          }
+          @if (answer(); as result) {
+            <div class="rounded-lg bg-canvas p-3">
+              <p class="m-0 text-[13px] leading-6 text-ink-800">{{ result.answer }}</p>
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="chip">{{ 'ai.window' | translate }}: {{ result.window }}</span>
+                @for (figure of result.figures; track figure) {
+                  <span class="chip num">{{ figure }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
     <section class="ui-card">
       <header
         class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4"
@@ -158,6 +204,7 @@
           kind="line"
           [labels]="volumeLabels()"
           [series]="volumeSeries()"
+          [referenceValue]="volumeReference()"
           [label]="'reports.volume' | translate"
           [height]="230"
         />

@@ -1,0 +1,89 @@
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+using Sanad.Api.Common;
+using Sanad.Api.Data;
+using Sanad.Api.Services;
+
+namespace Sanad.Api.Endpoints;
+
+public record AssistBody(int RequestId, string? Language);
+public record ReportsQuestionBody(string? From, string? To, string Question, string? Language);
+
+/// <summary>
+/// The assistant: drafting for officers and questions over the report figures. Everything the
+/// model needs is assembled here on the server; the browser never sees the key and never talks
+/// to the model directly.
+/// </summary>
+public static class AiEndpoints
+{
+    public static void MapAiEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/ai").WithTags("Assistant").RequireAuthorization();
+
+        group.MapGet("/status", (AiAssistant assistant) => Results.Ok(new
+        {
+            configured = assistant.IsConfigured,
+            model = assistant.IsConfigured ? assistant.ModelName : null,
+        }));
+
+        group.MapPost("/assist", async (
+            AssistBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>
+        {
+            if (!p.IsOfficer()) return Results.Forbid();
+
+            var request = await db.Requests.AsNoTracking()
+                .Include(r => r.Requester)
+                .Include(r => r.Items)
+                .Include(r => r.Attachments)
+                .Include(r => r.Events)
+                .Include(r => r.Comments)
+                .FirstOrDefaultAsync(r => r.Id == body.RequestId && r.TenantId == p.TenantId(), ct);
+            if (request is null) return Results.NotFound();
+
+            try
+            {
+                return Results.Ok(await assistant.AssistAsync(request, body.Language ?? "ar", ct));
+            }
+            catch (AiNotConfiguredException)
+            {
+                return NotConfigured();
+            }
+            catch (AiUnavailableException error)
+            {
+                return Unavailable(error);
+            }
+        });
+
+        group.MapPost("/reports-qa", async (
+            ReportsQuestionBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>
+        {
+            if (!p.IsOfficer()) return Results.Forbid();
+            if (string.IsNullOrWhiteSpace(body.Question) || body.Question.Length > 500)
+            {
+                return Results.BadRequest(new { message = "Ask a short question." });
+            }
+
+            var report = await ReportsEndpoints.BuildAsync(db, p, body.From, body.To);
+            try
+            {
+                return Results.Ok(await assistant.AnswerAsync(report, body.Question.Trim(), body.Language ?? "ar", ct));
+            }
+            catch (AiNotConfiguredException)
+            {
+                return NotConfigured();
+            }
+            catch (AiUnavailableException error)
+            {
+                return Unavailable(error);
+            }
+        });
+    }
+
+    private static IResult NotConfigured() =>
+        Results.Json(new { configured = false, message = "The assistant is not configured on this server." },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    private static IResult Unavailable(AiUnavailableException error) =>
+        Results.Json(new { message = "The assistant could not answer right now." },
+            statusCode: error.StatusCode == 429 ? StatusCodes.Status429TooManyRequests : StatusCodes.Status502BadGateway);
+}

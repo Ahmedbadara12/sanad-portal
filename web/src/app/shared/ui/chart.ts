@@ -26,6 +26,8 @@ export interface ChartSeries {
   label: string;
   values: number[];
   color: string;
+  /** The un-smoothed daily values, drawn as a faint line behind the main one. */
+  backdrop?: number[];
 }
 
 const PALETTES: Record<string, string[]> = {
@@ -88,6 +90,7 @@ export class SanadChart implements AfterViewInit, OnDestroy {
   readonly series = input<ChartSeries[]>([]);
   readonly label = input.required<string>();
   readonly height = input(220);
+  readonly referenceValue = input<number | null>(null);
   readonly palette = input<'brand' | 'status' | 'priority'>('brand');
 
   readonly format = inject(FormatService);
@@ -230,6 +233,7 @@ export class SanadChart implements AfterViewInit, OnDestroy {
                   },
                   y: {
                     beginAtZero: true,
+                    suggestedMax: this.axisMax(),
                     position: rtl ? 'right' : 'left',
                     grid: { color: 'rgba(15, 107, 87, 0.08)' },
                     border: { display: false },
@@ -246,6 +250,26 @@ export class SanadChart implements AfterViewInit, OnDestroy {
       },
     } as unknown as ChartConfiguration;
 
+    const reference = this.referenceValue();
+    const referenceLine = {
+      id: 'sanadReference',
+      afterDatasetsDraw: (instance: Chart) => {
+        if (reference === null || reference === undefined) return;
+        const { ctx, chartArea, scales } = instance;
+        const y = scales['y']?.getPixelForValue(reference);
+        if (!chartArea || y === undefined) return;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(12, 21, 18, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(chartArea.left, y);
+        ctx.lineTo(chartArea.right, y);
+        ctx.stroke();
+        ctx.restore();
+      },
+    };
+
     Chart.defaults.font.family = family;
 
     if (this.chart) {
@@ -254,7 +278,7 @@ export class SanadChart implements AfterViewInit, OnDestroy {
       this.chart.update();
       return;
     }
-    this.chart = new Chart(element, config);
+    this.chart = new Chart(element, { ...config, plugins: [referenceLine] });
   }
 
   private buildData(
@@ -264,9 +288,22 @@ export class SanadChart implements AfterViewInit, OnDestroy {
   ): ChartData {
     if (this.kind() === 'line') {
       const area = element.clientHeight || this.height();
-      return {
-        labels: this.labels(),
-        datasets: this.series().map((item) => ({
+      const datasets: ChartDataset[] = [];
+      for (const item of this.series()) {
+        if (item.backdrop?.length) {
+          datasets.push({
+            label: `${item.label} ·`,
+            data: item.backdrop,
+            borderColor: this.withAlpha(item.color, 0.28),
+            backgroundColor: 'transparent',
+            fill: false,
+            tension: 0.3,
+            borderWidth: 1,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+          });
+        }
+        datasets.push({
           label: item.label,
           data: item.values,
           borderColor: item.color,
@@ -279,8 +316,9 @@ export class SanadChart implements AfterViewInit, OnDestroy {
           pointHoverBackgroundColor: item.color,
           pointHoverBorderColor: '#ffffff',
           pointHoverBorderWidth: 2,
-        })) as ChartDataset[],
-      };
+        });
+      }
+      return { labels: this.labels(), datasets };
     }
 
     return {
@@ -314,6 +352,16 @@ export class SanadChart implements AfterViewInit, OnDestroy {
     gradient.addColorStop(0, this.withAlpha(colour, 0.24));
     gradient.addColorStop(1, this.withAlpha(colour, 0.02));
     return gradient;
+  }
+
+  /** Whole-number axis: the peak rounded up with a little headroom, never a stray 2.5. */
+  private axisMax(): number | undefined {
+    if (this.kind() !== 'line') return undefined;
+    const peak = Math.max(
+      0,
+      ...this.series().flatMap((item) => [...item.values, ...(item.backdrop ?? [])]),
+    );
+    return Math.max(1, Math.ceil(peak * 1.15));
   }
 
   private withAlpha(hex: string, alpha: number): string {

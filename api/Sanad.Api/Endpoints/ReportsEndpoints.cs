@@ -20,7 +20,58 @@ public static class ReportsEndpoints
         var group = app.MapGroup("/api/reports").WithTags("Reports").RequireAuthorization();
 
         group.MapGet("/", async (ClaimsPrincipal p, AppDbContext db, string? from, string? to) =>
+            Results.Ok(await BuildAsync(db, p, from, to)));
+
+        group.MapGet("/export.csv", async (ClaimsPrincipal p, AppDbContext db, string? from, string? to) =>
         {
+            var (start, end) = Range(from, to);
+            var rows = await Scoped(db, p, start, end)
+                .OrderByDescending(r => r.SubmittedAt ?? r.CreatedAt)
+                .Take(5000)
+                .Select(r => new
+                {
+                    r.Reference,
+                    r.TypeCode,
+                    r.TitleAr,
+                    r.TitleEn,
+                    r.Status,
+                    r.Priority,
+                    r.Amount,
+                    r.SubmittedAt,
+                    r.DecidedAt,
+                    RequesterAr = r.Requester!.FullNameAr,
+                    RequesterEn = r.Requester!.FullNameEn,
+                    r.DecisionComment,
+                }).ToListAsync();
+
+            var csv = new StringBuilder();
+            csv.Append('\uFEFF');
+            csv.AppendLine("reference,type,title_ar,title_en,status,priority,amount,submitted_at,decided_at,requester_ar,requester_en,decision_comment");
+            foreach (var r in rows)
+            {
+                csv.AppendLine(string.Join(',', new[]
+                {
+                    Cell(r.Reference), Cell(r.TypeCode), Cell(r.TitleAr), Cell(r.TitleEn),
+                    Cell(r.Status.ToString()), Cell(r.Priority.ToString()),
+                    r.Amount?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    r.SubmittedAt?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "",
+                    r.DecidedAt?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "",
+                    Cell(r.RequesterAr), Cell(r.RequesterEn), Cell(r.DecisionComment),
+                }));
+            }
+
+            var bytes = Encoding.UTF8.GetBytes(csv.ToString());
+            return Results.File(bytes, "text/csv; charset=utf-8",
+                $"sanad-report-{start:yyyyMMdd}-{end:yyyyMMdd}.csv");
+        });
+    }
+
+    /// <summary>
+    /// The report numbers. The JSON endpoint and the reports copilot both read from here, so the
+    /// assistant can only ever quote the same figures the charts show.
+    /// </summary>
+    public static async Task<ReportDto> BuildAsync(AppDbContext db, ClaimsPrincipal p, string? from, string? to)
+    {
             var (start, end) = Range(from, to);
             var query = Scoped(db, p, start, end);
 
@@ -78,7 +129,7 @@ public static class ReportsEndpoints
                     decidedByDay.GetValueOrDefault(day, 0)))
                 .ToList();
 
-            return Results.Ok(new ReportDto(
+            return new ReportDto(
                 start.ToString("yyyy-MM-dd"), end.ToString("yyyy-MM-dd"),
                 Total: rows.Count,
                 Decided: decidedCount,
@@ -92,51 +143,7 @@ public static class ReportsEndpoints
                 ByPriority: byPriority,
                 ByType: byType,
                 TopRequesters: topRequesters,
-                DailyVolume: dailyVolume));
-        });
-
-        group.MapGet("/export.csv", async (ClaimsPrincipal p, AppDbContext db, string? from, string? to) =>
-        {
-            var (start, end) = Range(from, to);
-            var rows = await Scoped(db, p, start, end)
-                .OrderByDescending(r => r.SubmittedAt ?? r.CreatedAt)
-                .Take(5000)
-                .Select(r => new
-                {
-                    r.Reference,
-                    r.TypeCode,
-                    r.TitleAr,
-                    r.TitleEn,
-                    r.Status,
-                    r.Priority,
-                    r.Amount,
-                    r.SubmittedAt,
-                    r.DecidedAt,
-                    RequesterAr = r.Requester!.FullNameAr,
-                    RequesterEn = r.Requester!.FullNameEn,
-                    r.DecisionComment,
-                }).ToListAsync();
-
-            var csv = new StringBuilder();
-            csv.Append('\uFEFF');
-            csv.AppendLine("reference,type,title_ar,title_en,status,priority,amount,submitted_at,decided_at,requester_ar,requester_en,decision_comment");
-            foreach (var r in rows)
-            {
-                csv.AppendLine(string.Join(',', new[]
-                {
-                    Cell(r.Reference), Cell(r.TypeCode), Cell(r.TitleAr), Cell(r.TitleEn),
-                    Cell(r.Status.ToString()), Cell(r.Priority.ToString()),
-                    r.Amount?.ToString(CultureInfo.InvariantCulture) ?? "",
-                    r.SubmittedAt?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "",
-                    r.DecidedAt?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "",
-                    Cell(r.RequesterAr), Cell(r.RequesterEn), Cell(r.DecisionComment),
-                }));
-            }
-
-            var bytes = Encoding.UTF8.GetBytes(csv.ToString());
-            return Results.File(bytes, "text/csv; charset=utf-8",
-                $"sanad-report-{start:yyyyMMdd}-{end:yyyyMMdd}.csv");
-        });
+                DailyVolume: dailyVolume);
     }
 
     private static (DateTime Start, DateTime End) Range(string? from, string? to)

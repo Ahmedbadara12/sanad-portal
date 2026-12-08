@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { SanadIcon } from '../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '../../core/api/api-error';
+import { AiService, ReportsAnswer } from '../../core/ai/ai.service';
 import { FormatService } from '../../core/format/format.service';
 import { ChartPoint, ChartSeries, SanadChart } from '../../shared/ui/chart';
 import { SanadDateField } from '../../shared/ui/date-field';
@@ -30,6 +31,7 @@ export class ReportsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly ai = inject(AiService);
   readonly i18n = inject(I18nService);
   readonly format = inject(FormatService);
 
@@ -37,6 +39,10 @@ export class ReportsPage {
   readonly loading = signal(true);
   readonly loadError = signal<ApiError | null>(null);
   readonly exporting = signal(false);
+  readonly question = signal('');
+  readonly answer = signal<ReportsAnswer | null>(null);
+  readonly asking = signal(false);
+  readonly askError = signal('');
   readonly from = signal('');
   readonly to = signal('');
   readonly preset = signal<Preset>('30');
@@ -71,25 +77,38 @@ export class ReportsPage {
     (this.report()?.dailyVolume ?? []).map((point) => this.dayLabel(point.date)),
   );
 
+  /** A long window reads as noise day by day, so 30 and 90 days show a 7-day average over the raw line. */
+  private readonly smooth = computed(() => (this.report()?.dailyVolume ?? []).length > 10);
+
   readonly volumeSeries = computed<ChartSeries[]>(() => {
     const rows = this.report()?.dailyVolume ?? [];
+    const build = (label: string, colour: string, pick: (row: (typeof rows)[number]) => number) => {
+      const raw = rows.map(pick);
+      return {
+        label,
+        color: colour,
+        values: this.smooth() ? this.rolling(raw, 7) : raw,
+        backdrop: this.smooth() ? raw : undefined,
+      } satisfies ChartSeries;
+    };
     return [
-      {
-        label: this.i18n.t('charts.submitted'),
-        values: rows.map((point) => point.submitted),
-        color: '#0f6b57',
-      },
-      {
-        label: this.i18n.t('charts.decided'),
-        values: rows.map((point) => point.decided),
-        color: '#b9762f',
-      },
+      build(this.i18n.t('charts.submitted'), '#0f6b57', (row) => row.submitted),
+      build(this.i18n.t('charts.decided'), '#b9762f', (row) => row.decided),
     ];
+  });
+
+  /** The dashed reference line: the average day in the window for incoming requests. */
+  readonly volumeReference = computed<number | null>(() => {
+    const values = this.volumeSeries()[0]?.values ?? [];
+    if (!values.length) return null;
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    return Math.round(mean * 10) / 10;
   });
 
   readonly empty = computed(() => !this.loading() && (this.report()?.total ?? 0) === 0);
 
   constructor() {
+    this.ai.loadStatus();
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const today = new Date();
       const to = params.get('to') ?? today.toISOString().slice(0, 10);
@@ -99,6 +118,28 @@ export class ReportsPage {
       this.preset.set((params.get('preset') as Preset) ?? '30');
       this.load(from, to);
     });
+  }
+
+  ask(): void {
+    const question = this.question().trim();
+    if (question.length < 3 || this.asking()) return;
+    this.asking.set(true);
+    this.askError.set('');
+    this.answer.set(null);
+    this.ai.ask(this.from(), this.to(), question, this.i18n.lang()).subscribe({
+      next: (answer) => {
+        this.answer.set(answer);
+        this.asking.set(false);
+      },
+      error: (error: ApiError) => {
+        this.askError.set(this.message(error));
+        this.asking.set(false);
+      },
+    });
+  }
+
+  setQuestion(value: string): void {
+    this.question.set(value);
   }
 
   setPreset(preset: Preset): void {
@@ -169,6 +210,16 @@ export class ReportsPage {
         this.exporting.set(false);
         this.toast.error('تعذر تصدير التقرير', 'Could not export the report');
       },
+    });
+  }
+
+  /** Trailing average: each point averages the days up to and including itself. */
+  private rolling(values: number[], window: number): number[] {
+    return values.map((_, index) => {
+      const from = Math.max(0, index - window + 1);
+      const slice = values.slice(from, index + 1);
+      const mean = slice.reduce((sum, value) => sum + value, 0) / slice.length;
+      return Math.round(mean * 100) / 100;
     });
   }
 

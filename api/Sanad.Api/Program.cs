@@ -7,6 +7,7 @@ using Sanad.Api.Auth;
 using Sanad.Api.Common;
 using Sanad.Api.Data;
 using Sanad.Api.Endpoints;
+using Sanad.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,9 @@ builder.Services.Configure<JwtOptions>(o =>
     o.AccessTokenMinutes = jwt.AccessTokenMinutes; o.RefreshTokenDays = jwt.RefreshTokenDays;
 });
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IAiModel, GeminiModel>();
+builder.Services.AddScoped<AiAssistant>();
 
 // ---------- data ----------
 var dbPath = Environment.GetEnvironmentVariable("DB_PATH");
@@ -113,6 +117,7 @@ app.MapNotificationsEndpoints();
 app.MapUsersEndpoints();
 app.MapAuditEndpoints();
 app.MapReportsEndpoints();
+app.MapAiEndpoints();
 app.MapBulkEndpoints();
 app.MapCommentEndpoints();
 
