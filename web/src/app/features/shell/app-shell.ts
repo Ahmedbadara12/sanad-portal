@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/auth/auth.service';
@@ -19,7 +20,7 @@ import { NotificationsApi } from '../notifications/notifications.api';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
@@ -32,6 +33,26 @@ export class AppShell {
   private readonly notifications = inject(NotificationsApi);
 
   readonly menuOpen = signal(false);
+
+  /** Nav item keys stay semantic; this maps them onto the Lucide icon names. */
+  iconName(icon: string): string {
+    switch (icon) {
+      case 'grid':
+        return 'layout-dashboard';
+      case 'list':
+        return 'list-filter';
+      case 'people':
+        return 'users';
+      case 'chart':
+        return 'chart-column';
+      case 'shield':
+        return 'shield-check';
+      case 'help':
+        return 'help-circle';
+      default:
+        return icon;
+    }
+  }
   readonly userMenuOpen = signal(false);
   readonly sidebar = viewChild<ElementRef<HTMLElement>>('sidebar');
   readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');

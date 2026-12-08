@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { LucideAngularModule } from 'lucide-angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -52,7 +53,7 @@ const TYPES = ['LICENSE_RENEWAL', 'HR_LEAVE', 'CLAIM', 'ATTESTATION', 'MAINTENAN
 
 @Component({
   selector: 'app-requests-list-page',
-  imports: [ReactiveFormsModule, TranslatePipe, StatusBadge, PriorityBadge],
+  imports: [ReactiveFormsModule, TranslatePipe, StatusBadge, PriorityBadge, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './requests-list.page.html',
   styleUrl: './requests-list.page.scss',
@@ -165,6 +166,14 @@ export class RequestsListPage {
     const [currentField, direction] = this.query().sort.split(':');
     const nextDirection = currentField === field && direction === 'desc' ? 'asc' : 'desc';
     this.patchQuery({ sort: `${field}:${nextDirection}` });
+  }
+
+  /** Which chevron to show next to a sortable column. */
+  sortIcon(field: SortField): 'chevron-up' | 'chevron-down' | null {
+    const state = this.sortState(field);
+    if (state === 'ascending') return 'chevron-up';
+    if (state === 'descending') return 'chevron-down';
+    return null;
   }
 
   sortState(field: SortField): 'ascending' | 'descending' | 'none' {

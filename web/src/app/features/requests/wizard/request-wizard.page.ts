@@ -19,6 +19,7 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { LucideAngularModule } from 'lucide-angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime } from 'rxjs';
 import { CanLeaveUnsaved } from '../../../core/auth/guards';
@@ -59,7 +60,7 @@ type Step = (typeof STEPS)[number];
 
 @Component({
   selector: 'app-request-wizard-page',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './request-wizard.page.html',
   styleUrl: './request-wizard.page.scss',

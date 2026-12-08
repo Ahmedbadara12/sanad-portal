@@ -10,6 +10,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { errorInterceptor } from './core/api/error.interceptor';
 import { StaticTranslateLoader } from './core/i18n/static-translate-loader';
+import { provideSanadIcons } from './shared/ui/icons';
 import { RequestsEffects } from './store/requests/requests.effects';
 import { requestsReducer } from './store/requests/requests.reducer';
 
@@ -22,6 +23,7 @@ export const appConfig = {
     ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor])),
     provideAnimationsAsync(),
+    provideSanadIcons(),
     provideTranslateService({
       lang: 'ar',
       fallbackLang: 'en',

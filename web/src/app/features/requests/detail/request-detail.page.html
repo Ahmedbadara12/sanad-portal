@@ -1,23 +1,24 @@
 @if (status() === 'loading' && !detail()) {
-  <section class="space-y-4">
-    <span class="block h-6 w-48 animate-pulse rounded bg-canvas"></span>
+  <section class="space-y-4 ui-enter">
+    <span class="block h-6 w-48 ui-skeleton"></span>
     <div class="ui-card ui-card-pad space-y-3">
-      <span class="block h-4 w-full animate-pulse rounded bg-canvas"></span>
-      <span class="block h-4 w-2/3 animate-pulse rounded bg-canvas"></span>
+      <span class="block h-4 w-full ui-skeleton"></span>
+      <span class="block h-4 w-2/3 ui-skeleton"></span>
     </div>
     <div class="ui-card ui-card-pad space-y-3">
-      <span class="block h-4 w-1/2 animate-pulse rounded bg-canvas"></span>
-      <span class="block h-4 w-3/4 animate-pulse rounded bg-canvas"></span>
+      <span class="block h-4 w-1/2 ui-skeleton"></span>
+      <span class="block h-4 w-3/4 ui-skeleton"></span>
     </div>
   </section>
 } @else if (status() === 'error') {
   <section class="space-y-4">
     <div class="ui-card ui-card-pad flex flex-col items-start gap-2" role="alert">
       <span
-        class="grid size-8 place-items-center rounded-full bg-danger-50 text-[15px] font-bold text-danger"
+        class="grid size-8 place-items-center rounded-full bg-danger-50 text-danger"
         aria-hidden="true"
-        >!</span
       >
+        <lucide-icon name="triangle-alert" [size]="18" />
+      </span>
       <p class="text-[14px] font-semibold text-ink-900">{{ 'detail.notFound' | translate }}</p>
       <p class="text-[13px] text-ink-500">
         {{ i18n.lang() === 'ar' ? error()?.messageAr : error()?.messageEn }}
@@ -36,7 +37,8 @@
       class="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-500 hover:text-brand-700"
       routerLink="/requests"
     >
-      <span aria-hidden="true">←</span> {{ 'detail.back' | translate }}
+      <lucide-icon name="arrow-left" [size]="16" class="rtl:rotate-180" />
+      {{ 'detail.back' | translate }}
     </a>
 
     <header class="flex flex-wrap items-start justify-between gap-3">
@@ -224,8 +226,8 @@
           <div class="space-y-3 p-3 sm:p-4">
             @if (commentsStatus() === 'loading' && comments().length === 0) {
               <div class="space-y-2" aria-hidden="true">
-                <span class="block h-3.5 w-2/3 animate-pulse rounded bg-canvas"></span>
-                <span class="block h-3.5 w-1/3 animate-pulse rounded bg-canvas"></span>
+                <span class="block h-3.5 w-2/3 ui-skeleton"></span>
+                <span class="block h-3.5 w-1/3 ui-skeleton"></span>
               </div>
             } @else if (commentsStatus() === 'error') {
               <div
@@ -277,6 +279,7 @@
                             class="ui-link-btn is-danger"
                             (click)="deleteComment(comment.id)"
                           >
+                            <lucide-icon name="trash-2" [size]="13" />
                             {{ 'common.delete' | translate }}
                           </button>
                         }
@@ -310,6 +313,7 @@
                                   class="ui-link-btn is-danger"
                                   (click)="deleteComment(reply.id)"
                                 >
+                                  <lucide-icon name="trash-2" [size]="13" />
                                   {{ 'common.delete' | translate }}
                                 </button>
                               </div>
@@ -502,6 +506,7 @@
                             'detail.previewFile' | translate: { name: attachment.fileName }
                           "
                         >
+                          <lucide-icon name="eye" [size]="14" />
                           {{ 'detail.preview' | translate }}
                         </button>
                       }
@@ -514,6 +519,7 @@
                           'detail.downloadFile' | translate: { name: attachment.fileName }
                         "
                       >
+                        <lucide-icon name="download" [size]="14" />
                         {{
                           (downloadBusy() === attachment.id
                             ? 'detail.downloading'
@@ -615,7 +621,7 @@
             (click)="closePreview()"
             [attr.aria-label]="'common.close' | translate"
           >
-            ×
+            <lucide-icon name="x" [size]="18" />
           </button>
         </header>
 

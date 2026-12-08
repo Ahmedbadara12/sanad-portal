@@ -1,4 +1,4 @@
-<section class="space-y-4">
+<section class="space-y-4 ui-enter">
   <header class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
       <p class="text-[11px] font-bold tracking-[0.14em] text-ink-400 uppercase">
@@ -42,8 +42,13 @@
             [class.bg-canvas]="i !== stepIndex() && !stepComplete(i)"
             [class.text-ink-500]="i !== stepIndex() && !stepComplete(i)"
             aria-hidden="true"
-            >{{ stepComplete(i) && i !== stepIndex() ? '✓' : i + 1 }}</span
           >
+            @if (stepComplete(i) && i !== stepIndex()) {
+              <lucide-icon name="check" [size]="12" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
           <span class="whitespace-nowrap">{{ 'wizard.step.' + step | translate }}</span>
         </button>
       </li>
@@ -225,7 +230,7 @@
                       (click)="removeItem(i)"
                       [attr.aria-label]="'wizard.removeItem' | translate"
                     >
-                      ✕
+                      <lucide-icon name="x" [size]="16" />
                     </button>
                   </div>
                 </div>
@@ -234,7 +239,8 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="addItem()">
-                + {{ 'wizard.addItem' | translate }}
+                <lucide-icon name="plus" [size]="14" />
+                {{ 'wizard.addItem' | translate }}
               </button>
               <p class="text-[12.5px] text-ink-500">
                 {{ 'wizard.total' | translate }}:
@@ -329,6 +335,7 @@
         (click)="previous()"
         [disabled]="stepIndex() === 0"
       >
+        <lucide-icon name="chevron-left" [size]="14" class="rtl:rotate-180" />
         {{ 'common.back' | translate }}
       </button>
 
@@ -343,6 +350,7 @@
         @if (currentStep() !== 'review') {
           <button type="button" class="ui-btn ui-btn-primary" (click)="next()">
             {{ 'common.next' | translate }}
+            <lucide-icon name="chevron-right" [size]="14" class="rtl:rotate-180" />
           </button>
         } @else {
           <button
