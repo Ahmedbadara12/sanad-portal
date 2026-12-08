@@ -44,7 +44,7 @@
             aria-hidden="true"
           >
             @if (stepComplete(i) && i !== stepIndex()) {
-              <lucide-icon name="check" [size]="12" />
+              <sanad-icon name="check" [size]="12" />
             } @else {
               {{ i + 1 }}
             }
@@ -230,7 +230,7 @@
                       (click)="removeItem(i)"
                       [attr.aria-label]="'wizard.removeItem' | translate"
                     >
-                      <lucide-icon name="x" [size]="16" />
+                      <sanad-icon name="x" [size]="16" />
                     </button>
                   </div>
                 </div>
@@ -239,7 +239,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="addItem()">
-                <lucide-icon name="plus" [size]="14" />
+                <sanad-icon name="plus" [size]="14" />
                 {{ 'wizard.addItem' | translate }}
               </button>
               <p class="text-[12.5px] text-ink-500">
@@ -335,7 +335,7 @@
         (click)="previous()"
         [disabled]="stepIndex() === 0"
       >
-        <lucide-icon name="chevron-left" [size]="14" class="rtl:rotate-180" />
+        <sanad-icon name="chevron-left" [size]="14" class="rtl:rotate-180" />
         {{ 'common.back' | translate }}
       </button>
 
@@ -350,7 +350,7 @@
         @if (currentStep() !== 'review') {
           <button type="button" class="ui-btn ui-btn-primary" (click)="next()">
             {{ 'common.next' | translate }}
-            <lucide-icon name="chevron-right" [size]="14" class="rtl:rotate-180" />
+            <sanad-icon name="chevron-right" [size]="14" class="rtl:rotate-180" />
           </button>
         } @else {
           <button

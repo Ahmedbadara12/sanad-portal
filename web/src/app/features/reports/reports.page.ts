@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { SanadIcon } from '../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '../../core/api/api-error';
 import { FormatService } from '../../core/format/format.service';
@@ -17,7 +17,7 @@ type Preset = '30' | '90' | '365';
  */
 @Component({
   selector: 'app-reports-page',
-  imports: [TranslatePipe, LucideAngularModule],
+  imports: [TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reports.page.html',
   styleUrl: './reports.page.scss',

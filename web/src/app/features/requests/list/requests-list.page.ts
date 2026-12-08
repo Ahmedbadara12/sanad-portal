@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { LucideAngularModule } from 'lucide-angular';
+import { SanadIcon } from '../../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -53,7 +53,7 @@ const TYPES = ['LICENSE_RENEWAL', 'HR_LEAVE', 'CLAIM', 'ATTESTATION', 'MAINTENAN
 
 @Component({
   selector: 'app-requests-list-page',
-  imports: [ReactiveFormsModule, TranslatePipe, StatusBadge, PriorityBadge, LucideAngularModule],
+  imports: [ReactiveFormsModule, TranslatePipe, StatusBadge, PriorityBadge, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './requests-list.page.html',
   styleUrl: './requests-list.page.scss',

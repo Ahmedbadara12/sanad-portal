@@ -15,7 +15,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ApiClient } from '../../../core/api/api-client';
 import { Store } from '@ngrx/store';
-import { LucideAngularModule } from 'lucide-angular';
+import { SanadIcon } from '../../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FormatService } from '../../../core/format/format.service';
@@ -35,7 +35,7 @@ import { PriorityBadge, StatusBadge } from '../../../shared/ui/status-badge';
 
 @Component({
   selector: 'app-request-detail-page',
-  imports: [TranslatePipe, StatusBadge, PriorityBadge, ReactiveFormsModule, LucideAngularModule],
+  imports: [TranslatePipe, StatusBadge, PriorityBadge, ReactiveFormsModule, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './request-detail.page.html',
   styleUrl: './request-detail.page.scss',

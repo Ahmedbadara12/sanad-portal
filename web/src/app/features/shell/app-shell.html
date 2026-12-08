@@ -18,7 +18,7 @@
         (click)="closeMenu()"
         [attr.aria-label]="'common.close' | translate"
       >
-        <lucide-icon name="x" [size]="18" />
+        <sanad-icon name="x" [size]="18" />
       </button>
     </div>
 
@@ -51,7 +51,7 @@
           ariaCurrentWhenActive="page"
         >
           <span class="nav-icon shrink-0 text-ink-400" aria-hidden="true">
-            <lucide-icon [name]="iconName(item.icon)" [size]="18" />
+            <sanad-icon [name]="iconName(item.icon)" [size]="18" />
           </span>
           <span class="truncate">{{ item.labelKey | translate }}</span>
           @if (item.path === '/notifications' && unread() > 0) {
@@ -104,7 +104,7 @@
         [attr.aria-controls]="'sidebar'"
         [attr.aria-label]="'common.menu' | translate"
       >
-        <lucide-icon name="menu" [size]="20" />
+        <sanad-icon name="menu" [size]="20" />
       </button>
 
       <div class="ms-auto flex items-center gap-2">
@@ -141,7 +141,7 @@
               >{{ initials() }}</span
             >
             <span class="hidden max-w-[10rem] truncate sm:inline">{{ displayName() }}</span>
-            <lucide-icon name="chevron-down" [size]="14" />
+            <sanad-icon name="chevron-down" [size]="14" />
           </button>
 
           @if (userMenuOpen()) {

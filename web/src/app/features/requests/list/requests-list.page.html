@@ -217,7 +217,7 @@
         class="grid size-8 place-items-center rounded-full bg-danger-50 text-danger"
         aria-hidden="true"
       >
-        <lucide-icon name="triangle-alert" [size]="18" />
+        <sanad-icon name="triangle-alert" [size]="18" />
       </span>
       <p class="text-[14px] font-semibold text-ink-900">{{ 'requests.errorTitle' | translate }}</p>
       <p class="text-[13px] text-ink-500">
@@ -270,7 +270,7 @@
         class="grid size-8 place-items-center rounded-full bg-canvas text-ink-500"
         aria-hidden="true"
       >
-        <lucide-icon name="inbox" [size]="18" />
+        <sanad-icon name="inbox" [size]="18" />
       </span>
       <p class="text-[14px] font-semibold text-ink-900">{{ 'requests.emptyTitle' | translate }}</p>
       <p class="text-[13px] text-ink-500">{{ 'requests.emptyBody' | translate }}</p>
@@ -315,7 +315,7 @@
               >
                 {{ 'requests.col.reference' | translate }}
                 @if (sortIcon('reference'); as icon) {
-                  <lucide-icon [name]="icon" [size]="12" />
+                  <sanad-icon [name]="icon" [size]="12" />
                 }
               </button>
             </th>
@@ -330,7 +330,7 @@
               >
                 {{ 'requests.col.submitted' | translate }}
                 @if (sortIcon('submittedAt'); as icon) {
-                  <lucide-icon [name]="icon" [size]="12" />
+                  <sanad-icon [name]="icon" [size]="12" />
                 }
               </button>
             </th>
@@ -342,7 +342,7 @@
               >
                 {{ 'requests.col.due' | translate }}
                 @if (sortIcon('dueAt'); as icon) {
-                  <lucide-icon [name]="icon" [size]="12" />
+                  <sanad-icon [name]="icon" [size]="12" />
                 }
               </button>
             </th>
@@ -354,7 +354,7 @@
               >
                 {{ 'requests.col.amount' | translate }}
                 @if (sortIcon('amount'); as icon) {
-                  <lucide-icon [name]="icon" [size]="12" />
+                  <sanad-icon [name]="icon" [size]="12" />
                 }
               </button>
             </th>
@@ -519,7 +519,7 @@
         [disabled]="query().page <= 1"
         (click)="goToPage(query().page - 1)"
       >
-        <lucide-icon name="chevron-left" [size]="14" class="rtl:rotate-180" />
+        <sanad-icon name="chevron-left" [size]="14" class="rtl:rotate-180" />
         {{ 'common.back' | translate }}
       </button>
       <span class="num text-[12.5px] text-ink-500" aria-live="polite">
@@ -537,7 +537,7 @@
         (click)="goToPage(query().page + 1)"
       >
         {{ 'common.next' | translate }}
-        <lucide-icon name="chevron-right" [size]="14" class="rtl:rotate-180" />
+        <sanad-icon name="chevron-right" [size]="14" class="rtl:rotate-180" />
       </button>
     </nav>
   }

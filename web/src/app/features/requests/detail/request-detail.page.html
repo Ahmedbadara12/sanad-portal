@@ -17,7 +17,7 @@
         class="grid size-8 place-items-center rounded-full bg-danger-50 text-danger"
         aria-hidden="true"
       >
-        <lucide-icon name="triangle-alert" [size]="18" />
+        <sanad-icon name="triangle-alert" [size]="18" />
       </span>
       <p class="text-[14px] font-semibold text-ink-900">{{ 'detail.notFound' | translate }}</p>
       <p class="text-[13px] text-ink-500">
@@ -37,7 +37,7 @@
       class="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-500 hover:text-brand-700"
       routerLink="/requests"
     >
-      <lucide-icon name="arrow-left" [size]="16" class="rtl:rotate-180" />
+      <sanad-icon name="arrow-left" [size]="16" class="rtl:rotate-180" />
       {{ 'detail.back' | translate }}
     </a>
 
@@ -279,7 +279,7 @@
                             class="ui-link-btn is-danger"
                             (click)="deleteComment(comment.id)"
                           >
-                            <lucide-icon name="trash-2" [size]="13" />
+                            <sanad-icon name="trash-2" [size]="13" />
                             {{ 'common.delete' | translate }}
                           </button>
                         }
@@ -313,7 +313,7 @@
                                   class="ui-link-btn is-danger"
                                   (click)="deleteComment(reply.id)"
                                 >
-                                  <lucide-icon name="trash-2" [size]="13" />
+                                  <sanad-icon name="trash-2" [size]="13" />
                                   {{ 'common.delete' | translate }}
                                 </button>
                               </div>
@@ -506,7 +506,7 @@
                             'detail.previewFile' | translate: { name: attachment.fileName }
                           "
                         >
-                          <lucide-icon name="eye" [size]="14" />
+                          <sanad-icon name="eye" [size]="14" />
                           {{ 'detail.preview' | translate }}
                         </button>
                       }
@@ -519,7 +519,7 @@
                           'detail.downloadFile' | translate: { name: attachment.fileName }
                         "
                       >
-                        <lucide-icon name="download" [size]="14" />
+                        <sanad-icon name="download" [size]="14" />
                         {{
                           (downloadBusy() === attachment.id
                             ? 'detail.downloading'
@@ -621,7 +621,7 @@
             (click)="closePreview()"
             [attr.aria-label]="'common.close' | translate"
           >
-            <lucide-icon name="x" [size]="18" />
+            <sanad-icon name="x" [size]="18" />
           </button>
         </header>
 

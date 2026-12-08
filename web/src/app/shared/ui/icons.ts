@@ -17,6 +17,7 @@ import {
   Inbox,
   LayoutDashboard,
   ListFilter,
+  LucideIconData,
   LucideIconProvider,
   LUCIDE_ICONS,
   Menu,
@@ -32,11 +33,14 @@ import {
 } from 'lucide-angular';
 
 /**
- * One registry for every Lucide icon the app uses, provided once in app.config.
- * Components import LucideAngularModule and render <lucide-icon name="...">, so
- * sizes and stroke width stay in one place (see the .ui-icon rules in styles.scss).
+ * One registry for every Lucide icon the app draws. Pages and the shared ui-*
+ * layer ask for a name through <sanad-icon>, so sizes, stroke width and the
+ * icon set itself stay in one place.
+ *
+ * Keys are the kebab-case names used in templates; Lucide itself resolves by
+ * PascalCase, which is what the provider below is built with.
  */
-export const SANAD_ICONS = {
+export const SANAD_ICONS: Record<string, LucideIconData> = {
   'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
   bell: Bell,
@@ -64,8 +68,20 @@ export const SANAD_ICONS = {
   user: User,
   users: Users,
   x: X,
-} as const;
+};
+
+/** PascalCase view of the registry, which is how Lucide looks icons up by name. */
+function pascalCase(name: string): string {
+  return name
+    .split(/[-_\s]+/)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+}
+
+const PASCAL_ICONS = Object.fromEntries(
+  Object.entries(SANAD_ICONS).map(([name, icon]) => [pascalCase(name), icon]),
+);
 
 export function provideSanadIcons(): Provider[] {
-  return [{ provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider(SANAD_ICONS) }];
+  return [{ provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider(PASCAL_ICONS) }];
 }

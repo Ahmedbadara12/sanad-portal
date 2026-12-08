@@ -15,7 +15,7 @@
       [disabled]="exporting() || loading()"
       (click)="export()"
     >
-      <lucide-icon name="download" [size]="16" />
+      <sanad-icon name="download" [size]="16" />
       {{ (exporting() ? 'audit.exporting' : 'reports.export') | translate }}
     </button>
   </header>
@@ -63,7 +63,7 @@
         class="grid size-8 place-items-center rounded-full bg-danger-50 text-danger"
         aria-hidden="true"
       >
-        <lucide-icon name="triangle-alert" [size]="18" />
+        <sanad-icon name="triangle-alert" [size]="18" />
       </span>
       <p class="text-[14px] font-semibold text-ink-900">{{ 'common.error' | translate }}</p>
       <p class="text-[12.5px] text-ink-500">{{ message(loadError()) }}</p>
@@ -86,7 +86,7 @@
         class="grid size-8 place-items-center rounded-full bg-canvas text-ink-500"
         aria-hidden="true"
       >
-        <lucide-icon name="inbox" [size]="18" />
+        <sanad-icon name="inbox" [size]="18" />
       </span>
       <p class="text-[14px] font-semibold text-ink-900">{{ 'reports.empty' | translate }}</p>
       <p class="text-[12.5px] text-ink-500">{{ 'reports.emptyHint' | translate }}</p>
