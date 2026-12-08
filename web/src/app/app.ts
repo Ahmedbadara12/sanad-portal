@@ -11,7 +11,7 @@ import { ToastService } from './core/toast/toast.service';
   imports: [RouterOutlet, TranslatePipe, SanadIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="skip-link" href="#main">{{ 'app.skipToContent' | translate }}</a>
+    <a class="skip-link" href="#main" tabindex="0">{{ 'app.skipToContent' | translate }}</a>
     <router-outlet />
 
     <!-- Single polite live region for global notices: screen readers announce each toast once. -->

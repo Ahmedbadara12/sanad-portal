@@ -5,7 +5,12 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 import { provideEffects } from '@ngrx/effects';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
-import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
+import {
+  MissingTranslationHandler,
+  provideTranslateService,
+  TranslateLoader,
+} from '@ngx-translate/core';
+import { SanadMissingTranslationHandler } from './core/i18n/missing-translation.handler';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { errorInterceptor } from './core/api/error.interceptor';
@@ -28,6 +33,10 @@ export const appConfig = {
       lang: 'ar',
       fallbackLang: 'en',
       loader: { provide: TranslateLoader, useClass: StaticTranslateLoader },
+      missingTranslationHandler: {
+        provide: MissingTranslationHandler,
+        useClass: SanadMissingTranslationHandler,
+      },
     }),
     provideStore({ requests: requestsReducer }),
     provideEffects(RequestsEffects),

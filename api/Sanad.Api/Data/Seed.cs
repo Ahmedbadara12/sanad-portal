@@ -10,7 +10,7 @@ public static class Seed
     /// rebuilt on boot, so the append-only timeline and audit log never carry a previous seed's
     /// entries. Raising this number is the whole reset procedure.
     /// </summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     private static readonly (string Code, string[] Ar, string[] En)[] Catalog =
     [
