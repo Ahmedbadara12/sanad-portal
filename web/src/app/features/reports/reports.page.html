@@ -144,6 +144,15 @@
             {{ 'reports.byStatus' | translate }}
           </h2>
         </header>
+        <div class="px-3 pt-3 sm:px-4">
+          <sanad-chart
+            kind="doughnut"
+            palette="status"
+            [points]="statusPoints()"
+            [label]="'reports.byStatus' | translate"
+            [height]="200"
+          />
+        </div>
         <ul class="m-0 list-none space-y-2 p-3 sm:p-4">
           @for (row of report()!.byStatus; track row.status) {
             <li class="flex items-center gap-2 text-[12.5px]">
@@ -168,6 +177,15 @@
         <header class="border-b border-line px-3 py-2.5 sm:px-4">
           <h2 class="text-[13px] font-semibold text-ink-900">{{ 'reports.byType' | translate }}</h2>
         </header>
+        <div class="px-3 pt-3 sm:px-4">
+          <sanad-chart
+            kind="bar"
+            palette="brand"
+            [points]="typePoints()"
+            [label]="'reports.byType' | translate"
+            [height]="190"
+          />
+        </div>
         <ul class="m-0 list-none space-y-2 p-3 sm:p-4">
           @for (row of report()!.byType; track row.status) {
             <li class="flex items-center gap-2 text-[12.5px]">
@@ -194,6 +212,15 @@
             {{ 'reports.byPriority' | translate }}
           </h2>
         </header>
+        <div class="px-3 pt-3 sm:px-4">
+          <sanad-chart
+            kind="bar"
+            palette="priority"
+            [points]="priorityPoints()"
+            [label]="'reports.byPriority' | translate"
+            [height]="170"
+          />
+        </div>
         <ul class="m-0 list-none space-y-2 p-3 sm:p-4">
           @for (row of report()!.byPriority; track row.status) {
             <li class="flex items-center gap-2 text-[12.5px]">

@@ -5,6 +5,7 @@ import { SanadIcon } from '../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '../../core/api/api-error';
 import { FormatService } from '../../core/format/format.service';
+import { ChartPoint, SanadChart } from '../../shared/ui/chart';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { CountRow, Report, ReportsApi } from './reports.api';
@@ -17,7 +18,7 @@ type Preset = '30' | '90' | '365';
  */
 @Component({
   selector: 'app-reports-page',
-  imports: [TranslatePipe, SanadIcon],
+  imports: [TranslatePipe, SanadIcon, SanadChart],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reports.page.html',
   styleUrl: './reports.page.scss',
@@ -44,6 +45,27 @@ export class ReportsPage {
     const rows = this.report()?.byStatus ?? [];
     return rows.reduce((max, row) => Math.max(max, row.count), 0) || 1;
   });
+  readonly statusPoints = computed<ChartPoint[]>(() =>
+    (this.report()?.byStatus ?? []).map((row) => ({
+      label: this.statusLabel(row.status),
+      value: row.count,
+    })),
+  );
+
+  readonly typePoints = computed<ChartPoint[]>(() =>
+    (this.report()?.byType ?? []).map((row) => ({
+      label: this.typeLabel(row.status),
+      value: row.count,
+    })),
+  );
+
+  readonly priorityPoints = computed<ChartPoint[]>(() =>
+    (this.report()?.byPriority ?? []).map((row) => ({
+      label: this.priorityLabel(row.status),
+      value: row.count,
+    })),
+  );
+
   readonly empty = computed(() => !this.loading() && (this.report()?.total ?? 0) === 0);
 
   constructor() {
