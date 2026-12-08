@@ -134,6 +134,7 @@ export class SanadChart implements AfterViewInit, OnDestroy {
       type: this.kind(),
       data,
       options: {
+        indexAxis: this.kind() === 'bar' ? 'y' : undefined,
         responsive: true,
         maintainAspectRatio: false,
         animation: reduceMotion ? false : { duration: 650, easing: 'easeOutQuart' },
