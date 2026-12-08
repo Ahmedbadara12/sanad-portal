@@ -60,7 +60,22 @@ public sealed class GeminiModel : IAiModel
         var configuredModel = (Environment.GetEnvironmentVariable("GEMINI_MODEL")
                                ?? configuration["Gemini:Model"]
                                ?? string.Empty).Trim();
-        _candidates = configuredModel.Length > 0 ? new[] { configuredModel } : DefaultCandidates;
+        // A configured name is a preference, not a lock: if Google refuses or throttles it,
+        // the defaults below still get a chance before the assistant gives up.
+        if (configuredModel.Length > 0)
+        {
+            var all = new List<string> { configuredModel };
+            foreach (var fallback in DefaultCandidates)
+            {
+                if (!string.Equals(fallback, configuredModel, StringComparison.OrdinalIgnoreCase))
+                    all.Add(fallback);
+            }
+            _candidates = all.ToArray();
+        }
+        else
+        {
+            _candidates = DefaultCandidates;
+        }
         Model = _candidates[0];
     }
 
@@ -174,7 +189,7 @@ public sealed class GeminiModel : IAiModel
             }
 
             // The name itself is not served: ask the API once what this key can call.
-            if (!askedForModels && (LastUpstreamStatus is 404 || rejectedShape))
+            if (!askedForModels && (LastUpstreamStatus is 404 or 503 || rejectedShape))
             {
                 askedForModels = true;
                 try
