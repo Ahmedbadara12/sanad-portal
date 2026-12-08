@@ -3,6 +3,7 @@
 An Arabic-first portal where people submit requests (claims, permits, purchases) and follow them through a real approval path, with roles, audit, reports and a bilingual right-to-left interface. The client is Angular 22, the API is ASP.NET Core 8, and both are deployed and live, not a local demo.
 
 - **App:** https://sanad-portal-phi.vercel.app
+- **Verify a letter:** https://sanad-portal-phi.vercel.app/verify
 - **API:** https://sanad-api-v8l5.onrender.com (health: `/health`, OpenAPI in Development: `/openapi/v1.json`)
 
 > **Cold start:** the API runs on Render's free tier, which sleeps after 15 idle minutes. The first request after a sleep can take 30 to 60 seconds, and the login screen says so instead of spinning silently. No paid plan, no card, nothing to upgrade.
@@ -31,6 +32,10 @@ The data is seeded demo data, rebuilt when the API container restarts. Request `
 - **Notifications:** a queue of events per user with read state.
 - **Bilingual AR/EN with real RTL:** `dir` flips on `<html>`, styles are logical (`margin-inline-start`, `padding-block`), and dates, numbers and currency go through `Intl`.
 - **AI assistant for officers:** a draft reply with a suggested type and priority, a reason line, missing documents, and a Checks row that compares the claimed amount with the line items. The draft streams into the panel and can be stopped. There is also a "ask about the numbers" box on Reports that answers only from the figures the API sends.
+
+- **Document check:** an officer can send one attachment to the model and get findings back, with the document total compared against the claimed amount. The file is read once and never stored or changed.
+- **Queue triage:** one call orders the open requests by due date and urgency, with a short reason per row, so the list can explain why those requests come first.
+- **Decision letter:** on an approved or rejected request the officer downloads an official Arabic PDF with the organisation letterhead, a QR code and the written reason. The letter is refused (`409`) until a reason is written. Its reference can be checked by anyone at `/verify`, which shows the reference, the decision and the date and nothing else.
 
 | Request detail with the assistant | Reports |
 | --- | --- |
