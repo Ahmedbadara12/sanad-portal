@@ -125,9 +125,10 @@ public static class AiEndpoints
             {
                 return ApiResults.Problem(503, "ai_not_configured", "المساعد غير مهيأ.", "The assistant is not configured.");
             }
-            catch (AiUnavailableException)
+            catch (AiUnavailableException error)
             {
-                return ApiResults.Problem(502, "ai_unavailable", "تعذر الوصول للنموذج.", "The model service did not answer.");
+                // The upstream status is part of the code so a failure can be diagnosed without logs.
+                return ApiResults.Problem(502, $"ai_unavailable_{error.StatusCode}", "تعذر الوصول للنموذج.", "The model service did not answer.");
             }
         });
 
@@ -162,9 +163,10 @@ public static class AiEndpoints
             {
                 return ApiResults.Problem(503, "ai_not_configured", "المساعد غير مهيأ.", "The assistant is not configured.");
             }
-            catch (AiUnavailableException)
+            catch (AiUnavailableException error)
             {
-                return ApiResults.Problem(502, "ai_unavailable", "تعذر الوصول للنموذج.", "The model service did not answer.");
+                // The upstream status is part of the code so a failure can be diagnosed without logs.
+                return ApiResults.Problem(502, $"ai_unavailable_{error.StatusCode}", "تعذر الوصول للنموذج.", "The model service did not answer.");
             }
         });
 
