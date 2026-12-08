@@ -31,6 +31,16 @@ export interface DocumentCheck {
   matchesClaimed: boolean | null;
 }
 
+export interface TriageItem {
+  reference: string;
+  reason: string;
+  urgency: string;
+}
+
+export interface TriageResult {
+  items: TriageItem[];
+}
+
 export interface ReportsAnswer {
   answer: string;
   window: string;
@@ -161,6 +171,11 @@ export class AiService {
     })();
 
     return { done, cancel: () => controller.abort() };
+  }
+
+  /** One line per open request. Read-only: it reorders nothing and writes nothing. */
+  triage(language: string): Observable<TriageResult> {
+    return this.api.post<TriageResult>('/api/ai/triage', { language });
   }
 
   /** One attachment, read by the model because an officer asked for it on this request. */

@@ -19,7 +19,7 @@ All three use the password `Sanad!2026`. The sign-in page has a button for each 
 | `sara@sanad.demo` | Officer | Work the queue, approve or reject, use the assistant |
 | `admin@sanad.demo` | Organisation admin | Everything, including other people's requests and the audit log |
 
-The data is seeded demo data, rebuilt when the API container restarts.
+The data is seeded demo data, rebuilt when the API container restarts. Request `SND-2026-0028` carries a small synthetic invoice so the assistant's document check can be tried from the UI: open it as Sara or the admin, then press "Check this document" on the attachment.
 
 ## What it does
 

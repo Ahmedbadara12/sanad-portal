@@ -9,12 +9,56 @@
       </h1>
       <p class="mt-1 max-w-2xl text-[13px] text-ink-500">{{ 'requests.subtitle' | translate }}</p>
     </div>
-    @if (auth.hasRole('Requester', 'Admin')) {
-      <a class="ui-btn ui-btn-primary" routerLink="/requests/new">{{
-        'nav.newRequest' | translate
-      }}</a>
-    }
+    <div class="flex flex-wrap items-center gap-2">
+      @if (ai.configured() && canDecide()) {
+        <button
+          type="button"
+          class="ui-btn ui-btn-secondary"
+          [disabled]="triageBusy()"
+          (click)="triageQueue()"
+        >
+          <sanad-icon name="sparkles" [size]="16" />
+          {{ (triageBusy() ? 'ai.triageBusy' : 'ai.triage') | translate }}
+        </button>
+      }
+      @if (auth.hasRole('Requester', 'Admin')) {
+        <a class="ui-btn ui-btn-primary" routerLink="/requests/new">{{
+          'nav.newRequest' | translate
+        }}</a>
+      }
+    </div>
   </header>
+
+  @if (triageError()) {
+    <p class="text-[12px] text-danger" role="alert">{{ triageError() }}</p>
+  }
+  @if (triage().length) {
+    <div class="ui-card ui-card-pad">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="m-0 text-[12px] font-semibold tracking-[0.08em] text-ink-500 uppercase">
+          {{ 'ai.triageTitle' | translate }}
+        </p>
+        <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="clearTriage()">
+          {{ 'ai.dismiss' | translate }}
+        </button>
+      </div>
+      <ul class="mt-2 list-none space-y-1.5 p-0">
+        @for (item of triage(); track item.reference) {
+          <li class="flex items-start gap-2 text-[12.5px] leading-5">
+            <span
+              class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
+              [style.background]="urgencyTone(item.urgency)"
+              aria-hidden="true"
+            ></span>
+            <span class="text-ink-700">
+              <span class="num font-semibold text-ink-900">{{ item.reference }}</span>
+              · {{ item.reason }}
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
 
   <div class="ui-card ui-card-pad space-y-3">
     <div class="grid gap-2 sm:flex sm:flex-wrap sm:items-center">

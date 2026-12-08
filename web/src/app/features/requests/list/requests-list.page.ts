@@ -14,6 +14,7 @@ import { SanadIcon } from '../../../shared/ui/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { AiService, TriageItem } from '../../../core/ai/ai.service';
 import { ToastService } from '../../../core/toast/toast.service';
 import { BulkResult, SavedView, ViewsApi } from './views.api';
 import { FormatService } from '../../../core/format/format.service';
@@ -68,6 +69,7 @@ export class RequestsListPage {
   readonly auth = inject(AuthService);
   private readonly viewsApi = inject(ViewsApi);
   private readonly toast = inject(ToastService);
+  readonly ai = inject(AiService);
 
   readonly rows = this.store.selectSignal(selectAllRequests);
   readonly total = this.store.selectSignal(selectTotal);
@@ -226,6 +228,41 @@ export class RequestsListPage {
 
   // ---------- bulk decisions ----------
   readonly canDecide = computed(() => this.auth.hasRole('Officer', 'Admin'));
+
+  // ---------- queue triage ----------
+  readonly triageBusy = signal(false);
+  readonly triage = signal<TriageItem[]>([]);
+  readonly triageError = signal('');
+
+  /** Asks for one line per open request. Nothing is reordered or written. */
+  triageQueue(): void {
+    if (this.triageBusy()) return;
+    this.triageBusy.set(true);
+    this.triageError.set('');
+    this.ai.triage(this.i18n.lang()).subscribe({
+      next: (result) => {
+        this.triage.set(result.items ?? []);
+        this.triageBusy.set(false);
+      },
+      error: () => {
+        this.triageError.set(this.i18n.t('ai.triageError'));
+        this.triageBusy.set(false);
+      },
+    });
+  }
+
+  clearTriage(): void {
+    this.triage.set([]);
+    this.triageError.set('');
+  }
+
+  urgencyTone(urgency: string): string {
+    return urgency === 'high'
+      ? 'var(--color-warning)'
+      : urgency === 'low'
+        ? 'var(--color-ink-400)'
+        : 'var(--color-success)';
+  }
   readonly selected = signal<Set<number>>(new Set<number>());
   readonly bulkBusy = signal(false);
   readonly bulkDialog = signal<'approve' | 'reject' | null>(null);

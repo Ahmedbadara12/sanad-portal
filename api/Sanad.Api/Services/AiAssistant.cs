@@ -15,6 +15,10 @@ public sealed record AssistResult(
 
 public sealed record ReportsAnswer(string Answer, string Window, List<string> Figures);
 
+public sealed record TriageItem(string Reference, string Reason, string Urgency);
+
+public sealed record TriageResult(List<TriageItem> Items);
+
 public sealed record DocumentFinding(string Item, string Status, string Note);
 
 public sealed record DocumentCheck(
@@ -72,6 +76,42 @@ public sealed class AiAssistant
         {
             MissingDocuments = parsed.MissingDocuments ?? [],
         };
+    }
+
+    /// <summary>
+    /// One line per open request explaining why it needs attention now. Read-only: it reorders
+    /// nothing and writes nothing, and the model only sees requests the officer can already see.
+    /// </summary>
+    public async Task<TriageResult> TriageAsync(IReadOnlyList<ServiceRequest> queue, string language, CancellationToken ct)
+    {
+        var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+        var instruction = arabic
+            ? """
+              أنت تساعد موظف اعتماد على ترتيب قائمة انتظاره. لكل طلب، اذكر في سطر واحد سبب أهميته الآن، مستنداً فقط إلى البيانات المعطاة.
+              أعد JSON فقط بالمفاتيح: items (مصفوفة من {reference, reason, urgency}) حيث reason سطر عربي واحد لا يتجاوز 14 كلمة،
+              وurgency واحدة من high أو normal أو low. لا تخترع أرقاماً ولا مواعيد غير موجودة. إن لم يكن هناك سبب واضح فاكتب ذلك بصراحة.
+              """
+            : """
+              You help an approvals officer order their queue. For each request, give one line on why it needs attention now, using only the data given.
+              Answer with JSON only, keys: items (array of {reference, reason, urgency}) where reason is one English line of at most 14 words,
+              and urgency is high, normal or low. Never invent numbers or dates. If there is no clear reason, say so plainly.
+              """;
+
+        var lines = new List<string> { "queue:" };
+        foreach (var request in queue)
+        {
+            var days = (DateTime.UtcNow - request.SubmittedAt.GetValueOrDefault(request.CreatedAt)).TotalDays;
+            lines.Add(
+                $"- {request.Reference} | type {request.TypeCode} | priority {request.Priority} | status {request.Status} | " +
+                $"value {(request.Amount.HasValue ? request.Amount.Value.ToString(CultureInfo.InvariantCulture) : "none")} | " +
+                $"due {request.DueAt?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "none"} | " +
+                $"open {days:0.#} days | {request.TitleEn}");
+        }
+        lines.Add($"ui_language: {(arabic ? "ar" : "en")}");
+
+        var text = await _model.CompleteJsonAsync(instruction, string.Join('\n', lines), ct);
+        var parsed = Parse<TriageResult>(text);
+        return parsed with { Items = parsed.Items ?? [] };
     }
 
     /// <summary>

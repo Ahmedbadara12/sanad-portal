@@ -102,6 +102,34 @@ public static class AiEndpoints
             }
         });
 
+        group.MapPost("/triage", async (TriageBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>
+        {
+            if (!p.IsOfficer()) return Results.Forbid();
+
+            var queue = await db.Requests.AsNoTracking()
+                .Where(r => r.TenantId == p.TenantId()
+                            && (r.Status == RequestStatus.Submitted || r.Status == RequestStatus.InReview))
+                .OrderBy(r => r.DueAt ?? DateTimeOffset.MaxValue)
+                .ThenBy(r => r.SubmittedAt ?? r.CreatedAt)
+                .Take(15)
+                .ToListAsync(ct);
+
+            if (queue.Count == 0) return Results.Ok(new TriageResult([]));
+
+            try
+            {
+                return Results.Ok(await assistant.TriageAsync(queue, body.Language ?? "ar", ct));
+            }
+            catch (AiNotConfiguredException)
+            {
+                return ApiResults.Problem(503, "ai_not_configured", "المساعد غير مهيأ.", "The assistant is not configured.");
+            }
+            catch (AiUnavailableException)
+            {
+                return ApiResults.Problem(502, "ai_unavailable", "تعذر الوصول للنموذج.", "The model service did not answer.");
+            }
+        });
+
         group.MapPost("/check-documents", async (
             CheckBody body, ClaimsPrincipal p, AppDbContext db, AiAssistant assistant, CancellationToken ct) =>
         {
@@ -219,3 +247,5 @@ public static class AiEndpoints
 }
 
 internal sealed record CheckBody(int RequestId, int AttachmentId, string? Language);
+
+internal sealed record TriageBody(string? Language);
